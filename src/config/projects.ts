@@ -64,7 +64,7 @@ export const PROJECTS: ProjectItem[] = [
     subtitle: '企业多租户工单与知识协作平台',
     tagline:
       '面向企业内部协作的多租户工单闭环与知识库系统，融合 SLA 原子超时扫描、Transactional Outbox 异步通知，以及基于 Spring AI + Milvus 的租户隔离相似知识推荐。',
-    liveUrl: '', // 上线验收通过后填入 'https://flowops.myxiaomiao.com/'
+    liveUrl: 'https://flowops.myxiaomiao.com/',
     repoUrl: 'https://github.com/jianxiaomiao/flowOps',
     highlights: [
       '工单创建、部门分派、处理、方案确认/驳回与完整审计追踪闭环',
@@ -81,7 +81,7 @@ export const PROJECTS: ProjectItem[] = [
     subtitle: '轻量级多租户 Web 在线客服服务台',
     tagline:
       '对标 Crisp 核心人工客服体验打造的多租户服务台。一行 script 代码即可为任意官网挂载 Shadow DOM 悬浮窗，内置 SaaS 自助注册、平台超管台、内部协作与数据看板。',
-    liveUrl: '', // 上线验收通过后填入 'https://chat.myxiaomiao.com/'
+    liveUrl: 'https://chat.myxiaomiao.com/',
     repoUrl: 'https://github.com/jianxiaomiao/newCrisp',
     highlights: [
       'Shadow DOM 一行代码悬浮窗 + 紧凑双界面布局，支持访客接续码合并',
