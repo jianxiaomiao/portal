@@ -1,0 +1,201 @@
+{
+  "A": {
+    "size": [
+      1120,
+      581
+    ],
+    "seconds": 8.547599999999628,
+    "rendered": 510,
+    "bytes": 1808086
+  },
+  "B": {
+    "size": [
+      1120,
+      581
+    ],
+    "seconds": 8.535,
+    "rendered": 511,
+    "bytes": 1703944
+  },
+  "C": {
+    "size": [
+      1120,
+      581
+    ],
+    "seconds": 8.535200000001117,
+    "rendered": 511,
+    "bytes": 1772515
+  },
+  "town": {
+    "stats": {
+      "mode": "C",
+      "scene": "town",
+      "night": 0,
+      "clock": 0,
+      "paused": true,
+      "frames": 32,
+      "zoom": 1.02,
+      "size": [
+        1120,
+        581
+      ],
+      "volumeSize": [
+        840,
+        436
+      ],
+      "scale": 0.75,
+      "steps": 24,
+      "draws": 324,
+      "triangles": 367598,
+      "geometries": 317,
+      "textures": 12,
+      "programs": 12,
+      "sculpted": 10,
+      "volumes": 3,
+      "densityBytes": 1327104,
+      "meshBytes": [
+        [
+          697248,
+          441504
+        ],
+        [
+          683568,
+          447264
+        ],
+        [
+          680256,
+          422496
+        ]
+      ],
+      "contextLost": false,
+      "townMeshes": 308,
+      "visible": true,
+      "scheduled": true
+    },
+    "model": [
+      {
+        "name": "/model/Town.meshopt.glb",
+        "bytes": 7591900
+      }
+    ],
+    "labSource": [
+      {
+        "name": "/lab.css",
+        "bytes": 1612
+      },
+      {
+        "name": "/lab.js",
+        "bytes": 12740
+      },
+      {
+        "name": "/world.js",
+        "bytes": 6441
+      },
+      {
+        "name": "/forms.js",
+        "bytes": 9732
+      },
+      {
+        "name": "/town-reference.js",
+        "bytes": 13311
+      }
+    ]
+  },
+  "lifecycle": {
+    "paused": true,
+    "drift": true,
+    "reduced": true,
+    "resumed": true,
+    "visibility": []
+  },
+  "release": {
+    "before": {
+      "mode": "C",
+      "scene": "layers",
+      "night": 0,
+      "clock": 0.18340000000000012,
+      "paused": false,
+      "frames": 99,
+      "zoom": 1,
+      "size": [
+        1120,
+        581
+      ],
+      "volumeSize": [
+        840,
+        436
+      ],
+      "scale": 0.75,
+      "steps": 24,
+      "draws": 12,
+      "triangles": 56181,
+      "geometries": 317,
+      "textures": 12,
+      "programs": 12,
+      "sculpted": 7,
+      "volumes": 3,
+      "densityBytes": 1327104,
+      "meshBytes": [
+        [
+          697248,
+          441504
+        ],
+        [
+          683568,
+          447264
+        ],
+        [
+          680256,
+          422496
+        ]
+      ],
+      "contextLost": false,
+      "townMeshes": 308,
+      "visible": true,
+      "scheduled": true
+    },
+    "after": {
+      "mode": "C",
+      "scene": "layers",
+      "night": 0,
+      "clock": 0.18340000000000012,
+      "paused": false,
+      "frames": 99,
+      "zoom": 1,
+      "size": [
+        1120,
+        581
+      ],
+      "volumeSize": [
+        840,
+        436
+      ],
+      "scale": 0.75,
+      "steps": 24,
+      "draws": 12,
+      "triangles": 56181,
+      "geometries": 0,
+      "textures": 0,
+      "programs": 0,
+      "sculpted": 0,
+      "volumes": 0,
+      "densityBytes": 0,
+      "meshBytes": [],
+      "contextLost": false,
+      "townMeshes": 0,
+      "visible": true,
+      "scheduled": false
+    },
+    "stopped": true
+  },
+  "errors": [],
+  "C-layers": {
+    "size": [
+      1120,
+      581
+    ],
+    "seconds": 8.5325,
+    "rendered": 512,
+    "bytes": 2647242
+  }
+}

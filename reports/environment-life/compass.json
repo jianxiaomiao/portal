@@ -1,0 +1,9 @@
+{
+  "frames": 689,
+  "seams": 2,
+  "quadrants": 4,
+  "maxCompassErrorDegrees": 0.00003792898711710153,
+  "maxLabelTiltDegrees": 6.3611093629270335e-15,
+  "maxDragStepDegrees": 4.237707410218358,
+  "mobileControlGap": 9
+}

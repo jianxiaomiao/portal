@@ -1,0 +1,27 @@
+{
+  "changedInstances": [
+    14,
+    84
+  ],
+  "disposed": {
+    "box": 1,
+    "round": 1,
+    "farGeometry": 1,
+    "boxGeometry": 1,
+    "roundGeometry": 1,
+    "initialShoalGeometry": 1,
+    "actorMaterial": 1,
+    "seaMaterial": 1,
+    "farMaterial": 1,
+    "atlas": 1,
+    "shore": 1,
+    "finalShoalGeometry": 1
+  },
+  "focusHidden": true,
+  "reduced": true,
+  "high": true,
+  "low": true,
+  "pause": true,
+  "automaticSlowFallback": true,
+  "autoMobileAllocated": false
+}

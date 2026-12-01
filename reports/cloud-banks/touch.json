@@ -1,0 +1,60 @@
+{
+  "simulation": true,
+  "zoomBefore": 0.6101532567049809,
+  "zoomAfter": 1.4033524904214565,
+  "state": {
+    "mode": "C2",
+    "scene": "town",
+    "night": 1,
+    "clock": 0,
+    "paused": true,
+    "frames": 104,
+    "zoom": 1,
+    "size": [
+      775,
+      280
+    ],
+    "volumeSize": [
+      465,
+      168
+    ],
+    "scale": 0.6,
+    "steps": 20,
+    "draws": 338,
+    "triangles": 420932,
+    "geometries": 316,
+    "textures": 15,
+    "programs": 16,
+    "sculpted": 57,
+    "volumes": 3,
+    "densityBytes": 3512320,
+    "reliefBytes": 1398100,
+    "shoreBytes": 20736,
+    "meshBytes": [
+      [
+        802944,
+        198000
+      ],
+      [
+        945792,
+        234144
+      ],
+      [
+        905472,
+        222624
+      ],
+      [
+        979200,
+        241920
+      ],
+      [
+        392256,
+        95328
+      ]
+    ],
+    "contextLost": false,
+    "townMeshes": 308,
+    "visible": true,
+    "scheduled": true
+  }
+}

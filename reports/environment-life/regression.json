@@ -1,0 +1,276 @@
+{
+  "environmentBranchSuite": {
+    "town-views": 0,
+    "api-request": 0,
+    "journey-branches": 0,
+    "support-chat-lifecycle": 0,
+    "support-chat": 0
+  },
+  "api": [
+    "success",
+    "rate",
+    "quota",
+    "invalid",
+    "rate",
+    "success"
+  ],
+  "ticket": [
+    "lost",
+    "normal",
+    "invalid",
+    "stale",
+    "conflict"
+  ],
+  "chat": [
+    "normal",
+    "lost",
+    "offline",
+    "transfer"
+  ],
+  "chapterCycles": [
+    {
+      "geometry": 311,
+      "material": 61,
+      "texture": 5,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 311,
+      "material": 61,
+      "texture": 5,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 311,
+      "material": 61,
+      "texture": 5,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 311,
+      "material": 61,
+      "texture": 5,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 311,
+      "material": 61,
+      "texture": 5,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 311,
+      "material": 61,
+      "texture": 5,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 311,
+      "material": 61,
+      "texture": 5,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 311,
+      "material": 61,
+      "texture": 5,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 311,
+      "material": 61,
+      "texture": 5,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 311,
+      "material": 61,
+      "texture": 5,
+      "model": 1,
+      "owners": []
+    }
+  ],
+  "finalProductionDemos": {
+    "browser": "158.0.8127.88",
+    "requests": 55,
+    "chapters": {
+      "api": 20,
+      "ticket": 19,
+      "chat": 28
+    },
+    "unexpected": []
+  },
+  "boundaryTest": {
+    "edgeSamplesCovered": 7,
+    "landmarksCovered": 0,
+    "changedInstances": [
+      14,
+      84,
+      1
+    ],
+    "disposed": {
+      "box": 1,
+      "round": 1,
+      "clouds": 1,
+      "boxGeometry": 1,
+      "roundGeometry": 1,
+      "cloudsGeometry": 1,
+      "actorMaterial": 1,
+      "cloudsMaterial": 1
+    },
+    "focusHidden": true,
+    "reduced": true,
+    "high": true,
+    "low": true,
+    "pause": true,
+    "automaticSlowFallback": true,
+    "autoMobileAllocated": false
+  },
+  "finalPicking": [
+    "NX",
+    "FO",
+    "NC",
+    "ST",
+    "hub"
+  ],
+  "studioHotspots": [
+    "电脑",
+    "咖啡杯",
+    "书架",
+    "白板",
+    "开发笔记",
+    "雪景球"
+  ],
+  "finalPromotions": [
+    {
+      "round": 1,
+      "same": true,
+      "modelRequests": 1,
+      "afterLeaving": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 2,
+      "same": true,
+      "modelRequests": 1,
+      "afterLeaving": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 3,
+      "same": true,
+      "modelRequests": 1,
+      "afterLeaving": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 4,
+      "same": true,
+      "modelRequests": 1,
+      "afterLeaving": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 5,
+      "same": true,
+      "modelRequests": 1,
+      "afterLeaving": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 6,
+      "same": true,
+      "modelRequests": 1,
+      "afterLeaving": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 7,
+      "same": true,
+      "modelRequests": 1,
+      "afterLeaving": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 8,
+      "same": true,
+      "modelRequests": 1,
+      "afterLeaving": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 9,
+      "same": true,
+      "modelRequests": 1,
+      "afterLeaving": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 10,
+      "same": true,
+      "modelRequests": 1,
+      "afterLeaving": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    }
+  ],
+  "finalReleaseErrors": [],
+  "newGpuDisposal": {
+    "box": 1,
+    "round": 1,
+    "clouds": 1,
+    "boxGeometry": 1,
+    "roundGeometry": 1,
+    "cloudsGeometry": 1,
+    "actorMaterial": 1,
+    "cloudsMaterial": 1
+  }
+}

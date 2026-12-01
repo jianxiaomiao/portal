@@ -1,0 +1,149 @@
+{
+  "browser": "158.0.8127.88",
+  "samples": [
+    {
+      "name": "day",
+      "fps": 156.44075977399848,
+      "meanFrameMs": 6.392196007259527,
+      "p95FrameMs": 12.299999999999272,
+      "frames": 551,
+      "durationMs": 3506.5999999985097,
+      "geometries": 311,
+      "textures": 5,
+      "callsRange": [
+        311,
+        311
+      ],
+      "trianglesRange": [
+        321861,
+        321861
+      ],
+      "buffer": [
+        998,
+        610
+      ],
+      "dpr": 1,
+      "shadows": true
+    },
+    {
+      "name": "day",
+      "fps": 160.30924904780858,
+      "meanFrameMs": 6.237943262411346,
+      "p95FrameMs": 11.299999999999272,
+      "frames": 564,
+      "durationMs": 3509.7999999999993,
+      "geometries": 311,
+      "textures": 5,
+      "callsRange": [
+        310,
+        313
+      ],
+      "trianglesRange": [
+        321861,
+        322117
+      ],
+      "buffer": [
+        998,
+        610
+      ],
+      "dpr": 1,
+      "shadows": true
+    },
+    {
+      "name": "night",
+      "fps": 156.37860082304528,
+      "meanFrameMs": 6.394736842105263,
+      "p95FrameMs": 11.399999999999636,
+      "frames": 551,
+      "durationMs": 3504.1000000000004,
+      "geometries": 311,
+      "textures": 5,
+      "callsRange": [
+        311,
+        311
+      ],
+      "trianglesRange": [
+        321861,
+        321861
+      ],
+      "buffer": [
+        998,
+        610
+      ],
+      "dpr": 1,
+      "shadows": true
+    },
+    {
+      "name": "night",
+      "fps": 162.11604095563135,
+      "meanFrameMs": 6.16842105263158,
+      "p95FrameMs": 11.099999999998545,
+      "frames": 570,
+      "durationMs": 3507.000000000746,
+      "geometries": 311,
+      "textures": 5,
+      "callsRange": [
+        310,
+        313
+      ],
+      "trianglesRange": [
+        321861,
+        322117
+      ],
+      "buffer": [
+        998,
+        610
+      ],
+      "dpr": 1,
+      "shadows": true
+    },
+    {
+      "name": "low",
+      "fps": 173.89821839570368,
+      "meanFrameMs": 5.750490196078432,
+      "p95FrameMs": 10.400000000000546,
+      "frames": 612,
+      "durationMs": 3505.499999999255,
+      "geometries": 311,
+      "textures": 5,
+      "callsRange": [
+        304,
+        307
+      ],
+      "trianglesRange": [
+        276157,
+        276247
+      ],
+      "buffer": [
+        998,
+        610
+      ],
+      "dpr": 1,
+      "shadows": false
+    },
+    {
+      "name": "low",
+      "fps": 179.84487314259744,
+      "meanFrameMs": 5.560347551342811,
+      "p95FrameMs": 10.399999999999636,
+      "frames": 633,
+      "durationMs": 3510.3999999996267,
+      "geometries": 311,
+      "textures": 5,
+      "callsRange": [
+        306,
+        309
+      ],
+      "trianglesRange": [
+        276247,
+        276503
+      ],
+      "buffer": [
+        998,
+        610
+      ],
+      "dpr": 1,
+      "shadows": false
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "production": {
+    "paths": 44,
+    "html": [
+      "404.html",
+      "creative/index.html",
+      "explore/index.html",
+      "index.html",
+      "projects/flowops/index.html",
+      "projects/newcrisp/index.html",
+      "projects/nexus/index.html",
+      "studio/index.html",
+      "systems/index.html"
+    ],
+    "manifestSha256": "a7d78e12623291c2b4948cebfd7db312fd5aad5660fab9b38e8d18be3b21ce03",
+    "diagnostics": false
+  },
+  "dist-pages": {
+    "paths": 44,
+    "html": [
+      "404.html",
+      "creative/index.html",
+      "explore/index.html",
+      "index.html",
+      "projects/flowops/index.html",
+      "projects/newcrisp/index.html",
+      "projects/nexus/index.html",
+      "studio/index.html",
+      "systems/index.html"
+    ],
+    "manifestSha256": "1c3700abaee6434f844745a2ba84a1e0ce6830e6d1657b8686c839be5f24ba1d",
+    "diagnostics": false
+  }
+}

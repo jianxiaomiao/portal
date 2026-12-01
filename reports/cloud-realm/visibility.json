@@ -1,0 +1,85 @@
+{
+  "beforeCloud": 0.3537000000000008,
+  "hiddenCloud": 0.3537000000000008,
+  "resumedCloud": 0.6705000000000001,
+  "realTabs": true,
+  "hiddenSampleMs": 1500,
+  "frozen": {
+    "mode": "running",
+    "active": false,
+    "reduced": false,
+    "level": 4,
+    "times": [
+      0.3937000000000008,
+      0.3937000000000008,
+      0.3937000000000008,
+      0.3937000000000008
+    ],
+    "owners": [],
+    "van": [
+      -6.51,
+      0.17,
+      -4.15
+    ],
+    "leg": 0,
+    "parked": true,
+    "distance": 0,
+    "period": 72.99917831191594
+  },
+  "last": {
+    "mode": "running",
+    "active": false,
+    "reduced": false,
+    "level": 4,
+    "times": [
+      0.3937000000000008,
+      0.3937000000000008,
+      0.3937000000000008,
+      0.3937000000000008
+    ],
+    "owners": [],
+    "van": [
+      -6.51,
+      0.17,
+      -4.15
+    ],
+    "leg": 0,
+    "parked": true,
+    "distance": 0,
+    "period": 72.99917831191594
+  },
+  "now": {
+    "mode": "running",
+    "active": true,
+    "reduced": false,
+    "level": 4,
+    "times": [
+      0.6305000000000001,
+      0.6305000000000001,
+      0.6305000000000001,
+      0.6305000000000001
+    ],
+    "owners": [],
+    "van": [
+      -6.51,
+      0.17,
+      -4.15
+    ],
+    "leg": 0,
+    "parked": true,
+    "distance": 0,
+    "period": 72.99917831191594
+  },
+  "events": [
+    {
+      "hidden": true,
+      "t": 16539,
+      "phase": 0.3937000000000008
+    },
+    {
+      "hidden": false,
+      "t": 18544.099999999627,
+      "phase": 0.3937000000000008
+    }
+  ]
+}

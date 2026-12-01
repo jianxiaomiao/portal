@@ -1,0 +1,10 @@
+{
+  "samples": 1260,
+  "seconds": 84,
+  "carStep": 0.11937758520480492,
+  "pedStep": 0.021093027076490856,
+  "servicePathCentreDistance": 4.751097043711608,
+  "residentToVehicle": 1.4201355072207626,
+  "centreToCoreFootprint": 3.255000000000001,
+  "vehiclePair": 24.620012666330073
+}

@@ -1,0 +1,510 @@
+{
+  "prior": 47582,
+  "now": 19,
+  "results": [
+    {
+      "theme": "day",
+      "phi": 0.16,
+      "az": 0,
+      "exposed": 51,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.16,
+      "az": 30,
+      "exposed": 4,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.16,
+      "az": 60,
+      "exposed": 2,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.16,
+      "az": 90,
+      "exposed": 4,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.16,
+      "az": 120,
+      "exposed": 4,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.16,
+      "az": 150,
+      "exposed": 7,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.16,
+      "az": 180,
+      "exposed": 19,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.16,
+      "az": 210,
+      "exposed": 14,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.16,
+      "az": 240,
+      "exposed": 13,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.16,
+      "az": 270,
+      "exposed": 0,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.16,
+      "az": 300,
+      "exposed": 0,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.16,
+      "az": 330,
+      "exposed": 3,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.73,
+      "az": 0,
+      "exposed": 917,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.73,
+      "az": 30,
+      "exposed": 800,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.73,
+      "az": 60,
+      "exposed": 691,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.73,
+      "az": 90,
+      "exposed": 696,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.73,
+      "az": 120,
+      "exposed": 792,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.73,
+      "az": 150,
+      "exposed": 857,
+      "clouds": 1
+    },
+    {
+      "theme": "day",
+      "phi": 0.73,
+      "az": 180,
+      "exposed": 879,
+      "clouds": 3
+    },
+    {
+      "theme": "day",
+      "phi": 0.73,
+      "az": 210,
+      "exposed": 847,
+      "clouds": 3
+    },
+    {
+      "theme": "day",
+      "phi": 0.73,
+      "az": 240,
+      "exposed": 768,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.73,
+      "az": 270,
+      "exposed": 589,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.73,
+      "az": 300,
+      "exposed": 757,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 0.73,
+      "az": 330,
+      "exposed": 862,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 1.12,
+      "az": 0,
+      "exposed": 1267,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 1.12,
+      "az": 30,
+      "exposed": 1272,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 1.12,
+      "az": 60,
+      "exposed": 1090,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 1.12,
+      "az": 90,
+      "exposed": 937,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 1.12,
+      "az": 120,
+      "exposed": 1176,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 1.12,
+      "az": 150,
+      "exposed": 1323,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 1.12,
+      "az": 180,
+      "exposed": 1293,
+      "clouds": 2
+    },
+    {
+      "theme": "day",
+      "phi": 1.12,
+      "az": 210,
+      "exposed": 1289,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 1.12,
+      "az": 240,
+      "exposed": 1159,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 1.12,
+      "az": 270,
+      "exposed": 864,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 1.12,
+      "az": 300,
+      "exposed": 1154,
+      "clouds": 0
+    },
+    {
+      "theme": "day",
+      "phi": 1.12,
+      "az": 330,
+      "exposed": 1353,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.16,
+      "az": 0,
+      "exposed": 52,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.16,
+      "az": 30,
+      "exposed": 7,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.16,
+      "az": 60,
+      "exposed": 3,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.16,
+      "az": 90,
+      "exposed": 4,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.16,
+      "az": 120,
+      "exposed": 4,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.16,
+      "az": 150,
+      "exposed": 8,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.16,
+      "az": 180,
+      "exposed": 18,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.16,
+      "az": 210,
+      "exposed": 12,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.16,
+      "az": 240,
+      "exposed": 15,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.16,
+      "az": 270,
+      "exposed": 0,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.16,
+      "az": 300,
+      "exposed": 0,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.16,
+      "az": 330,
+      "exposed": 3,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.73,
+      "az": 0,
+      "exposed": 925,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.73,
+      "az": 30,
+      "exposed": 805,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.73,
+      "az": 60,
+      "exposed": 712,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.73,
+      "az": 90,
+      "exposed": 693,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.73,
+      "az": 120,
+      "exposed": 788,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.73,
+      "az": 150,
+      "exposed": 847,
+      "clouds": 1
+    },
+    {
+      "theme": "night",
+      "phi": 0.73,
+      "az": 180,
+      "exposed": 873,
+      "clouds": 3
+    },
+    {
+      "theme": "night",
+      "phi": 0.73,
+      "az": 210,
+      "exposed": 838,
+      "clouds": 3
+    },
+    {
+      "theme": "night",
+      "phi": 0.73,
+      "az": 240,
+      "exposed": 761,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.73,
+      "az": 270,
+      "exposed": 596,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.73,
+      "az": 300,
+      "exposed": 774,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 0.73,
+      "az": 330,
+      "exposed": 870,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 1.12,
+      "az": 0,
+      "exposed": 1271,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 1.12,
+      "az": 30,
+      "exposed": 1275,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 1.12,
+      "az": 60,
+      "exposed": 1108,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 1.12,
+      "az": 90,
+      "exposed": 937,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 1.12,
+      "az": 120,
+      "exposed": 1183,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 1.12,
+      "az": 150,
+      "exposed": 1320,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 1.12,
+      "az": 180,
+      "exposed": 1292,
+      "clouds": 3
+    },
+    {
+      "theme": "night",
+      "phi": 1.12,
+      "az": 210,
+      "exposed": 1283,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 1.12,
+      "az": 240,
+      "exposed": 1162,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 1.12,
+      "az": 270,
+      "exposed": 873,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 1.12,
+      "az": 300,
+      "exposed": 1165,
+      "clouds": 0
+    },
+    {
+      "theme": "night",
+      "phi": 1.12,
+      "az": 330,
+      "exposed": 1352,
+      "clouds": 0
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "rootAndPages": {
+    "/": {
+      "files": 44,
+      "html": 9,
+      "pathsAndContentsChecked": true
+    },
+    "/portal": {
+      "files": 44,
+      "html": 9,
+      "pathsAndContentsChecked": true
+    }
+  },
+  "staticMediaAndModelsIdentical": true,
+  "matchedStaticMediaAndModels": 27,
+  "jsDifference": {
+    "rawBytes": 28020,
+    "gzipBytes": 8798
+  },
+  "homeJsBytes": [
+    5266,
+    5266
+  ]
+}

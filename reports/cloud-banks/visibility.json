@@ -1,0 +1,21 @@
+{
+  "before": {
+    "clock": 0.1288000000000002,
+    "frames": 7,
+    "scheduled": false,
+    "visible": false
+  },
+  "hidden": {
+    "clock": 0.1288000000000002,
+    "frames": 7,
+    "scheduled": false,
+    "visible": false
+  },
+  "resumed": {
+    "clock": 0.42030000000000034,
+    "frames": 32,
+    "scheduled": true,
+    "visible": true
+  },
+  "sampleMs": 1100
+}

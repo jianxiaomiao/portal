@@ -1,0 +1,1730 @@
+[
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "desktop",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "portrait",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 52
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 52
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 52
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 51
+  },
+  {
+    "device": "portrait",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.0001,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.16,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 0.75,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 40
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 39
+  },
+  {
+    "device": "landscape",
+    "night": 0,
+    "polar": 1.12,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 41
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.0001,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.16,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 52
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 52
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 0.75,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 0,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 45,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 90,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 135,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 180,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 225,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 270,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 49
+  },
+  {
+    "device": "landscape",
+    "night": 1,
+    "polar": 1.12,
+    "angle": 315,
+    "zoom": 0.12,
+    "blank": 0,
+    "contrast": 53
+  }
+]

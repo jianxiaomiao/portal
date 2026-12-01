@@ -1,0 +1,942 @@
+{
+  "browser": "158.0.8127.88",
+  "branches": [
+    {
+      "outcome": "success",
+      "opts": {},
+      "trace": [
+        {
+          "step": "send",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "log",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "header",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "key",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "app",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "owner",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "permit",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "pre",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "bind",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "bytes",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "locks",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "period",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "commit",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "hash",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "response",
+          "used": 8,
+          "http": 200,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "complete",
+          "used": 8,
+          "http": 200,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "event",
+          "used": 8,
+          "http": 200,
+          "usage": "已创建 eventId",
+          "eventId": "25a6bd07-cd75-469a-83fc-a45319d0950c"
+        },
+        {
+          "step": "submit",
+          "used": 8,
+          "http": 200,
+          "usage": "提交后台任务",
+          "eventId": "25a6bd07-cd75-469a-83fc-a45319d0950c"
+        },
+        {
+          "step": "queued",
+          "used": 8,
+          "http": 200,
+          "usage": "已入队",
+          "eventId": "25a6bd07-cd75-469a-83fc-a45319d0950c"
+        },
+        {
+          "step": "saved",
+          "used": 8,
+          "http": 200,
+          "usage": "已持久化",
+          "eventId": "25a6bd07-cd75-469a-83fc-a45319d0950c"
+        }
+      ],
+      "result": {
+        "code": "SUCCESS",
+        "message": "hash摘要成功",
+        "data": {
+          "hashContent": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+        }
+      }
+    },
+    {
+      "outcome": "rate",
+      "opts": {},
+      "trace": [
+        {
+          "step": "send",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "log",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "header",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "key",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "app",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "owner",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "rateFull",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "response",
+          "used": 7,
+          "http": 429,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        }
+      ],
+      "result": {
+        "code": "APPLICATION_RATE_QUEUE_FULL",
+        "message": "Application 请求等待队列已满",
+        "data": null
+      }
+    },
+    {
+      "outcome": "quota",
+      "opts": {},
+      "trace": [
+        {
+          "step": "send",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "log",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "header",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "key",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "app",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "owner",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "permit",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "pre",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "bind",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "bytes",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "locks",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "period",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "exhausted",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "response",
+          "used": 8,
+          "http": 429,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "complete",
+          "used": 8,
+          "http": 429,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "event",
+          "used": 8,
+          "http": 429,
+          "usage": "已创建 eventId",
+          "eventId": "616343b9-5886-4f93-9de7-ad45586d8b3d"
+        },
+        {
+          "step": "submit",
+          "used": 8,
+          "http": 429,
+          "usage": "提交后台任务",
+          "eventId": "616343b9-5886-4f93-9de7-ad45586d8b3d"
+        },
+        {
+          "step": "queued",
+          "used": 8,
+          "http": 429,
+          "usage": "已入队",
+          "eventId": "616343b9-5886-4f93-9de7-ad45586d8b3d"
+        },
+        {
+          "step": "saved",
+          "used": 8,
+          "http": 429,
+          "usage": "已持久化",
+          "eventId": "616343b9-5886-4f93-9de7-ad45586d8b3d"
+        }
+      ],
+      "result": {
+        "code": "APPLICATION_QUOTA_EXHAUSTED",
+        "message": "应用当前720小时周期的调用额度已耗尽",
+        "data": null
+      }
+    },
+    {
+      "outcome": "invalid",
+      "opts": {},
+      "trace": [
+        {
+          "step": "send",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "log",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "header",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "key",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "app",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "owner",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "permit",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "pre",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "invalid",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "response",
+          "used": 7,
+          "http": 400,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "complete",
+          "used": 7,
+          "http": 400,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "event",
+          "used": 7,
+          "http": 400,
+          "usage": "已创建 eventId",
+          "eventId": "1af6a607-e606-402e-b7fa-559387d1f841"
+        },
+        {
+          "step": "submit",
+          "used": 7,
+          "http": 400,
+          "usage": "提交后台任务",
+          "eventId": "1af6a607-e606-402e-b7fa-559387d1f841"
+        },
+        {
+          "step": "queued",
+          "used": 7,
+          "http": 400,
+          "usage": "已入队",
+          "eventId": "1af6a607-e606-402e-b7fa-559387d1f841"
+        },
+        {
+          "step": "saved",
+          "used": 7,
+          "http": 400,
+          "usage": "已持久化",
+          "eventId": "1af6a607-e606-402e-b7fa-559387d1f841"
+        }
+      ],
+      "result": {
+        "code": "VALIDATION_ERROR",
+        "message": "请求参数校验失败",
+        "data": {
+          "algorithm": "算法为空"
+        }
+      }
+    },
+    {
+      "outcome": "rate",
+      "opts": {
+        "timeout": true
+      },
+      "trace": [
+        {
+          "step": "send",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "log",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "header",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "key",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "app",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "owner",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "wait",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "rateTimeout",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "response",
+          "used": 7,
+          "http": 429,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        }
+      ],
+      "result": {
+        "code": "APPLICATION_RATE_WAIT_TIMEOUT",
+        "message": "请求等待限流许可超时",
+        "data": null
+      }
+    },
+    {
+      "outcome": "success",
+      "opts": {
+        "wait": true,
+        "fail": true
+      },
+      "trace": [
+        {
+          "step": "send",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "log",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "header",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "key",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "app",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "owner",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "wait",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "permit",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "pre",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "bind",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "bytes",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "locks",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "period",
+          "used": 7,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "commit",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "hash",
+          "used": 8,
+          "http": 0,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "response",
+          "used": 8,
+          "http": 200,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "complete",
+          "used": 8,
+          "http": 200,
+          "usage": "尚未创建事件",
+          "eventId": ""
+        },
+        {
+          "step": "event",
+          "used": 8,
+          "http": 200,
+          "usage": "已创建 eventId",
+          "eventId": "8ad7b34e-2fc8-40b1-bf65-e52f6a7c5aff"
+        },
+        {
+          "step": "submit",
+          "used": 8,
+          "http": 200,
+          "usage": "提交后台任务",
+          "eventId": "8ad7b34e-2fc8-40b1-bf65-e52f6a7c5aff"
+        },
+        {
+          "step": "queued",
+          "used": 8,
+          "http": 200,
+          "usage": "已入队",
+          "eventId": "8ad7b34e-2fc8-40b1-bf65-e52f6a7c5aff"
+        },
+        {
+          "step": "failed",
+          "used": 8,
+          "http": 200,
+          "usage": "写入失败",
+          "eventId": "8ad7b34e-2fc8-40b1-bf65-e52f6a7c5aff"
+        }
+      ],
+      "result": {
+        "code": "SUCCESS",
+        "message": "hash摘要成功",
+        "data": {
+          "hashContent": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+        }
+      }
+    }
+  ],
+  "samples": [
+    {
+      "name": "小镇总览 · 待机",
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "fps": 60.001325996154605,
+      "calls": 329,
+      "triangles": 382154,
+      "textures": 14,
+      "geometries": 320,
+      "jsHeapBytes": 37636840,
+      "dpr": 1,
+      "shadows": true,
+      "buffer": [
+        998,
+        610
+      ],
+      "bytes": 7591900,
+      "downloadMs": 67.79999999888241,
+      "parseMs": 168.30000000074506,
+      "readyMs": 3199.39999999851,
+      "cloudInitMs": 1047.4000000003725,
+      "firstRenderMs": 1343.9000000003725,
+      "transferBytes": 7592200,
+      "encodedBytes": 7591900,
+      "durationMs": 3003.6000000000004,
+      "frames": 181,
+      "meanFrameMs": 16.666298342541438,
+      "p95FrameMs": 16.700000000000728,
+      "callsRange": [
+        326,
+        329
+      ],
+      "trianglesRange": [
+        382064,
+        382154
+      ],
+      "shadowUpdates": 12,
+      "shadowCallsPerFrame": 5.038674033149171,
+      "shadowPeakCalls": 76,
+      "shadowTrianglesPerFrame": 1366.9392265193371,
+      "shadowPeakTriangles": 20618,
+      "materials": 102,
+      "models": 1,
+      "glb": 1
+    },
+    {
+      "name": "Nexus 原建筑视角 · 待机",
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "fps": 60.00331510028178,
+      "calls": 128,
+      "triangles": 255609,
+      "textures": 14,
+      "geometries": 320,
+      "jsHeapBytes": 36323154,
+      "dpr": 1,
+      "shadows": true,
+      "buffer": [
+        998,
+        610
+      ],
+      "bytes": 7591900,
+      "downloadMs": 67.79999999888241,
+      "parseMs": 168.30000000074506,
+      "readyMs": 3199.39999999851,
+      "cloudInitMs": 1047.4000000003725,
+      "firstRenderMs": 1343.9000000003725,
+      "transferBytes": 7592200,
+      "encodedBytes": 7591900,
+      "durationMs": 3003.200000000372,
+      "frames": 181,
+      "meanFrameMs": 16.665745856353592,
+      "p95FrameMs": 16.700000000000728,
+      "callsRange": [
+        128,
+        130
+      ],
+      "trianglesRange": [
+        255609,
+        255865
+      ],
+      "shadowUpdates": 23,
+      "shadowCallsPerFrame": 9.657458563535911,
+      "shadowPeakCalls": 76,
+      "shadowTrianglesPerFrame": 2619.966850828729,
+      "shadowPeakTriangles": 20618,
+      "materials": 102,
+      "models": 1,
+      "glb": 1
+    },
+    {
+      "name": "API 自动播放 · 前窗",
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "fps": 60.00331510028178,
+      "calls": 93,
+      "triangles": 227639,
+      "textures": 14,
+      "geometries": 322,
+      "jsHeapBytes": 39289006,
+      "dpr": 1,
+      "shadows": true,
+      "buffer": [
+        932,
+        610
+      ],
+      "bytes": 7591900,
+      "downloadMs": 67.79999999888241,
+      "parseMs": 168.30000000074506,
+      "readyMs": 3199.39999999851,
+      "cloudInitMs": 1047.4000000003725,
+      "firstRenderMs": 1343.9000000003725,
+      "transferBytes": 7592200,
+      "encodedBytes": 7591900,
+      "durationMs": 3006,
+      "frames": 181,
+      "meanFrameMs": 16.665745856353592,
+      "p95FrameMs": 16.700000000000728,
+      "callsRange": [
+        92,
+        128
+      ],
+      "trianglesRange": [
+        221805,
+        254115
+      ],
+      "shadowUpdates": 22,
+      "shadowCallsPerFrame": 9.237569060773481,
+      "shadowPeakCalls": 76,
+      "shadowTrianglesPerFrame": 2506.0552486187844,
+      "shadowPeakTriangles": 20618,
+      "materials": 104,
+      "models": 1,
+      "glb": 1
+    }
+  ],
+  "cycles": [
+    {
+      "geometries": 320,
+      "materials": 102,
+      "textures": 14,
+      "models": 1,
+      "glb": 1
+    },
+    {
+      "geometries": 320,
+      "materials": 102,
+      "textures": 14,
+      "models": 1,
+      "glb": 1
+    },
+    {
+      "geometries": 320,
+      "materials": 102,
+      "textures": 14,
+      "models": 1,
+      "glb": 1
+    },
+    {
+      "geometries": 320,
+      "materials": 102,
+      "textures": 14,
+      "models": 1,
+      "glb": 1
+    },
+    {
+      "geometries": 320,
+      "materials": 102,
+      "textures": 14,
+      "models": 1,
+      "glb": 1
+    },
+    {
+      "geometries": 320,
+      "materials": 102,
+      "textures": 14,
+      "models": 1,
+      "glb": 1
+    },
+    {
+      "geometries": 320,
+      "materials": 102,
+      "textures": 14,
+      "models": 1,
+      "glb": 1
+    },
+    {
+      "geometries": 320,
+      "materials": 102,
+      "textures": 14,
+      "models": 1,
+      "glb": 1
+    },
+    {
+      "geometries": 320,
+      "materials": 102,
+      "textures": 14,
+      "models": 1,
+      "glb": 1
+    },
+    {
+      "geometries": 320,
+      "materials": 102,
+      "textures": 14,
+      "models": 1,
+      "glb": 1
+    }
+  ],
+  "checks": [
+    "暂停、继续、分步、三次重播、取消后资源一致",
+    "仅 Rack1 局部材质提亮，取消后引用和强度逐项恢复",
+    "两章交替十轮；轨道归还，双环、天线、NewCrisp 显示灯在章内与退出后继续运行",
+    "活动章节卸载、实际 WEBGL_lose_context 和重新加载通过",
+    "桌面 Chrome 触屏视口、减少动态、手动推进"
+  ],
+  "unexpectedRequests": [],
+  "pageErrors": [],
+  "passed": true
+}

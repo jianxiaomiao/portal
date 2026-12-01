@@ -1,0 +1,29 @@
+{
+  "zoom": {
+    "w": 998,
+    "h": 610,
+    "frames": 456,
+    "switches": 0,
+    "duration": 7600,
+    "actualZoom": 0.12,
+    "angleSwept": 0
+  },
+  "orbit": {
+    "w": 998,
+    "h": 610,
+    "frames": 631,
+    "switches": 0,
+    "duration": 10500,
+    "actualZoom": 0.68,
+    "angleSwept": 360
+  },
+  "twilight": {
+    "w": 998,
+    "h": 610,
+    "frames": 373,
+    "switches": 2,
+    "duration": 6600,
+    "actualZoom": 0.68,
+    "angleSwept": 0
+  }
+}

@@ -1,0 +1,604 @@
+{
+  "browser": "158.0.8127.88",
+  "cycles": [
+    {
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    }
+  ],
+  "models": [
+    {
+      "model": "Town.glb",
+      "positions": [
+        {
+          "x": 678.1804598094241,
+          "y": 196.63593467166805
+        },
+        {
+          "x": 237.82093523744942,
+          "y": 250.87198497077674
+        },
+        {
+          "x": 237.82093523744942,
+          "y": 275.5104328110931
+        }
+      ],
+      "width": 931.859375,
+      "height": 610,
+      "edge": 63.58246535321419,
+      "packet": [
+        -13.2926,
+        10.2595,
+        2.3480999999999996
+      ],
+      "facing": 1.0000000000000002,
+      "view": "chat-link",
+      "points": 81,
+      "anchors": [
+        [
+          -12.829999923706055,
+          6.82499985396862,
+          -6.369999885559082
+        ],
+        [
+          -13.420000076293945,
+          6.545000120997429,
+          4.75
+        ],
+        [
+          -13.420000076293945,
+          5.864999815821648,
+          4.75
+        ],
+        [
+          -8.75,
+          1.3650000542402267,
+          8.75
+        ],
+        [
+          -10.609999656677246,
+          1.1649999469518661,
+          7.449999809265137
+        ]
+      ]
+    },
+    {
+      "model": "Town.meshopt.glb",
+      "positions": [
+        {
+          "x": 678.1804598094241,
+          "y": 196.63593467166805
+        },
+        {
+          "x": 237.82093523744942,
+          "y": 250.87198497077674
+        },
+        {
+          "x": 237.82093523744942,
+          "y": 275.5104328110931
+        }
+      ],
+      "width": 931.859375,
+      "height": 610,
+      "edge": 63.58246535321419,
+      "packet": [
+        -13.2926,
+        10.2595,
+        2.3480999999999996
+      ],
+      "facing": 1.0000000000000002,
+      "view": "chat-link",
+      "points": 81,
+      "anchors": [
+        [
+          -12.829999923706055,
+          6.82499985396862,
+          -6.369999885559082
+        ],
+        [
+          -13.420000076293945,
+          6.545000120997429,
+          4.75
+        ],
+        [
+          -13.420000076293945,
+          5.864999815821648,
+          4.75
+        ],
+        [
+          -8.75,
+          1.3650000542402267,
+          8.75
+        ],
+        [
+          -10.609999656677246,
+          1.1649999469518661,
+          7.449999809265137
+        ]
+      ]
+    }
+  ],
+  "windows": [
+    {
+      "name": "总览待机",
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "fps": 60.0024897298643,
+      "calls": 332,
+      "triangles": 383130,
+      "textures": 14,
+      "geometries": 321,
+      "jsHeapBytes": 39951562,
+      "dpr": 1,
+      "shadows": true,
+      "buffer": [
+        998,
+        610
+      ],
+      "bytes": 13812376,
+      "downloadMs": 109.69999999925494,
+      "parseMs": 86.09999999962747,
+      "readyMs": 2943.300000000745,
+      "cloudInitMs": 1207.0999999996275,
+      "firstRenderMs": 1085.199999999255,
+      "transferBytes": 13812676,
+      "encodedBytes": 13812376,
+      "durationMs": 4005.299999999628,
+      "frames": 241,
+      "meanFrameMs": 16.665975103734443,
+      "p95FrameMs": 16.700000000000728,
+      "callsRange": [
+        327,
+        332
+      ],
+      "trianglesRange": [
+        382784,
+        383130
+      ],
+      "shadowUpdates": 16,
+      "shadowCallsPerFrame": 5.045643153526971,
+      "shadowPeakCalls": 76,
+      "shadowTrianglesPerFrame": 1368.8298755186722,
+      "shadowPeakTriangles": 20618,
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "name": "通信邮局特写",
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "fps": 60.002489729864315,
+      "calls": 127,
+      "triangles": 240237,
+      "textures": 14,
+      "geometries": 321,
+      "jsHeapBytes": 40079733,
+      "dpr": 1,
+      "shadows": true,
+      "buffer": [
+        998,
+        610
+      ],
+      "bytes": 13812376,
+      "downloadMs": 109.69999999925494,
+      "parseMs": 86.09999999962747,
+      "readyMs": 2943.300000000745,
+      "cloudInitMs": 1207.0999999996275,
+      "firstRenderMs": 1085.199999999255,
+      "transferBytes": 13812676,
+      "encodedBytes": 13812376,
+      "durationMs": 4008.5,
+      "frames": 241,
+      "meanFrameMs": 16.66597510373444,
+      "p95FrameMs": 16.700000000000728,
+      "callsRange": [
+        127,
+        129
+      ],
+      "trianglesRange": [
+        240237,
+        240493
+      ],
+      "shadowUpdates": 30,
+      "shadowCallsPerFrame": 9.46058091286307,
+      "shadowPeakCalls": 76,
+      "shadowTrianglesPerFrame": 2566.5560165975103,
+      "shadowPeakTriangles": 20618,
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "name": "身份接入播放",
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "fps": 60.00180456555084,
+      "calls": 162,
+      "triangles": 290454,
+      "textures": 14,
+      "geometries": 324,
+      "jsHeapBytes": 35766451,
+      "dpr": 1,
+      "shadows": true,
+      "buffer": [
+        932,
+        610
+      ],
+      "bytes": 13812376,
+      "downloadMs": 109.69999999925494,
+      "parseMs": 86.09999999962747,
+      "readyMs": 2943.300000000745,
+      "cloudInitMs": 1207.0999999996275,
+      "firstRenderMs": 1085.199999999255,
+      "transferBytes": 13812676,
+      "encodedBytes": 13812376,
+      "durationMs": 4416.399999999256,
+      "frames": 266,
+      "meanFrameMs": 16.666165413533836,
+      "p95FrameMs": 16.700000000000728,
+      "callsRange": [
+        132,
+        162
+      ],
+      "trianglesRange": [
+        251695,
+        290454
+      ],
+      "shadowUpdates": 34,
+      "shadowCallsPerFrame": 9.703007518796992,
+      "shadowPeakCalls": 76,
+      "shadowTrianglesPerFrame": 2635.0451127819547,
+      "shadowPeakTriangles": 20618,
+      "geometry": 324,
+      "material": 107,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "name": "坐席至回复播放",
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "fps": 60.002214103841474,
+      "calls": 135,
+      "triangles": 257315,
+      "textures": 14,
+      "geometries": 325,
+      "jsHeapBytes": 39344733,
+      "dpr": 1,
+      "shadows": true,
+      "buffer": [
+        932,
+        610
+      ],
+      "bytes": 13812376,
+      "downloadMs": 109.69999999925494,
+      "parseMs": 86.09999999962747,
+      "readyMs": 2943.300000000745,
+      "cloudInitMs": 1207.0999999996275,
+      "firstRenderMs": 1085.199999999255,
+      "transferBytes": 13812676,
+      "encodedBytes": 13812376,
+      "durationMs": 4510.999999998883,
+      "frames": 271,
+      "meanFrameMs": 16.666051660516604,
+      "p95FrameMs": 16.700000000000728,
+      "callsRange": [
+        133,
+        135
+      ],
+      "trianglesRange": [
+        257059,
+        257315
+      ],
+      "shadowUpdates": 34,
+      "shadowCallsPerFrame": 9.535055350553506,
+      "shadowPeakCalls": 76,
+      "shadowTrianglesPerFrame": 2586.760147601476,
+      "shadowPeakTriangles": 20618,
+      "geometry": 325,
+      "material": 107,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "name": "环境暂停时章节独立发光",
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "fps": 59.99868134766251,
+      "calls": 124,
+      "triangles": 238401,
+      "textures": 14,
+      "geometries": 325,
+      "jsHeapBytes": 39088351,
+      "dpr": 1,
+      "shadows": true,
+      "buffer": [
+        932,
+        610
+      ],
+      "bytes": 13812376,
+      "downloadMs": 109.69999999925494,
+      "parseMs": 86.09999999962747,
+      "readyMs": 2943.300000000745,
+      "cloudInitMs": 1207.0999999996275,
+      "firstRenderMs": 1085.199999999255,
+      "transferBytes": 13812676,
+      "encodedBytes": 13812376,
+      "durationMs": 1509.5999999992564,
+      "frames": 91,
+      "meanFrameMs": 16.667032967033016,
+      "p95FrameMs": 16.700000000004366,
+      "callsRange": [
+        124,
+        124
+      ],
+      "trianglesRange": [
+        238401,
+        238401
+      ],
+      "shadowUpdates": 0,
+      "shadowCallsPerFrame": 0,
+      "shadowPeakCalls": 0,
+      "shadowTrianglesPerFrame": 0,
+      "shadowPeakTriangles": 0,
+      "geometry": 325,
+      "material": 107,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "name": "退出后总览",
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "fps": 57.68083272558512,
+      "calls": 332,
+      "triangles": 383130,
+      "textures": 14,
+      "geometries": 321,
+      "jsHeapBytes": 41213117,
+      "dpr": 1,
+      "shadows": true,
+      "buffer": [
+        998,
+        610
+      ],
+      "bytes": 13812376,
+      "downloadMs": 109.69999999925494,
+      "parseMs": 86.09999999962747,
+      "readyMs": 2943.300000000745,
+      "cloudInitMs": 1207.0999999996275,
+      "firstRenderMs": 1085.199999999255,
+      "transferBytes": 13812676,
+      "encodedBytes": 13812376,
+      "durationMs": 3004.5999999992564,
+      "frames": 174,
+      "meanFrameMs": 17.336781609195395,
+      "p95FrameMs": 16.799999999995634,
+      "callsRange": [
+        329,
+        332
+      ],
+      "trianglesRange": [
+        382874,
+        383130
+      ],
+      "shadowUpdates": 12,
+      "shadowCallsPerFrame": 5.241379310344827,
+      "shadowPeakCalls": 76,
+      "shadowTrianglesPerFrame": 1421.9310344827586,
+      "shadowPeakTriangles": 20618,
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "name": "连续切换三章",
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "fps": 59.38953086874458,
+      "calls": 332,
+      "triangles": 383130,
+      "textures": 14,
+      "geometries": 321,
+      "jsHeapBytes": 41100881,
+      "dpr": 1,
+      "shadows": true,
+      "buffer": [
+        998,
+        610
+      ],
+      "bytes": 13812376,
+      "downloadMs": 109.69999999925494,
+      "parseMs": 86.09999999962747,
+      "readyMs": 2943.300000000745,
+      "cloudInitMs": 1207.0999999996275,
+      "firstRenderMs": 1085.199999999255,
+      "transferBytes": 13812676,
+      "encodedBytes": 13812376,
+      "durationMs": 6510.099999998507,
+      "frames": 387,
+      "meanFrameMs": 16.83798449612402,
+      "p95FrameMs": 16.70000000001164,
+      "callsRange": [
+        137,
+        332
+      ],
+      "trianglesRange": [
+        258327,
+        383130
+      ],
+      "shadowUpdates": 47,
+      "shadowCallsPerFrame": 9.090439276485789,
+      "shadowPeakCalls": 76,
+      "shadowTrianglesPerFrame": 2499.808785529716,
+      "shadowPeakTriangles": 20618,
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    }
+  ],
+  "checks": [
+    "暂停、继续、单步暂停、重播及取消",
+    "章节单独运行不刷新阴影；NC 波纹、灯光、引用及全部抽测环境姿态逐项复位",
+    "三章十轮、章节卸载、真实 WebGL 上下文丢失及恢复",
+    "手机双端视图切换保留完整剧情快照、消息与阅读水位"
+  ],
+  "errors": [],
+  "deskFrame": {
+    "tower": {
+      "x": 355.34570624417034,
+      "y": 71.80361060960338
+    },
+    "desk": {
+      "x": 505.3530837898286,
+      "y": 431.28218624873335
+    },
+    "inside": true
+  },
+  "contextRestore": {
+    "selected": "hub",
+    "view": "hub",
+    "selector": "normal",
+    "hubResources": {
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    },
+    "overviewResources": {
+      "geometry": 321,
+      "material": 103,
+      "texture": 14,
+      "model": 1,
+      "owners": []
+    }
+  },
+  "mobileRoute": {
+    "model": "Town.meshopt.glb",
+    "positions": [
+      {
+        "x": 265.59642471077234,
+        "y": 126.06128342828204
+      },
+      {
+        "x": 93.13802721209123,
+        "y": 147.30179668919905
+      },
+      {
+        "x": 93.13802721209123,
+        "y": 156.9509742232285
+      }
+    ],
+    "width": 364.59375,
+    "height": 336.625,
+    "edge": 73.85691299404584,
+    "packet": [
+      -13.2926,
+      10.2595,
+      2.3480999999999996
+    ],
+    "facing": 1.0000000000000002,
+    "view": "chat-link",
+    "points": 81,
+    "anchors": [
+      [
+        -12.829999923706055,
+        6.82499985396862,
+        -6.369999885559082
+      ],
+      [
+        -13.420000076293945,
+        6.545000120997429,
+        4.75
+      ],
+      [
+        -13.420000076293945,
+        5.864999815821648,
+        4.75
+      ],
+      [
+        -8.75,
+        1.3650000542402267,
+        8.75
+      ],
+      [
+        -10.609999656677246,
+        1.1649999469518661,
+        7.449999809265137
+      ]
+    ]
+  },
+  "passed": true
+}

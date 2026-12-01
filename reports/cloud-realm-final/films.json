@@ -1,0 +1,47 @@
+{
+  "orbit": {
+    "w": 998,
+    "h": 610,
+    "frames": 609,
+    "switches": 0,
+    "duration": 10500,
+    "actualZoom": 0.82,
+    "angleSwept": 360
+  },
+  "residential": {
+    "w": 998,
+    "h": 610,
+    "frames": 388,
+    "switches": 0,
+    "duration": 6600,
+    "actualZoom": 1,
+    "angleSwept": 0
+  },
+  "market": {
+    "w": 998,
+    "h": 610,
+    "frames": 397,
+    "switches": 0,
+    "duration": 6600,
+    "actualZoom": 1,
+    "angleSwept": 0
+  },
+  "quay": {
+    "w": 998,
+    "h": 610,
+    "frames": 394,
+    "switches": 0,
+    "duration": 6600,
+    "actualZoom": 1,
+    "angleSwept": 0
+  },
+  "twilight": {
+    "w": 998,
+    "h": 610,
+    "frames": 397,
+    "switches": 2,
+    "duration": 6600,
+    "actualZoom": 1,
+    "angleSwept": 0
+  }
+}

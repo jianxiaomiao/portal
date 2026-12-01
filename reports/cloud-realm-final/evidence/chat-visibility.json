@@ -1,0 +1,90 @@
+{
+  "chatFrozen": [
+    0,
+    0.049153846153846575
+  ],
+  "chatResumed": [
+    0,
+    0.13546153846153944
+  ],
+  "realTabs": true,
+  "hiddenSampleMs": 1500,
+  "frozen": {
+    "mode": "running",
+    "active": false,
+    "reduced": false,
+    "level": 4,
+    "times": [
+      0.6552000000000009,
+      0.6552000000000009,
+      0.6552000000000009,
+      0.6552000000000009
+    ],
+    "owners": [],
+    "van": [
+      -6.51,
+      0.17,
+      -4.15
+    ],
+    "leg": 0,
+    "parked": true,
+    "distance": 0,
+    "period": 72.99917831191594
+  },
+  "last": {
+    "mode": "running",
+    "active": false,
+    "reduced": false,
+    "level": 4,
+    "times": [
+      0.6552000000000009,
+      0.6552000000000009,
+      0.6552000000000009,
+      0.6552000000000009
+    ],
+    "owners": [],
+    "van": [
+      -6.51,
+      0.17,
+      -4.15
+    ],
+    "leg": 0,
+    "parked": true,
+    "distance": 0,
+    "period": 72.99917831191594
+  },
+  "now": {
+    "mode": "running",
+    "active": true,
+    "reduced": false,
+    "level": 4,
+    "times": [
+      0.8739000000000015,
+      0.8739000000000015,
+      0.8739000000000015,
+      0.8739000000000015
+    ],
+    "owners": [],
+    "van": [
+      -6.51,
+      0.17,
+      -4.15
+    ],
+    "leg": 0,
+    "parked": true,
+    "distance": 0,
+    "period": 72.99917831191594
+  },
+  "events": [
+    {
+      "hidden": true,
+      "t": 15672.900000000373,
+      "phase": 0.6552000000000009
+    },
+    {
+      "hidden": false,
+      "t": 17312.700000001118,
+      "phase": 0.6552000000000009
+    }
+  ]
+}

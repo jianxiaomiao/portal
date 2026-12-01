@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codeville · 云中小镇</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./lab.css">
+<script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script></head>
+<body><main><header><div><small>Codeville · Cloud Realm</small><h1>云中小镇</h1></div><div class="top"><button id="theme">切换夜色</button><button id="pause">暂停漂移</button></div></header>
+<nav aria-label="云海构图"><button data-mode="C1">C1　疏云</button><button data-mode="C2">C2　层云</button><button data-mode="C3">C3　童话云界</button></nav>
+<section class="stage"><canvas id="view" aria-label="可旋转、缩放的云中小镇"></canvas><output id="status">正在准备小镇与云层…</output></section>
+<section class="controls"><label>观察对象<select id="scene"><option value="town">完整小镇</option><option value="single">云团特写</option></select></label>
+<label id="formControl" hidden>云形<select id="form"><option value="0">横展积云</option><option value="1">耸立积云</option><option value="2">复合云峰</option><option value="3">厚实底云</option><option value="4">消散薄云</option></select></label>
+<label>画质<select id="quality"><option value="low">轻量</option><option value="standard" selected>标准</option><option value="high">高</option></select></label>
+<button data-view="hero">总览</button><button data-view="top">俯瞰</button><button data-view="side">侧面</button><button data-view="back">反向</button><span>拖动旋转 · 滚轮或双指缩放</span></section>
+</main><script type="module" src="./lab.js"></script></body></html>

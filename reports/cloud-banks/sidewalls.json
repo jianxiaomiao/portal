@@ -1,0 +1,968 @@
+{
+  "width": 420,
+  "height": 225,
+  "uncovered": 32137,
+  "residual": 0,
+  "rows": [
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 0,
+      "polar": 0.16,
+      "uncovered": 93,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 45,
+      "polar": 0.16,
+      "uncovered": 5,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 90,
+      "polar": 0.16,
+      "uncovered": 20,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 135,
+      "polar": 0.16,
+      "uncovered": 6,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 180,
+      "polar": 0.16,
+      "uncovered": 16,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 225,
+      "polar": 0.16,
+      "uncovered": 6,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 270,
+      "polar": 0.16,
+      "uncovered": 3,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 315,
+      "polar": 0.16,
+      "uncovered": 3,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 0,
+      "polar": 0.86,
+      "uncovered": 485,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 45,
+      "polar": 0.86,
+      "uncovered": 434,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 90,
+      "polar": 0.86,
+      "uncovered": 335,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 135,
+      "polar": 0.86,
+      "uncovered": 470,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 180,
+      "polar": 0.86,
+      "uncovered": 424,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 225,
+      "polar": 0.86,
+      "uncovered": 446,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 270,
+      "polar": 0.86,
+      "uncovered": 298,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 315,
+      "polar": 0.86,
+      "uncovered": 439,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 0,
+      "polar": 1.492,
+      "uncovered": 620,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 45,
+      "polar": 1.492,
+      "uncovered": 580,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 90,
+      "polar": 1.492,
+      "uncovered": 444,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 135,
+      "polar": 1.492,
+      "uncovered": 585,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 180,
+      "polar": 1.492,
+      "uncovered": 632,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 225,
+      "polar": 1.492,
+      "uncovered": 607,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 270,
+      "polar": 1.492,
+      "uncovered": 394,
+      "residual": 0
+    },
+    {
+      "mode": "C1",
+      "quality": "standard",
+      "night": 0,
+      "clock": 0,
+      "az": 315,
+      "polar": 1.492,
+      "uncovered": 606,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 0,
+      "polar": 0.16,
+      "uncovered": 46,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 45,
+      "polar": 0.16,
+      "uncovered": 10,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 90,
+      "polar": 0.16,
+      "uncovered": 38,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 135,
+      "polar": 0.16,
+      "uncovered": 8,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 180,
+      "polar": 0.16,
+      "uncovered": 20,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 225,
+      "polar": 0.16,
+      "uncovered": 8,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 270,
+      "polar": 0.16,
+      "uncovered": 5,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 315,
+      "polar": 0.16,
+      "uncovered": 7,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 0,
+      "polar": 0.86,
+      "uncovered": 498,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 45,
+      "polar": 0.86,
+      "uncovered": 444,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 90,
+      "polar": 0.86,
+      "uncovered": 330,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 135,
+      "polar": 0.86,
+      "uncovered": 462,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 180,
+      "polar": 0.86,
+      "uncovered": 466,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 225,
+      "polar": 0.86,
+      "uncovered": 450,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 270,
+      "polar": 0.86,
+      "uncovered": 317,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 315,
+      "polar": 0.86,
+      "uncovered": 457,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 0,
+      "polar": 1.492,
+      "uncovered": 615,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 45,
+      "polar": 1.492,
+      "uncovered": 599,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 90,
+      "polar": 1.492,
+      "uncovered": 453,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 135,
+      "polar": 1.492,
+      "uncovered": 596,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 180,
+      "polar": 1.492,
+      "uncovered": 624,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 225,
+      "polar": 1.492,
+      "uncovered": 628,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 270,
+      "polar": 1.492,
+      "uncovered": 438,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "low",
+      "night": 1,
+      "clock": 0,
+      "az": 315,
+      "polar": 1.492,
+      "uncovered": 604,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 0,
+      "polar": 0.16,
+      "uncovered": 48,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 45,
+      "polar": 0.16,
+      "uncovered": 4,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 90,
+      "polar": 0.16,
+      "uncovered": 3,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 135,
+      "polar": 0.16,
+      "uncovered": 5,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 180,
+      "polar": 0.16,
+      "uncovered": 13,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 225,
+      "polar": 0.16,
+      "uncovered": 6,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 270,
+      "polar": 0.16,
+      "uncovered": 3,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 315,
+      "polar": 0.16,
+      "uncovered": 2,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 0,
+      "polar": 0.86,
+      "uncovered": 485,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 45,
+      "polar": 0.86,
+      "uncovered": 433,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 90,
+      "polar": 0.86,
+      "uncovered": 313,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 135,
+      "polar": 0.86,
+      "uncovered": 471,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 180,
+      "polar": 0.86,
+      "uncovered": 424,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 225,
+      "polar": 0.86,
+      "uncovered": 449,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 270,
+      "polar": 0.86,
+      "uncovered": 294,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 315,
+      "polar": 0.86,
+      "uncovered": 437,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 0,
+      "polar": 1.492,
+      "uncovered": 620,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 45,
+      "polar": 1.492,
+      "uncovered": 577,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 90,
+      "polar": 1.492,
+      "uncovered": 419,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 135,
+      "polar": 1.492,
+      "uncovered": 592,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 180,
+      "polar": 1.492,
+      "uncovered": 632,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 225,
+      "polar": 1.492,
+      "uncovered": 598,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 270,
+      "polar": 1.492,
+      "uncovered": 395,
+      "residual": 0
+    },
+    {
+      "mode": "C2",
+      "quality": "high",
+      "night": 0,
+      "clock": 180,
+      "az": 315,
+      "polar": 1.492,
+      "uncovered": 603,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 0,
+      "polar": 0.16,
+      "uncovered": 46,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 45,
+      "polar": 0.16,
+      "uncovered": 11,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 90,
+      "polar": 0.16,
+      "uncovered": 39,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 135,
+      "polar": 0.16,
+      "uncovered": 10,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 180,
+      "polar": 0.16,
+      "uncovered": 26,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 225,
+      "polar": 0.16,
+      "uncovered": 10,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 270,
+      "polar": 0.16,
+      "uncovered": 5,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 315,
+      "polar": 0.16,
+      "uncovered": 9,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 0,
+      "polar": 0.86,
+      "uncovered": 500,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 45,
+      "polar": 0.86,
+      "uncovered": 448,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 90,
+      "polar": 0.86,
+      "uncovered": 360,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 135,
+      "polar": 0.86,
+      "uncovered": 470,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 180,
+      "polar": 0.86,
+      "uncovered": 466,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 225,
+      "polar": 0.86,
+      "uncovered": 453,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 270,
+      "polar": 0.86,
+      "uncovered": 319,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 315,
+      "polar": 0.86,
+      "uncovered": 465,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 0,
+      "polar": 1.492,
+      "uncovered": 616,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 45,
+      "polar": 1.492,
+      "uncovered": 604,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 90,
+      "polar": 1.492,
+      "uncovered": 462,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 135,
+      "polar": 1.492,
+      "uncovered": 607,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 180,
+      "polar": 1.492,
+      "uncovered": 625,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 225,
+      "polar": 1.492,
+      "uncovered": 622,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 270,
+      "polar": 1.492,
+      "uncovered": 451,
+      "residual": 0
+    },
+    {
+      "mode": "C3",
+      "quality": "standard",
+      "night": 1,
+      "clock": 300,
+      "az": 315,
+      "polar": 1.492,
+      "uncovered": 613,
+      "residual": 0
+    }
+  ]
+}

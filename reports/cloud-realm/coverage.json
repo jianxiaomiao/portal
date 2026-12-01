@@ -1,0 +1,65 @@
+{
+  "probes": [
+    {
+      "theme": "day",
+      "quality": "high",
+      "frames": 288,
+      "bad": 0,
+      "angles": [
+        0.00002,
+        0.16,
+        0.4,
+        0.64,
+        0.88,
+        1.12
+      ],
+      "azimuthStep": 15
+    },
+    {
+      "theme": "day",
+      "quality": "low",
+      "frames": 288,
+      "bad": 0,
+      "angles": [
+        0.00002,
+        0.16,
+        0.4,
+        0.64,
+        0.88,
+        1.12
+      ],
+      "azimuthStep": 15
+    },
+    {
+      "theme": "night",
+      "quality": "high",
+      "frames": 288,
+      "bad": 0,
+      "angles": [
+        0.00002,
+        0.16,
+        0.4,
+        0.64,
+        0.88,
+        1.12
+      ],
+      "azimuthStep": 15
+    },
+    {
+      "theme": "night",
+      "quality": "low",
+      "frames": 288,
+      "bad": 0,
+      "angles": [
+        0.00002,
+        0.16,
+        0.4,
+        0.64,
+        0.88,
+        1.12
+      ],
+      "azimuthStep": 15
+    }
+  ],
+  "errors": []
+}

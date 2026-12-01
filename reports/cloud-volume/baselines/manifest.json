@@ -1,0 +1,30 @@
+{
+  "base": "81e4ab990c187772c7e0d526aca6fd1ebe1b5e92",
+  "variants": {
+    "wall": {
+      "archiveSHA256": "a2068a20607ccbd0a7871d4d25ec10a565dcb1ced5e5e388d51066d8296e8ddf",
+      "sourceSHA256": {
+        "src/codeville/App.vue": "35f237bb811b0f3df42e3fcea08c3e6709c8e61cb304b77cba90d0bae6685156",
+        "src/codeville/MapCompass.vue": "6ae9c8ba2681388a1e5761f8fcc44df1898e2c4eb84ec77e27caeb673f3c8fa5",
+        "src/codeville/style.css": "dbda4345d51634843c5914d7969b3372342897eebf7730eee1b650973f4e9694",
+        "src/codeville/scene/camera.ts": "5a4591060e3251bcea6ea58ce390f06d88d4bdcc59da961a5619af2ad46bb18c",
+        "src/codeville/scene/town.ts": "b809feb4afbc820c1b5da0df69d2bd715e4353434a88c12df7a11e0750eb4cdf",
+        "src/codeville/scene/neighborhood.ts": "b619b0afffa018f20b57ce39c2599fe0520fdeb48be10ebfda90b1606e8b328d",
+        "src/codeville/scene/clouds.ts": "cd6c96958fdde40bba54b87cb3280fa7b034cbd239ae0f4d7fad6ffd6ef6be91"
+      }
+    },
+    "continuous-c": {
+      "archiveSHA256": "c0a3d6845c2f157352a9a975071d91051b1fdd99be0af8b6b2d1a616e1f6ca6f",
+      "sourceSHA256": {
+        "src/codeville/App.vue": "35f237bb811b0f3df42e3fcea08c3e6709c8e61cb304b77cba90d0bae6685156",
+        "src/codeville/MapCompass.vue": "6ae9c8ba2681388a1e5761f8fcc44df1898e2c4eb84ec77e27caeb673f3c8fa5",
+        "src/codeville/style.css": "dbda4345d51634843c5914d7969b3372342897eebf7730eee1b650973f4e9694",
+        "src/codeville/scene/camera.ts": "090d3670f8ebeb3c0267a9d29f547a546a1feee327ce9053bf7b037e586cce4f",
+        "src/codeville/scene/town.ts": "ea0d2ec6911054ea207207251b31cba382bde34a3e12897765977af6afd5dfdb",
+        "src/codeville/scene/neighborhood.ts": "d21c7c34c290bddf9ad6a13c9b9a7f9ac8cf82b07790b732463283df07bb4356",
+        "src/codeville/scene/clouds.ts": "4a95919462d4f40c5fbe7b46205c4b1f1ac156a43a007947d0432bce0010e9a8",
+        "src/codeville/scene/cloud-light.webp": "89b684add823cc659367032f87a4406ed9842489eab4045a405a0bcdd382d285"
+      }
+    }
+  }
+}

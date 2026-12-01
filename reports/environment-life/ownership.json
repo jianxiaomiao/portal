@@ -1,0 +1,26 @@
+{
+  "edgeSamplesCovered": 7,
+  "landmarksCovered": 0,
+  "changedInstances": [
+    14,
+    84,
+    1
+  ],
+  "disposed": {
+    "box": 1,
+    "round": 1,
+    "clouds": 1,
+    "boxGeometry": 1,
+    "roundGeometry": 1,
+    "cloudsGeometry": 1,
+    "actorMaterial": 1,
+    "cloudsMaterial": 1
+  },
+  "focusHidden": true,
+  "reduced": true,
+  "high": true,
+  "low": true,
+  "pause": true,
+  "automaticSlowFallback": true,
+  "autoMobileAllocated": false
+}

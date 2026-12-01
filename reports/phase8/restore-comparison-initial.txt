@@ -1,0 +1,26 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   geometry: 307,
+-   geometry: 308,
+    material: 59,
+    model: 1,
+    owners: [],
+    texture: 5
+  }
+
+    at file:///Users/xiaomiao/portal/tests/phase8/support-chat-lifecycle.mjs:125:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: { geometry: 307, material: 59, texture: 5, model: 1, owners: [] },
+  expected: { geometry: 308, material: 59, texture: 5, model: 1, owners: [] },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

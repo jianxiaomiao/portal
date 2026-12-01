@@ -1,0 +1,518 @@
+{
+  "sourceAndPreviewIdentical": true,
+  "filesRoot": 45,
+  "filesPages": 45,
+  "html": 9,
+  "chapters": {
+    "browser": "158.0.8127.88",
+    "requests": 109,
+    "chapters": {
+      "day-api": 20,
+      "day-ticket": 19,
+      "day-chat": 28,
+      "night-api": 20,
+      "night-ticket": 19,
+      "night-chat": 28
+    },
+    "unexpected": []
+  },
+  "physicalPicking": [
+    "NX",
+    "FO",
+    "NC",
+    "ST",
+    "hub"
+  ],
+  "studioHotspots": [
+    "电脑",
+    "咖啡杯",
+    "书架",
+    "白板",
+    "开发笔记",
+    "雪景球"
+  ],
+  "homepageToExplore": [
+    {
+      "round": 1,
+      "same": true,
+      "requests": 1,
+      "modelCount": 1,
+      "transfer": 7592200,
+      "encoded": 7591900,
+      "left": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 2,
+      "same": true,
+      "requests": 1,
+      "modelCount": 1,
+      "transfer": 7592200,
+      "encoded": 7591900,
+      "left": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 3,
+      "same": true,
+      "requests": 1,
+      "modelCount": 1,
+      "transfer": 7592200,
+      "encoded": 7591900,
+      "left": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 4,
+      "same": true,
+      "requests": 1,
+      "modelCount": 1,
+      "transfer": 7592200,
+      "encoded": 7591900,
+      "left": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 5,
+      "same": true,
+      "requests": 1,
+      "modelCount": 1,
+      "transfer": 7592200,
+      "encoded": 7591900,
+      "left": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 6,
+      "same": true,
+      "requests": 1,
+      "modelCount": 1,
+      "transfer": 7592200,
+      "encoded": 7591900,
+      "left": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 7,
+      "same": true,
+      "requests": 1,
+      "modelCount": 1,
+      "transfer": 7592200,
+      "encoded": 7591900,
+      "left": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 8,
+      "same": true,
+      "requests": 1,
+      "modelCount": 1,
+      "transfer": 7592200,
+      "encoded": 7591900,
+      "left": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 9,
+      "same": true,
+      "requests": 1,
+      "modelCount": 1,
+      "transfer": 7592200,
+      "encoded": 7591900,
+      "left": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    },
+    {
+      "round": 10,
+      "same": true,
+      "requests": 1,
+      "modelCount": 1,
+      "transfer": 7592200,
+      "encoded": 7591900,
+      "left": {
+        "canvas": 0,
+        "raf": 0,
+        "oldConnected": false,
+        "contextLost": true
+      }
+    }
+  ],
+  "chapterCycles": [
+    {
+      "geometry": 312,
+      "material": 62,
+      "texture": 7,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 312,
+      "material": 62,
+      "texture": 7,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 312,
+      "material": 62,
+      "texture": 7,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 312,
+      "material": 62,
+      "texture": 7,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 312,
+      "material": 62,
+      "texture": 7,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 312,
+      "material": 62,
+      "texture": 7,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 312,
+      "material": 62,
+      "texture": 7,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 312,
+      "material": 62,
+      "texture": 7,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 312,
+      "material": 62,
+      "texture": 7,
+      "model": 1,
+      "owners": []
+    },
+    {
+      "geometry": 312,
+      "material": 62,
+      "texture": 7,
+      "model": 1,
+      "owners": []
+    }
+  ],
+  "contextRestore": {
+    "selected": "hub",
+    "view": "hub",
+    "selector": "normal",
+    "hubResources": {
+      "geometry": 312,
+      "material": 62,
+      "texture": 7,
+      "model": 1,
+      "owners": []
+    },
+    "overviewResources": {
+      "geometry": 312,
+      "material": 62,
+      "texture": 7,
+      "model": 1,
+      "owners": []
+    }
+  },
+  "modelVariants": [
+    {
+      "prefix": "/",
+      "model": "meshopt",
+      "url": "http://127.0.0.1:49247/explore/?place=NC",
+      "httpStatus": 200,
+      "layout": [
+        "/town-6c2fa5d037a0/layout.json"
+      ],
+      "modelUrl": "/town-6c2fa5d037a0/Town.meshopt.glb",
+      "three": [
+        "/assets/three-c65CZWjQ.js"
+      ],
+      "decoder": [
+        "/assets/meshopt_decoder.module-BkEQAzru.js"
+      ],
+      "visibleCanvas": true,
+      "errors": []
+    },
+    {
+      "prefix": "/",
+      "model": "raw",
+      "url": "http://127.0.0.1:49247/explore/?place=NC&model=raw",
+      "httpStatus": 200,
+      "layout": [
+        "/town-6c2fa5d037a0/layout.json"
+      ],
+      "modelUrl": "/town-6c2fa5d037a0/Town.glb",
+      "three": [
+        "/assets/three-c65CZWjQ.js"
+      ],
+      "decoder": [],
+      "visibleCanvas": true,
+      "errors": []
+    },
+    {
+      "prefix": "/portal/",
+      "model": "meshopt",
+      "url": "http://127.0.0.1:49247/portal/explore/?place=NC",
+      "httpStatus": 200,
+      "layout": [
+        "/portal/town-6c2fa5d037a0/layout.json"
+      ],
+      "modelUrl": "/portal/town-6c2fa5d037a0/Town.meshopt.glb",
+      "three": [
+        "/portal/assets/three-c65CZWjQ.js"
+      ],
+      "decoder": [
+        "/portal/assets/meshopt_decoder.module-BkEQAzru.js"
+      ],
+      "visibleCanvas": true,
+      "errors": []
+    },
+    {
+      "prefix": "/portal/",
+      "model": "raw",
+      "url": "http://127.0.0.1:49247/portal/explore/?place=NC&model=raw",
+      "httpStatus": 200,
+      "layout": [
+        "/portal/town-6c2fa5d037a0/layout.json"
+      ],
+      "modelUrl": "/portal/town-6c2fa5d037a0/Town.glb",
+      "three": [
+        "/portal/assets/three-c65CZWjQ.js"
+      ],
+      "decoder": [],
+      "visibleCanvas": true,
+      "errors": []
+    }
+  ],
+  "staticFallback": [
+    {
+      "prefix": "/",
+      "noJs": {
+        "routes": [
+          {
+            "path": "/",
+            "heading": "你好，\n我是简小淼。",
+            "links": 27,
+            "refreshed": 200
+          },
+          {
+            "path": "/projects/nexus/",
+            "heading": "Nexus",
+            "links": 20,
+            "refreshed": 200
+          },
+          {
+            "path": "/projects/flowops/",
+            "heading": "FlowOps",
+            "links": 20,
+            "refreshed": 200
+          },
+          {
+            "path": "/projects/newcrisp/",
+            "heading": "NewCrisp",
+            "links": 20,
+            "refreshed": 200
+          },
+          {
+            "path": "/explore/",
+            "heading": "探索小镇",
+            "links": 31,
+            "refreshed": 200
+          },
+          {
+            "path": "/systems/",
+            "heading": "系统实验室",
+            "links": 17,
+            "refreshed": 200
+          },
+          {
+            "path": "/studio/",
+            "heading": "Studio",
+            "links": 27,
+            "refreshed": 200
+          },
+          {
+            "path": "/creative/",
+            "heading": "Frostwick",
+            "links": 15,
+            "refreshed": 200
+          }
+        ],
+        "links": 24,
+        "visitedProject": "http://127.0.0.1:49247/projects/nexus/",
+        "historyReturnedTo": "http://127.0.0.1:49247/",
+        "modelRequests": [],
+        "chapterGuides": [
+          {
+            "title": "一次 Nexus API 请求",
+            "steps": 3,
+            "sourceImage": "/media-c0a27766cbce/api-response.webp"
+          },
+          {
+            "title": "一张工单的旅程",
+            "steps": 3,
+            "sourceImage": "/media-c0a27766cbce/ticket-delivery.webp"
+          },
+          {
+            "title": "一条客服消息",
+            "steps": 3,
+            "sourceImage": "/media-c0a27766cbce/chat-normal-panels.webp"
+          }
+        ]
+      },
+      "noWebGL": {
+        "ordinaryModelRequests": [],
+        "ordinaryScripts": [
+          "http://127.0.0.1:49247/assets/index-yPtSSSKD.js"
+        ],
+        "enabledJsPages": 7,
+        "fallback": "静态总览",
+        "fallbackTarget": "/explore/?place=NC",
+        "projectAfterFallback": "http://127.0.0.1:49247/projects/newcrisp/",
+        "failedScripts": [],
+        "missingResponses": [],
+        "glbRequestsWithDisabledWebGL": []
+      }
+    },
+    {
+      "prefix": "/portal/",
+      "noJs": {
+        "routes": [
+          {
+            "path": "/portal/",
+            "heading": "你好，\n我是简小淼。",
+            "links": 27,
+            "refreshed": 200
+          },
+          {
+            "path": "/portal/projects/nexus/",
+            "heading": "Nexus",
+            "links": 20,
+            "refreshed": 200
+          },
+          {
+            "path": "/portal/projects/flowops/",
+            "heading": "FlowOps",
+            "links": 20,
+            "refreshed": 200
+          },
+          {
+            "path": "/portal/projects/newcrisp/",
+            "heading": "NewCrisp",
+            "links": 20,
+            "refreshed": 200
+          },
+          {
+            "path": "/portal/explore/",
+            "heading": "探索小镇",
+            "links": 31,
+            "refreshed": 200
+          },
+          {
+            "path": "/portal/systems/",
+            "heading": "系统实验室",
+            "links": 17,
+            "refreshed": 200
+          },
+          {
+            "path": "/portal/studio/",
+            "heading": "Studio",
+            "links": 27,
+            "refreshed": 200
+          },
+          {
+            "path": "/portal/creative/",
+            "heading": "Frostwick",
+            "links": 15,
+            "refreshed": 200
+          }
+        ],
+        "links": 24,
+        "visitedProject": "http://127.0.0.1:49247/portal/projects/nexus/",
+        "historyReturnedTo": "http://127.0.0.1:49247/portal/",
+        "modelRequests": [],
+        "chapterGuides": [
+          {
+            "title": "一次 Nexus API 请求",
+            "steps": 3,
+            "sourceImage": "/portal/media-c0a27766cbce/api-response.webp"
+          },
+          {
+            "title": "一张工单的旅程",
+            "steps": 3,
+            "sourceImage": "/portal/media-c0a27766cbce/ticket-delivery.webp"
+          },
+          {
+            "title": "一条客服消息",
+            "steps": 3,
+            "sourceImage": "/portal/media-c0a27766cbce/chat-normal-panels.webp"
+          }
+        ]
+      },
+      "noWebGL": {
+        "ordinaryModelRequests": [],
+        "ordinaryScripts": [
+          "http://127.0.0.1:49247/portal/assets/index-g-KGk734.js"
+        ],
+        "enabledJsPages": 7,
+        "fallback": "静态总览",
+        "fallbackTarget": "/portal/explore/?place=NC",
+        "projectAfterFallback": "http://127.0.0.1:49247/portal/projects/newcrisp/",
+        "failedScripts": [],
+        "missingResponses": [],
+        "glbRequestsWithDisabledWebGL": []
+      }
+    }
+  ],
+  "errors": []
+}

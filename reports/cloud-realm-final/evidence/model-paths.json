@@ -1,0 +1,73 @@
+{
+  "browser": "158.0.8127.88",
+  "results": [
+    {
+      "prefix": "/",
+      "model": "meshopt",
+      "url": "http://127.0.0.1:49264/explore/?place=NC",
+      "httpStatus": 200,
+      "layout": [
+        "/town-f2bad99c6b6f/layout.json"
+      ],
+      "modelUrl": "/town-f2bad99c6b6f/Town.meshopt.glb",
+      "three": [
+        "/assets/three-DvL9TaMe.js"
+      ],
+      "decoder": [
+        "/assets/meshopt_decoder.module-BkEQAzru.js"
+      ],
+      "visibleCanvas": true,
+      "errors": []
+    },
+    {
+      "prefix": "/",
+      "model": "raw",
+      "url": "http://127.0.0.1:49264/explore/?place=NC&model=raw",
+      "httpStatus": 200,
+      "layout": [
+        "/town-f2bad99c6b6f/layout.json"
+      ],
+      "modelUrl": "/town-f2bad99c6b6f/Town.glb",
+      "three": [
+        "/assets/three-DvL9TaMe.js"
+      ],
+      "decoder": [],
+      "visibleCanvas": true,
+      "errors": []
+    },
+    {
+      "prefix": "/portal/",
+      "model": "meshopt",
+      "url": "http://127.0.0.1:49264/portal/explore/?place=NC",
+      "httpStatus": 200,
+      "layout": [
+        "/portal/town-f2bad99c6b6f/layout.json"
+      ],
+      "modelUrl": "/portal/town-f2bad99c6b6f/Town.meshopt.glb",
+      "three": [
+        "/portal/assets/three-DvL9TaMe.js"
+      ],
+      "decoder": [
+        "/portal/assets/meshopt_decoder.module-BkEQAzru.js"
+      ],
+      "visibleCanvas": true,
+      "errors": []
+    },
+    {
+      "prefix": "/portal/",
+      "model": "raw",
+      "url": "http://127.0.0.1:49264/portal/explore/?place=NC&model=raw",
+      "httpStatus": 200,
+      "layout": [
+        "/portal/town-f2bad99c6b6f/layout.json"
+      ],
+      "modelUrl": "/portal/town-f2bad99c6b6f/Town.glb",
+      "three": [
+        "/portal/assets/three-DvL9TaMe.js"
+      ],
+      "decoder": [],
+      "visibleCanvas": true,
+      "errors": []
+    }
+  ]
+}
