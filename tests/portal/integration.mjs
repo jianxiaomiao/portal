@@ -246,20 +246,16 @@ async function mobile() {
   })
   const p = await c.newPage()
   await p.goto(base)
-  assert.equal(await p.locator('canvas').count(), 0)
+  await p.locator('canvas[data-map]').waitFor({state:'attached'})
   await p.goto(base + 'explore/?inspect&chapter=chat')
   await waitReady(p)
+  await p.locator('.preloader').waitFor({state:'detached'})
   const canvas = p.locator('canvas')
-  assert.equal(
-    await canvas.evaluate((e) => getComputedStyle(e).pointerEvents),
-    'none',
-  )
-  await p.getByRole('button', { name: '开始操控' }).click()
+  assert.equal(await p.getByRole('button', { name: '开始操控' }).count(), 0)
   assert.notEqual(
     await canvas.evaluate((e) => getComputedStyle(e).pointerEvents),
     'none',
   )
-  await p.getByRole('button', { name: '结束操控' }).click()
   await p.getByRole('button', { name: '分步播放', exact: true }).click()
   const before = (await snapshot(p)).chat
   await p.getByRole('button', { name: '坐席工作台', exact: true }).click()
@@ -280,8 +276,8 @@ async function mobile() {
     step: after.step,
     clientRead: after.clientRead,
     staffRead: after.staffRead,
-    touchReleased: await canvas.evaluate(
-      (e) => getComputedStyle(e).pointerEvents === 'none',
+    touchEnabled: await canvas.evaluate(
+      (e) => getComputedStyle(e).pointerEvents !== 'none',
     ),
     overflow: await p.evaluate(
       () => document.documentElement.scrollWidth > innerWidth,

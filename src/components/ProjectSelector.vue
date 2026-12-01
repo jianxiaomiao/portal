@@ -3,12 +3,14 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { PROJECTS, type ProjectId, type ProjectItem } from '../config/projects'
 import ProjectIntroCard from './ProjectIntroCard.vue'
 
-defineProps<{ modelValue: ProjectId }>()
+const props = defineProps<{ modelValue: ProjectId }>()
 const emit = defineEmits<{ 'update:modelValue': [id: ProjectId] }>()
 const host = ref<HTMLElement>()
 const popup = ref<HTMLElement>()
 const shown = ref<ProjectItem>()
 const above = ref(false)
+const left = ref(0)
+const width = ref(0)
 const top = ref(0)
 const arrow = ref(0)
 const heightLimit = ref(0)
@@ -34,8 +36,13 @@ function leave() {
 
 function position() {
   if (!host.value || !popup.value || !anchor) return
-  const region = host.value.getBoundingClientRect()
+  const toolbar = host.value.closest('.win-bar') ?? host.value
+  const region = toolbar.getBoundingClientRect()
+  const strip = host.value.getBoundingClientRect()
   const tab = anchor.getBoundingClientRect()
+  if (tab.right <= strip.left || tab.left >= strip.right) return hide()
+  left.value = region.left + 4
+  width.value = region.width - 8
   const card = popup.value.firstElementChild as HTMLElement
   const fullHeight = card.scrollHeight + card.offsetHeight - card.clientHeight
   const gap = 13
@@ -48,8 +55,8 @@ function position() {
   above.value = spaceBelow < fullHeight + gap + 6 && spaceAbove > spaceBelow
   heightLimit.value = Math.max(64, Math.floor((above.value ? spaceAbove : spaceBelow) - gap - 6))
   const height = Math.min(fullHeight, heightLimit.value)
-  top.value = (above.value ? tab.top - height - gap : tab.bottom + gap) - region.top
-  arrow.value = tab.left - region.left + tab.width / 2
+  top.value = (above.value ? tab.top - height - gap : tab.bottom + gap)
+  arrow.value = Math.min(strip.right - 8, Math.max(strip.left + 8, tab.left + tab.width / 2)) - left.value
 }
 
 function show(item: ProjectItem, target: HTMLElement) {
@@ -82,7 +89,7 @@ function toggleInfo(item: ProjectItem, event: MouseEvent) {
 }
 
 function outside(event: PointerEvent) {
-  if (!host.value?.contains(event.target as Node)) hide()
+  if (!host.value?.contains(event.target as Node) && !popup.value?.contains(event.target as Node)) hide()
 }
 
 function escape(event: KeyboardEvent) {
@@ -111,21 +118,41 @@ watch(() => Boolean(shown.value), (open, _, onCleanup) => {
   })
 }, { flush: 'post' })
 
+watch(() => props.modelValue, () => {
+  const tab = host.value?.querySelector<HTMLElement>('[aria-selected="true"]')
+  const strip = tab?.closest<HTMLElement>('.apps-selector')
+  if (!tab || !strip) return
+  const rect = tab.getBoundingClientRect(), bounds = strip.getBoundingClientRect()
+  if (rect.left < bounds.left) strip.scrollLeft += rect.left - bounds.left
+  if (rect.right > bounds.right) strip.scrollLeft += rect.right - bounds.right
+}, { flush: 'post' })
+
+function selectWithKey(event: KeyboardEvent, index: number) {
+  const count = PROJECTS.length
+  const next = { ArrowRight: (index + 1) % count, ArrowLeft: (index + count - 1) % count, Home: 0, End: count - 1 }[event.key]
+  if (next === undefined) return
+  event.preventDefault()
+  host.value?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus()
+  hide()
+  emit('update:modelValue', PROJECTS[next].id)
+}
+
 onBeforeUnmount(hide)
 </script>
 
 <template>
   <div ref="host" class="project-picker">
-    <div class="apps-selector" role="tablist" aria-label="选择要试玩的软件">
-      <div v-for="item in PROJECTS" :key="item.id" class="project-tab-wrap"
+    <div class="apps-selector" role="tablist" aria-label="选择要试玩的软件" @scroll.passive="position">
+      <div v-for="(item, index) in PROJECTS" :key="item.id" class="project-tab-wrap"
            @pointerenter="hover(item, $event)" @pointerleave="$event.pointerType === 'mouse' && leave()">
         <button type="button" role="tab" class="app-pill-card"
                 :class="{ active: modelValue === item.id }" :aria-selected="modelValue === item.id"
+                :tabindex="modelValue === item.id ? 0 : -1" @keydown="selectWithKey($event, index)"
                 :aria-describedby="shown?.id === item.id ? 'project-tooltip' : undefined"
                 @focus="keyboardFocus(item, $event)" @blur="shown && leave()"
                 @click="hide(); emit('update:modelValue', item.id)">
           <span class="app-color-dot" :style="{ background: item.chipColor }" />
-          <span class="app-pill-text"><strong>{{ item.name }}</strong><small>{{ item.badge }}</small></span>
+          <strong>{{ item.name }}</strong>
         </button>
         <button type="button" class="info-trigger"
                 :aria-label="'查看 ' + item.name + ' 项目介绍'" :aria-expanded="shown?.id === item.id"
@@ -133,76 +160,47 @@ onBeforeUnmount(hide)
                 @click="toggleInfo(item, $event)" @blur="shown && leave()"><span aria-hidden="true">i</span></button>
       </div>
     </div>
-    <div v-if="shown" id="project-tooltip" ref="popup" class="intro-popup" role="tooltip"
-         :class="{ above }" :style="{ top: top + 'px', '--arrow-x': arrow + 'px', '--max-height': heightLimit ? heightLimit + 'px' : undefined }"
+    <Teleport v-if="shown" to="body">
+      <div id="project-tooltip" ref="popup" class="intro-popup" role="tooltip"
+         :class="{ above }" :style="{ top: top + 'px', left: left + 'px', width: width + 'px', '--arrow-x': arrow + 'px', '--max-height': heightLimit ? heightLimit + 'px' : undefined }"
          @pointerenter="keepOpen" @pointerleave="$event.pointerType === 'mouse' && leave()">
-      <ProjectIntroCard :project="shown" />
-    </div>
+        <ProjectIntroCard :project="shown" />
+      </div>
+    </Teleport>
   </div>
 </template>
 
 <style scoped>
+.project-picker { flex: 1 1 420px; min-width: 0; }
 .apps-selector {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 16px;
+  display: flex;
+  gap: 3px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
 }
-
+.project-tab-wrap { position: relative; display: flex; flex: 0 0 auto; }
 .app-pill-card {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 16px;
-  border: 2px solid #18181b;
-  background: #ffffff;
-  box-shadow: 3px 3px 0 #18181b;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #42535c;
+  font-size: 13px;
   cursor: pointer;
-  text-align: left;
-  transition: transform 0.22s var(--ease-bouncy), background 0.2s ease;
+  transition: background-color .18s ease;
 }
-
-.app-pill-card:hover {
-  transform: translate(-1px, -2px);
-}
-
-.app-pill-card.active {
-  background: #18181b;
-  color: #ffffff;
-  transform: translate(-1px, -3px);
-  box-shadow: 5px 5px 0 var(--pb-orange);
-}
-
-.app-color-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid #18181b;
-  flex-shrink: 0;
-}
-
-.app-pill-card.active .app-color-dot {
-  border-color: #ffffff;
-}
-
-.app-pill-text strong {
-  display: block;
-  font-size: 13.5px;
-}
-.app-pill-text small {
-  font-size: 11px;
-  opacity: 0.78;
-}
-
-.project-picker { position: relative; }
-.project-tab-wrap { position: relative; display: flex; min-width: 0; }
-.app-pill-card { width: 100%; }
+.app-pill-card:hover { background: rgba(255, 255, 255, .65); }
+.app-pill-card.active { color: #193642; background: white; border-color: #cbd7dc; }
+.app-pill-card:focus-visible, .info-trigger:focus-visible { outline-offset: -3px; }
+.app-color-dot { width: 8px; height: 8px; border-radius: 50%; }
 .info-trigger { display: none; }
 .intro-popup {
-  position: absolute;
-  z-index: 10;
-  inset-inline: 0;
+  position: fixed;
+  z-index: 130;
 }
 .intro-popup .app-intro-strip {
   margin: 0;
@@ -217,8 +215,8 @@ onBeforeUnmount(hide)
   width: 14px;
   height: 14px;
   background: var(--pb-surface-warm);
-  border: solid #18181b;
-  border-width: 2px 0 0 2px;
+  border: solid var(--pb-border);
+  border-width: 1px 0 0 1px;
   transform: translate(-50%, -6px) rotate(45deg);
   pointer-events: none;
 }
@@ -227,11 +225,8 @@ onBeforeUnmount(hide)
   bottom: 0;
   transform: translate(-50%, 6px) rotate(225deg);
 }
-@media (max-width: 980px) {
-  .apps-selector { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (hover: none), (pointer: coarse), (max-width: 640px) {
-  .app-pill-card { padding-inline: 10px 42px; gap: 6px; }
+  .app-pill-card { min-height: 44px; padding-inline: 10px 40px; gap: 6px; }
   .app-color-dot { width: 10px; height: 10px; }
   .info-trigger {
     display: grid;
@@ -256,6 +251,6 @@ onBeforeUnmount(hide)
     border-radius: 50%;
     font: bold 13px Georgia, serif;
   }
-  .app-pill-card.active + .info-trigger { color: white; }
+
 }
 </style>

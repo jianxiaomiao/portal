@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { media } from '../catalog'
-import type { ModelFormat } from '../codeville/scene/model'
+import type { ModelFormat, TownLoadProgress } from '../codeville/scene/model'
 import type { mountTown } from '../codeville/mount'
 
 const props = withDefaults(
@@ -15,15 +15,34 @@ const props = withDefaults(
   },
 )
 
+const emit = defineEmits<{ loadProgress: [progress: TownLoadProgress | null] }>()
 const slotRef = ref<HTMLElement | null>(null)
-const model = ref<ModelFormat>('raw')
 const running = ref(false)
 const loading = ref(false)
-const expanded = ref(false)
+const paused = ref(false)
+const scrolling = ref(false)
+const offscreen = ref(false)
+const hidden = ref(false)
+const playbackPaused = computed(() => paused.value || scrolling.value || offscreen.value || hidden.value)
+const ready = ref(false)
 const errorMsg = ref('')
+const model = ref<ModelFormat>('raw')
 
 let owner: ReturnType<typeof mountTown> | undefined
 let mountEl: HTMLElement | undefined
+let visibility: IntersectionObserver | undefined
+let scrollTimer: ReturnType<typeof setTimeout> | undefined
+
+const scrollQuietMs = 3000
+function markScroll() {
+  scrolling.value = true
+  clearTimeout(scrollTimer)
+  scrollTimer = setTimeout(() => { scrolling.value = false }, scrollQuietMs)
+}
+function updateVisibility() {
+  hidden.value = document.hidden
+}
+watch(playbackPaused, value => owner?.setPaused(value))
 
 const daySet = [480, 800, 1280, 1800]
   .map((w) => `${media(`day-${w}.webp`)} ${w}w`)
@@ -39,9 +58,17 @@ async function startTown() {
     mountEl = document.createElement('div')
     mountEl.className = 'cv-root'
     slotRef.value.append(mountEl)
-    owner = loadTown(mountEl, props.compact && !expanded.value, model.value)
+    owner = loadTown(
+      mountEl, props.compact, model.value, props.autoStart && props.compact,
+      progress => {
+        ready.value = progress?.percent === 100
+        emit('loadProgress', progress)
+      },
+    )
+    owner.setPaused(playbackPaused.value)
     running.value = true
   } catch {
+    emit('loadProgress', null)
     errorMsg.value = '三维场景初始化失败，请稍后重试或继续浏览下方软件试玩。'
     stopTown()
   } finally {
@@ -50,29 +77,31 @@ async function startTown() {
 }
 
 function stopTown() {
+  emit('loadProgress', null)
   owner?.dispose()
   owner = undefined
   mountEl?.remove()
   mountEl = undefined
   running.value = false
-  expanded.value = false
+  paused.value = false
+  ready.value = false
 }
 
-function changeModel() {
-  const url = new URL(location.href)
-  url.searchParams.set('model', model.value)
-  history.replaceState(history.state, '', url)
-  owner?.setModel(model.value)
-}
-
-function toggleExpand() {
-  expanded.value = !expanded.value
-  if (owner) {
-    owner.navigate(!expanded.value && props.compact)
-  }
+function togglePlayback() {
+  if (!owner || !ready.value) return
+  paused.value = !paused.value
 }
 
 onMounted(() => {
+  updateVisibility()
+  document.addEventListener('visibilitychange', updateVisibility)
+  if (slotRef.value) {
+    visibility = new IntersectionObserver(([entry]) => {
+      offscreen.value = !entry.isIntersecting
+    })
+    visibility.observe(slotRef.value)
+    window.addEventListener('scroll', markScroll, { passive: true })
+  }
   model.value = new URLSearchParams(location.search).get('model') === 'meshopt' ? 'meshopt' : 'raw'
   if (props.autoStart) {
     void startTown()
@@ -80,53 +109,46 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearTimeout(scrollTimer)
+  visibility?.disconnect()
+  window.removeEventListener('scroll', markScroll)
+  document.removeEventListener('visibilitychange', updateVisibility)
   stopTown()
 })
 </script>
 
 <template>
-  <div class="town-frame pb-card" :class="{ 'is-expanded': expanded }">
+  <!-- Restrained Translucent Glass Frame matching Plan 1 Sky-Blue Hero -->
+  <div class="town-glass-frame" :class="{ paused: playbackPaused }">
     <div class="town-topbar">
-      <div class="town-dots" aria-hidden="true">
-        <span class="dot dot-r" />
-        <span class="dot dot-y" />
-        <span class="dot dot-g" />
+      <div class="town-meta">
+        <span class="town-live-dot" :class="{ on: ready && !paused }" />
+        <span class="town-label">CODEVILLE · 3D WORLD</span>
+        <span class="town-sub">云海 · 水系 · 昼夜光照 · 指南针</span>
       </div>
-      <div class="town-url">
-        <span class="town-live-dot" :class="{ on: running }" />
-        <span>codeville://3d-world · 云海 &amp; 水系微缩小镇</span>
-      </div>
+
       <div class="town-actions">
-        <select v-model="model" class="town-mini-btn" aria-label="小镇模型" @change="changeModel">
-          <option value="raw">原版模型</option>
-          <option value="meshopt">压缩模型</option>
-        </select>
         <button
           v-if="!running"
           type="button"
-          class="town-mini-btn primary"
+          class="town-pill-btn primary"
           :disabled="loading"
           @click="startTown"
         >
-          {{ loading ? '正在唤醒 3D…' : '✨ 启动 3D 漫游' }}
+          {{ loading ? '正在唤醒 3D…' : '▶ 启动 3D 漫游' }}
         </button>
-        <template v-else>
-          <button type="button" class="town-mini-btn" @click="toggleExpand">
-            {{ expanded ? '收起画框' : '全屏漫游 ⤢' }}
-          </button>
-          <button type="button" class="town-mini-btn" @click="stopTown">
-            休眠
-          </button>
-        </template>
+        <button v-else type="button" class="town-pill-btn" :disabled="!ready" @click="togglePlayback">
+          {{ paused ? '继续播放' : '休眠' }}
+        </button>
       </div>
     </div>
 
-    <div ref="slotRef" class="town-viewport">
+    <div ref="slotRef" class="town-viewport" :inert="paused">
       <picture v-if="!running" class="town-poster">
         <source
           type="image/webp"
           :srcset="daySet"
-          sizes="(max-width: 740px) 96vw, 60vw"
+          sizes="(max-width: 740px) 96vw, 72vw"
         />
         <img
           :src="media('day.jpg')"
@@ -140,13 +162,13 @@ onBeforeUnmount(() => {
       <div v-if="!running" class="town-overlay">
         <button
           type="button"
-          class="pb-btn pb-btn-primary"
+          class="town-launch-btn"
           :disabled="loading"
           @click="startTown"
         >
-          {{ loading ? '正在加载云海与建筑…' : '▶ 点击进入 3D Codeville 小镇' }}
+          {{ loading ? '正在加载云海与建筑…' : '进入 Codeville 三维小镇 ↗' }}
         </button>
-        <span class="town-hint">支持拖拽旋转 · 滚轮缩放 · 昼夜切换 · 指南针</span>
+        <span class="town-hint">支持拖拽旋转 · 滚轮缩放 · 昼夜切换</span>
       </div>
 
       <p v-if="errorMsg" class="town-error" role="status">{{ errorMsg }}</p>
@@ -155,69 +177,59 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.town-frame {
-  overflow: hidden;
+.town-glass-frame {
+  padding: 10px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.44);
+  backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 24px 60px rgba(27, 52, 66, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
   display: flex;
   flex-direction: column;
-  background: #ffffff;
-}
-
-.town-frame.is-expanded {
-  position: fixed;
-  inset: 16px;
-  z-index: 90;
-  border-radius: 22px;
-  box-shadow: 0 24px 80px rgba(24, 24, 27, 0.35);
+  gap: 8px;
+  transition: box-shadow 0.35s var(--ease-smooth);
 }
 
 .town-topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 14px;
-  background: var(--pb-surface-warm);
-  border-bottom: 2px solid var(--pb-border);
-  flex-wrap: wrap;
+  padding: 4px 10px;
 }
 
-.town-dots {
+.town-meta {
   display: flex;
-  gap: 6px;
-}
-
-.dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 1.5px solid #18181b;
-}
-.dot-r { background: #ff5f56; }
-.dot-y { background: #ffbd2e; }
-.dot-g { background: #27c93f; }
-
-.town-url {
-  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 4px 12px;
-  background: #ffffff;
-  border: 1.5px solid #18181b;
-  border-radius: 999px;
+  gap: 8px;
   font-size: 12px;
-  font-weight: 700;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #1b3442;
 }
 
 .town-live-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #a1a1aa;
+  background: rgba(27, 52, 66, 0.35);
 }
 .town-live-dot.on {
-  background: #10b981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+  background: #2f7d63;
+  box-shadow: 0 0 0 3px rgba(47, 125, 99, 0.24);
+}
+
+.town-label {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-size: 11.5px;
+}
+
+.town-sub {
+  color: rgba(27, 52, 66, 0.65);
+  font-size: 11.5px;
 }
 
 .town-actions {
@@ -225,38 +237,37 @@ onBeforeUnmount(() => {
   gap: 6px;
 }
 
-.town-mini-btn {
-  padding: 5px 12px;
-  border: 1.5px solid #18181b;
+.town-pill-btn {
+  padding: 5px 13px;
   border-radius: 999px;
-  background: #ffffff;
+  border: 1px solid rgba(27, 52, 66, 0.18);
+  background: rgba(255, 255, 255, 0.82);
+  color: #1b3442;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 2px 2px 0 #18181b;
-  transition: transform 0.18s var(--ease-bouncy);
+  transition: all 0.2s ease;
 }
-.town-mini-btn:hover {
-  transform: translate(-1px, -1px);
+
+.town-pill-btn:hover {
+  background: #ffffff;
 }
-.town-mini-btn.primary {
-  background: var(--pb-orange);
+
+.town-pill-btn.primary {
+  background: #1b3442;
+  border-color: #1b3442;
   color: #ffffff;
 }
 
 .town-viewport {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
-  min-height: 320px;
-  background: #eaf1e8;
+  aspect-ratio: 16 / 9.4;
+  min-height: 340px;
+  border-radius: 20px;
+  background: #dce8e4;
   overflow: hidden;
-}
-
-.town-frame.is-expanded .town-viewport {
-  flex: 1;
-  aspect-ratio: auto;
-  min-height: 0;
+  border: 1px solid rgba(255, 255, 255, 0.65);
 }
 
 .town-poster,
@@ -284,19 +295,40 @@ onBeforeUnmount(() => {
   gap: 10px;
   background: linear-gradient(
     to top,
-    rgba(24, 24, 27, 0.34),
-    rgba(24, 24, 27, 0.06) 55%,
+    rgba(27, 52, 66, 0.28),
+    rgba(27, 52, 66, 0.05) 55%,
     transparent
   );
+}
+
+.town-launch-btn {
+  padding: 11px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(27, 52, 66, 0.86);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(27, 52, 66, 0.25);
+  transition: transform 0.25s var(--ease-smooth), background 0.2s ease;
+}
+
+.town-launch-btn:hover {
+  transform: translateY(-2px);
+  background: #1b3442;
 }
 
 .town-hint {
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(255, 248, 236, 0.92);
-  border: 1.5px solid #18181b;
-  font-size: 12px;
-  font-weight: 700;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(8px);
+  color: #1b3442;
+  font-size: 11.5px;
+  font-weight: 600;
 }
 
 .town-error {
@@ -307,10 +339,15 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 8px 12px;
   border-radius: 12px;
-  background: #fef2f2;
-  border: 1.5px solid #dc2626;
+  background: rgba(254, 242, 242, 0.94);
+  border: 1px solid rgba(220, 38, 38, 0.35);
   color: #991b1b;
   font-size: 12px;
-  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .town-sub {
+    display: none;
+  }
 }
 </style>

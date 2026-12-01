@@ -267,7 +267,8 @@ defineExpose({ reset })
 
 <style scoped>
 .nx-shell {
-  min-height: 560px;
+  height: 100%;
+  overflow-y: auto;
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   background: #faf9f4;

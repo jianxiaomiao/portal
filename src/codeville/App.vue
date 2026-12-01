@@ -35,13 +35,23 @@ import {
   themePreference,
   type Intent,
 } from './navigation'
-import type { LoadStage, ModelFormat } from './scene/model'
-const props = defineProps<{ compact: boolean; navigation: number; model: ModelFormat }>()
+import type { LoadStage, ModelFormat, TownLoadProgress } from './scene/model'
+const props = defineProps<{ compact: boolean; navigation: number; model: ModelFormat; startFollowing: boolean; paused: boolean }>()
+const emit = defineEmits<{ loadProgress: [progress: TownLoadProgress | null] }>()
+// Download progress is byte-based. The remaining milestones are reported by the renderer.
+const stagePercent: Record<LoadStage, number> = {
+  '正在接收模型': 4,
+  '正在尝试压缩模型': 4,
+  '正在尝试原版模型': 4,
+  '正在准备解码器': 81,
+  '正在解析场景': 84,
+  '正在准备首帧': 92,
+  '正在启用选取': 98,
+}
 const poster = computed(() =>
   media(theme.value === 'night' ? 'night.webp' : 'day-1280.webp'),
 )
 const phase = ref<LoadStage>('正在接收模型')
-const controlling = ref(false)
 let intentEpoch = 0
 let manualSelection = false
 const theme = ref<'day' | 'night'>(themePreference())
@@ -312,6 +322,7 @@ watch(
   },
 )
 function fail(reason: string, unsupported = false) {
+  emit('loadProgress', null)
   status.value = {}
   demo.value = ''
   stage.value = unsupported ? 'unsupported' : 'error'
@@ -324,7 +335,6 @@ async function boot() {
   const seq = ++revision
   intentEpoch++
   manualSelection = false
-  controlling.value = false
   phase.value = '正在接收模型'
   town?.dispose()
   town = undefined
@@ -348,12 +358,16 @@ async function boot() {
   try {
     town = new Town(canvas.value, {
       stage: (label) => {
-        if (seq === revision) phase.value = label
+        if (seq !== revision) return
+        phase.value = label
+        emit('loadProgress', { percent: stagePercent[label], label })
       },
-      progress: (n, t) => {
+      progress: (n, t, assetBytes) => {
         if (seq === revision) {
           loaded.value = n
           total.value = t
+          const fraction = Math.min(1, n / (t || assetBytes))
+          emit('loadProgress', { percent: 4 + Math.floor(76 * fraction), label: phase.value })
         }
       },
       pick: (id) => {
@@ -395,13 +409,16 @@ async function boot() {
     return
   }
   try {
+    town.setPaused(props.paused)
     town.setTheme(theme.value)
     town.setQuality(quality.value)
     await town.load(props.model)
     if (seq !== revision) return
     stage.value = 'ready'
     if (manualSelection) town.select(selected.value)
-    else if (!props.compact) {
+    else if (props.startFollowing && !retryTarget && (props.compact || !readIntent(new URLSearchParams(location.search)))) {
+      town.observeVehicle()
+    } else if (!props.compact) {
       if (
         retryTarget ||
         readIntent(new URLSearchParams(location.search)) ||
@@ -412,6 +429,7 @@ async function boot() {
     }
     retryTarget = undefined
     refresh()
+    emit('loadProgress', { percent: 100, label: 'READY · CODEVILLE' })
     if (__CV_INSPECT__ && new URLSearchParams(location.search).has('inspect'))
       (window as any).__cv = {
         snapshot: () => town?.diagnostics(),
@@ -433,13 +451,13 @@ async function boot() {
   }
 }
 function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape') {
-    if (controlling.value) controlling.value = false
-    else if (performanceOpen.value) performanceOpen.value = false
+  if (e.key === 'Escape' && !props.paused) {
+    if (performanceOpen.value) performanceOpen.value = false
     else if (hot.value) hot.value = null
     else select(null)
   }
 }
+watch(() => props.paused, paused => town?.setPaused(paused))
 watch(() => props.model, () => { void boot() })
 onMounted(() => {
   window.addEventListener('keydown', onKey)
@@ -546,7 +564,6 @@ onBeforeUnmount(() => {
       <div class="workspace" :class="{ storytelling: journey || api || chat }">
         <section
           class="map-stage"
-          :class="{ 'touch-enabled': controlling }"
           aria-label="三维小镇地图"
         >
           <canvas
@@ -555,14 +572,6 @@ onBeforeUnmount(() => {
             data-map
             aria-label="拖动旋转地图，点击建筑查看详情"
           ></canvas>
-          <div v-if="!controlling && ready" class="touch-shield"></div>
-          <button
-            v-if="ready"
-            class="touch-toggle"
-            @click="controlling = !controlling"
-          >
-            {{ controlling ? '结束操控' : '开始操控' }}
-          </button>
           <template v-if="ready">
             <button
               v-if="status.entering"

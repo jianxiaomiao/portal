@@ -1,41 +1,37 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import type { ProjectItem } from '../config/projects'
 
-const props = defineProps<{
+defineProps<{
   project: ProjectItem
 }>()
-
-function liveHostname() {
-  return new URL(props.project.liveUrl).hostname
-}
 
 defineEmits<{
   reset: []
 }>()
+
+const expanded = ref(false)
 </script>
 
 <template>
-  <div class="win-shell pb-card">
-    <div class="win-bar" :class="project.windowType">
+  <div class="win-shell" :class="{ 'is-expanded': expanded }">
+    <div class="win-bar">
       <div class="win-left">
         <span class="wdot r" />
         <span class="wdot y" />
         <span class="wdot g" />
-        <span class="win-badge" :style="{ background: project.chipColor }">
-          {{ project.badge }}
-        </span>
       </div>
-
-      <a v-if="project.liveUrl" class="win-address live-address" :href="project.liveUrl"
-         target="_blank" rel="noopener noreferrer" :aria-label="project.liveLabel + ' ' + project.name">
-        {{ liveHostname() }} ↗
-      </a>
-      <div v-else class="win-address">
-        <span class="lock">🔒</span>
-        <span>{{ project.windowUrl }}</span>
-      </div>
+      <slot name="tabs" />
 
       <div class="win-right">
+        <button
+          type="button"
+          class="win-action"
+          title="切换全屏"
+          @click="expanded = !expanded"
+        >
+          {{ expanded ? '退出全屏 ✕' : '全屏 ⤢' }}
+        </button>
         <button
           type="button"
           class="win-action"
@@ -44,6 +40,15 @@ defineEmits<{
         >
           ↺ 重置
         </button>
+        <a
+          v-if="project.liveUrl"
+          class="win-action live"
+          :href="project.liveUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          线上体验 ↗
+        </a>
         <a
           class="win-action gh"
           :href="project.repoUrl"
@@ -61,7 +66,7 @@ defineEmits<{
 
     <div class="win-foot">
       <div class="win-style-note">
-        <strong>还原自本地源码配色：</strong>{{ project.styleNote }}
+        <strong>源码视觉基调：</strong>{{ project.styleNote }}
       </div>
       <div class="win-stack">
         <span v-for="tech in project.stack" :key="tech" class="stack-chip">
@@ -77,6 +82,14 @@ defineEmits<{
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(35, 33, 32, 0.1);
+  box-shadow: 0 22px 54px rgba(27, 52, 66, 0.1);
+  color: #232120;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  contain: layout style;
 }
 
 .win-bar {
@@ -85,13 +98,9 @@ defineEmits<{
   justify-content: space-between;
   gap: 10px;
   padding: 10px 14px;
-  background: #fff4df;
-  border-bottom: 2px solid #18181b;
+  background: #f5f2ec;
+  border-bottom: 1px solid rgba(35, 33, 32, 0.1);
   flex-wrap: wrap;
-}
-
-.win-bar.macos {
-  background: #f3f1ff;
 }
 
 .win-left {
@@ -101,42 +110,18 @@ defineEmits<{
 }
 
 .wdot {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  border: 1.5px solid #18181b;
+  opacity: 0.82;
 }
-.wdot.r { background: #ff5f56; }
-.wdot.y { background: #ffbd2e; }
-.wdot.g { background: #27c93f; }
-
-.win-badge {
-  margin-left: 6px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  border: 1.5px solid #18181b;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.win-address {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1.5px solid #18181b;
-  background: #ffffff;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  font-weight: 600;
-  color: #27272a;
-}
-
-.live-address { text-decoration: underline; text-underline-offset: 3px; }
+.wdot.r { background: #e06c65; }
+.wdot.y { background: #e5b857; }
+.wdot.g { background: #5fb878; }
 
 .win-right {
+  margin-inline-start: auto;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -145,27 +130,56 @@ defineEmits<{
 .win-action {
   padding: 4px 11px;
   border-radius: 999px;
-  border: 1.5px solid #18181b;
+  border: 1px solid rgba(35, 33, 32, 0.14);
   background: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
+  color: #232120;
+  font-size: 11.5px;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 2px 2px 0 #18181b;
-  transition: transform 0.16s var(--ease-bouncy);
+  transition: background 0.18s ease;
 }
 
 .win-action:hover {
-  transform: translate(-1px, -1px);
+  background: #ece8e0;
+}
+
+.win-action.live {
+  background: #1b3442;
+  border-color: #1b3442;
+  color: #ffffff;
 }
 
 .win-action.gh {
-  background: #18181b;
+  background: #232120;
+  border-color: #232120;
   color: #ffffff;
+}
+
+.win-shell.is-expanded {
+  position: fixed;
+  inset: 14px;
+  z-index: 120;
+  border-radius: 20px;
+  box-shadow: 0 28px 90px rgba(24, 24, 27, 0.38);
 }
 
 .win-body {
   position: relative;
-  min-height: 560px;
+  height: 620px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.win-shell.is-expanded .win-body {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.win-body > :deep(*) {
+  flex: 1;
+  min-height: 0;
 }
 
 .win-foot {
@@ -175,17 +189,17 @@ defineEmits<{
   justify-content: space-between;
   gap: 10px;
   padding: 10px 14px;
-  background: #ffffff;
-  border-top: 2px solid #18181b;
+  background: #faf8f4;
+  border-top: 1px solid rgba(35, 33, 32, 0.08);
   font-size: 12px;
 }
 
 .win-style-note {
-  color: #52525b;
+  color: #6b6156;
 }
 
 .win-style-note strong {
-  color: #18181b;
+  color: #232120;
 }
 
 .win-stack {
@@ -196,11 +210,18 @@ defineEmits<{
 
 .stack-chip {
   padding: 2px 8px;
-  border-radius: 6px;
-  background: #f4f4f5;
-  border: 1px solid #d4d4d8;
+  border-radius: 999px;
+  background: rgba(35, 33, 32, 0.06);
   font-size: 11px;
-  font-weight: 700;
-  color: #27272a;
+  font-weight: 600;
+  color: #3f3a34;
+}
+@media (max-width: 940px) {
+  .win-bar { gap: 6px 12px; padding: 8px 10px; }
+  .win-bar > :deep(.project-picker) { order: 1; flex-basis: 100%; }
+}
+@media (max-width: 480px) {
+  .win-left { display: none; }
+  .win-action { padding-inline: 8px; }
 }
 </style>

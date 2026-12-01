@@ -1,7 +1,7 @@
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, type Plugin } from 'vite'
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 
 function resources(folder: string, name: string) {
@@ -92,6 +92,9 @@ export default defineConfig({
   define: {
     __MEDIA_DIR__: JSON.stringify(media.prefix),
     __TOWN_DIR__: JSON.stringify(town.prefix),
+    __MODEL_BYTES__: JSON.stringify(Object.fromEntries(
+      town.files.filter(file => file.endsWith('.glb')).map(file => [file, statSync(join(town.folder, file)).size]),
+    )),
     __CV_INSPECT__: inspect,
     __PORTAL_DOMESTIC__: process.env.PORTAL_SITE === 'cn',
   },

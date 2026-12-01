@@ -206,6 +206,10 @@ export class CameraRig {
       this.controls.target.add(this.followDelta)
     }
   }
+  resumeFlight(pausedAt: number, now: number) {
+    if (this.flight) this.flight.time += now - Math.max(pausedAt, this.flight.time)
+    this.entryLast = now
+  }
   update(now: number) {
     const f = this.flight
     if (!f) {

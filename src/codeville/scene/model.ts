@@ -84,6 +84,7 @@ export class Registry {
   }
 }
 export type ModelFormat = 'raw' | 'meshopt'
+export type TownLoadProgress = { percent: number; label: string }
 export type LoadStage =
   | '正在接收模型'
   | '正在准备解码器'
@@ -96,7 +97,7 @@ class LayoutError extends Error {}
 export async function loadTown(
   format: ModelFormat,
   signal: AbortSignal,
-  progress: (received: number, total: number) => void,
+  progress: (received: number, total: number, assetBytes: number) => void,
   stage: (label: LoadStage) => void,
 ) {
   const preferredModel = format === 'meshopt' ? 'Town.meshopt.glb' : 'Town.glb'
@@ -118,7 +119,7 @@ export async function loadTown(
       : Number(response.headers.get('content-length')) || 0
     if (!response.body) {
       const b = await response.arrayBuffer()
-      progress(b.byteLength, total)
+      progress(b.byteLength, total, __MODEL_BYTES__[modelFile])
       return b
     }
     const reader = response.body.getReader(),
@@ -130,7 +131,7 @@ export async function loadTown(
         if (done) break
         chunks.push(value)
         size += value.byteLength
-        progress(size, total)
+        progress(size, total, __MODEL_BYTES__[modelFile])
       }
     } finally {
       reader.releaseLock()
@@ -192,7 +193,7 @@ export async function loadTown(
     if (signal.aborted || error instanceof LayoutError) throw error
     const fallback = format === 'raw' ? 'Town.meshopt.glb' : 'Town.glb'
     stage(format === 'raw' ? '正在尝试压缩模型' : '正在尝试原版模型')
-    progress(0, 0)
+    progress(0, 0, __MODEL_BYTES__[fallback])
     return decode(fallback)
   }
 }

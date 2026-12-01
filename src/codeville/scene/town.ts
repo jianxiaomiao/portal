@@ -41,7 +41,7 @@ import { spots, assets, type Place, type Hotspot } from '../content'
 export type Quality = 'auto' | 'high' | 'low'
 type Events = {
   stage: (label: import('./model').LoadStage) => void
-  progress: (v: number, total: number) => void
+  progress: (v: number, total: number, assetBytes: number) => void
   pick: (v: Place | null) => void
   hover: (v: Place | undefined, x: number, y: number) => void
   status: () => void
@@ -105,6 +105,8 @@ export class Town {
   quality: Quality = 'high'
   private picker?: Picking
   private stop = new AbortController()
+  private pausedAt: number | null = null
+  private resizePending = false
   private frame = 0
   private last = 0
   private env?: WebGLRenderTarget
@@ -161,6 +163,12 @@ export class Town {
   }
   private resizeToCanvas() {
     if (this.closed) return
+    // Keep the last drawing buffer visible until playback resumes.
+    if (this.ready && this.pausedAt !== null) {
+      this.resizePending = true
+      return
+    }
+    this.resizePending = false
     const w = this.canvas.clientWidth,
       h = this.canvas.clientHeight
     if (!w || !h) return
@@ -272,7 +280,21 @@ export class Town {
     this.ready = true
     this.stats.timing.readyMs = performance.now()
     this.last = performance.now()
-    this.frame = requestAnimationFrame(this.draw)
+    if (this.pausedAt === null) this.frame = requestAnimationFrame(this.draw)
+  }
+  setPaused(paused: boolean) {
+    if (this.closed || paused === (this.pausedAt !== null)) return
+    const now = performance.now()
+    if (paused) {
+      cancelAnimationFrame(this.frame)
+      this.pausedAt = now
+    } else {
+      this.rig?.resumeFlight(this.pausedAt!, now)
+      this.pausedAt = null
+      if (this.resizePending) this.resizeToCanvas()
+      this.last = now
+      if (this.ready) this.frame = requestAnimationFrame(this.draw)
+    }
   }
   observeVehicle() {
     if (!this.selected && this.motion)
@@ -315,7 +337,7 @@ export class Town {
     }
   }
   private draw = (now: number) => {
-    if (this.closed || !this.rig || !this.studio) return
+    if (this.closed || this.pausedAt !== null || !this.rig || !this.studio) return
     this.frame = requestAnimationFrame(this.draw)
     // The first RAF timestamp can precede completion of the initial render.
     const dt = Math.max(0, now - this.last)

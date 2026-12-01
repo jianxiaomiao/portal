@@ -192,7 +192,8 @@ defineExpose({ reset })
 
 <style scoped>
 .fo-shell {
-  min-height: 560px;
+  height: 100%;
+  overflow-y: auto;
   padding: 16px;
   display: grid;
   grid-template-columns: 205px minmax(0, 1fr);

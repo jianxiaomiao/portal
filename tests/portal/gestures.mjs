@@ -25,15 +25,11 @@ try{
     const after=await page.evaluate(()=>({scroll:scrollY,camera:window.__cv.snapshot().camera}))
     return {scrollDelta:after.scroll-before.scroll,cameraDelta:Math.hypot(...after.camera.map((n,i)=>n-before.camera[i]))}
   }
-  const reading=await swipe()
-  await page.getByRole('button',{name:'开始操控'}).click()
+  await page.locator('.preloader').waitFor({state:'detached'})
+  assert.equal(await page.getByRole('button',{name:'开始操控'}).count(),0)
   const rotating=await swipe()
-  await page.getByRole('button',{name:'结束操控'}).click()
-  const released=await swipe()
-  assert.ok(reading.scrollDelta>30 && reading.cameraDelta<.01,JSON.stringify(reading))
   assert.ok(Math.abs(rotating.scrollDelta)<2 && rotating.cameraDelta>.2,JSON.stringify(rotating))
-  assert.ok(released.scrollDelta>30,JSON.stringify(released))
-  const results={browser:browser.version(),device:'iPhone 13 emulated touch input',reading,rotating,released}
+  const results={browser:browser.version(),device:'iPhone 13 emulated touch input',rotating}
   await writeFile(new URL('../../reports/integration/gestures.json',import.meta.url),JSON.stringify(results,null,2))
   console.log(results)
 }finally{await browser.close()}

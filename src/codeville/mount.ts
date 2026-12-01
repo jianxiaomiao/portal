@@ -1,11 +1,14 @@
 import { createApp, h, reactive } from 'vue'
-import type { ModelFormat } from './scene/model'
+import type { ModelFormat, TownLoadProgress } from './scene/model'
 import Explore from './App.vue'
 import './style.css'
 
-export function mountTown(container: HTMLElement, compact: boolean, model: ModelFormat) {
-  const state = reactive({ compact, model, navigation: 0 })
-  const app = createApp({ render: () => h(Explore, { ...state }) })
+export function mountTown(
+  container: HTMLElement, compact: boolean, model: ModelFormat, startFollowing: boolean,
+  onLoadProgress: (progress: TownLoadProgress | null) => void,
+) {
+  const state = reactive({ compact, model, startFollowing, navigation: 0, paused: false })
+  const app = createApp({ render: () => h(Explore, { ...state, onLoadProgress }) })
   app.mount(container)
   return {
     navigate(preview: boolean) {
@@ -14,6 +17,9 @@ export function mountTown(container: HTMLElement, compact: boolean, model: Model
     },
     setModel(format: ModelFormat) {
       state.model = format
+    },
+    setPaused(paused: boolean) {
+      state.paused = paused
     },
     dispose() {
       app.unmount()
