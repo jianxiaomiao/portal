@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vArrive } from '../arrive'
 import { computed, ref } from 'vue'
 import { BLOG_POSTS, type BlogPost } from '../data/blog'
 import type { ProjectId } from '../config/projects'
@@ -10,6 +11,18 @@ const emit = defineEmits<{
 const tags = ['全部', '动效与视觉', 'AI Agent', '三维与渲染', '系统设计'] as const
 const activeTag = ref<(typeof tags)[number]>('全部')
 const openPost = ref<BlogPost | null>(null)
+const readerOrigin = ref<Record<string, string>>({})
+
+function openReader(post: BlogPost, event: MouseEvent) {
+  const card = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  readerOrigin.value = {
+    '--sheet-x': `${card.left + card.width / 2 - document.documentElement.clientWidth / 2}px`,
+    '--sheet-y': `${card.top + card.height / 2 - window.innerHeight / 2}px`,
+    '--card-half-height': `${card.height / 2}px`,
+    '--card-half-width': `${card.width / 2}px`,
+  }
+  openPost.value = post
+}
 
 const filteredPosts = computed(() =>
   activeTag.value === '全部'
@@ -25,7 +38,7 @@ function openLinkedDemo(id: ProjectId) {
 
 <template>
   <section id="blog" class="pb-section pb-shell">
-    <div class="pb-section-head">
+    <div v-arrive class="pb-section-head">
       <div>
         <span class="pb-kicker">03 · Interactive Blog</span>
         <h2 class="pb-title">个人博客与开发手记</h2>
@@ -52,8 +65,9 @@ function openLinkedDemo(id: ProjectId) {
       <article
         v-for="post in filteredPosts"
         :key="post.slug"
+        v-arrive
         class="pb-card pb-card-hover blog-card"
-        @click="openPost = post"
+        @click="openReader(post, $event)"
       >
         <div class="blog-card-top">
           <span class="blog-pill" :style="{ background: post.accent }">
@@ -66,7 +80,7 @@ function openLinkedDemo(id: ProjectId) {
         <p class="blog-card-summary">{{ post.summary }}</p>
 
         <div class="blog-card-foot">
-          <span class="blog-read-link">阅读手记 →</span>
+          <button type="button" class="blog-read-link" :aria-label="`阅读手记：${post.title}`">阅读手记 →</button>
           <button
             v-if="post.linkedDemo"
             type="button"
@@ -81,7 +95,7 @@ function openLinkedDemo(id: ProjectId) {
 
     <!-- Article Reader Modal -->
     <div v-if="openPost" class="reader-backdrop" @click.self="openPost = null">
-      <div class="reader-modal pb-card pb-animate-in" role="dialog" aria-modal="true">
+      <div class="reader-modal pb-card pb-animate-in" :style="readerOrigin" role="dialog" aria-modal="true">
         <div class="reader-head">
           <span class="blog-pill" :style="{ background: openPost.accent }">
             {{ openPost.tag }}
@@ -204,6 +218,10 @@ function openLinkedDemo(id: ProjectId) {
 }
 
 .blog-read-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   font-size: 13px;
   font-weight: 800;
   color: var(--pb-orange);

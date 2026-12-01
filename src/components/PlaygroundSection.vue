@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vArrive } from '../arrive'
 import { ref } from 'vue'
 
 // 1. Frostwick Snow Globe
@@ -38,7 +39,7 @@ function toggleLike() {
 
 <template>
   <section id="lab" class="pb-section pb-shell">
-    <div class="pb-section-head">
+    <div v-arrive class="pb-section-head">
       <div>
         <span class="pb-kicker">04 · Whimsical Playground</span>
         <h2 class="pb-title">奇思妙想实验室</h2>
@@ -50,7 +51,7 @@ function toggleLike() {
 
     <div class="lab-grid">
       <!-- Toy 1: Frostwick Snow Globe -->
-      <div class="pb-card pb-card-hover lab-card snow-card">
+      <div v-arrive class="pb-card pb-card-hover lab-card snow-card">
         <div class="lab-head">
           <span class="pb-pill">❄️ Frostwick 收藏 #07</span>
           <button type="button" class="mini-pill-btn" @click="shakeGlobe">
@@ -70,7 +71,7 @@ function toggleLike() {
       </div>
 
       <!-- Toy 2: Jitter Product Reveal -->
-      <div class="pb-card pb-card-hover lab-card jitter-card">
+      <div v-arrive class="pb-card pb-card-hover lab-card jitter-card">
         <div class="lab-head">
           <span class="pb-pill">🎬 Jitter 运镜实验</span>
           <button type="button" class="mini-pill-btn orange" @click="playJitter">
@@ -92,7 +93,7 @@ function toggleLike() {
       </div>
 
       <!-- Toy 3: Scroll-Scrub & Lottie Micro-interaction -->
-      <div class="pb-card pb-card-hover lab-card scrub-card">
+      <div v-arrive class="pb-card pb-card-hover lab-card scrub-card">
         <div class="lab-head">
           <span class="pb-pill">✨ 微交互 &amp; 帧驱动</span>
           <button type="button" class="mini-pill-btn" @click="toggleLike">

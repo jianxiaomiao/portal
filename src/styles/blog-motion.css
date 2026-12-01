@@ -1,0 +1,87 @@
+.pb-hero-world.pb-animate-in { animation-fill-mode: backwards; }
+html { scroll-padding-top: 88px; }
+.pb-page .blog-card { position: relative; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pb-page .pb-section-head.motion-arrived .pb-title {
+    animation: phrase-reveal 500ms var(--ease-snappy);
+  }
+
+  .pb-page :is(.blog-card, .lab-card).motion-arrived {
+    animation: card-land 420ms var(--ease-smooth) backwards;
+  }
+
+  .pb-page .blog-card:nth-child(even).motion-arrived,
+  .pb-page .lab-card:nth-child(2).motion-arrived {
+    animation-delay: 55ms;
+  }
+
+  .pb-page .lab-card:nth-child(3).motion-arrived { animation-delay: 110ms; }
+
+  .pb-page .win-body > * {
+    animation: window-in 280ms var(--ease-smooth);
+  }
+
+  .pb-page .reader-backdrop {
+    animation: reader-shade 220ms ease-out;
+  }
+
+  .pb-page .reader-modal {
+    animation: reader-unfold 380ms var(--ease-smooth);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pb-page .blog-card::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 27px;
+    height: 27px;
+    border-bottom-right-radius: calc(var(--pb-radius-lg) - 2px);
+    background: linear-gradient(135deg, transparent 44%, var(--pb-border) 45% 50%, var(--pb-surface-lilac) 51%);
+    pointer-events: none;
+    transform-origin: bottom right;
+    transform: scale(0);
+    transition: transform 220ms var(--ease-smooth);
+  }
+
+  .pb-page .blog-card:is(:hover, :focus-within)::after {
+    transform: scale(1);
+  }
+}
+
+@keyframes phrase-reveal {
+  from { clip-path: inset(0 0 100%); transform: translateY(0.45em); }
+  to { clip-path: inset(-0.15em 0 -0.18em); transform: none; }
+}
+
+@keyframes card-land {
+  from { opacity: 0.6; translate: 0 13px; }
+}
+
+@keyframes window-in {
+  from { opacity: 0.6; translate: 0 7px; }
+}
+
+@keyframes reader-shade {
+  from { background-color: transparent; }
+}
+
+@keyframes reader-unfold {
+  from {
+    transform: translate(var(--sheet-x), var(--sheet-y));
+    clip-path: inset(max(0px, calc(50% - var(--card-half-height))) max(0px, calc(50% - var(--card-half-width))) round 22px);
+  }
+  to {
+    transform: none;
+    clip-path: inset(-8px round 22px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .pb-page .pb-animate-in,
+  .pb-page .pb-float { animation: none; }
+}

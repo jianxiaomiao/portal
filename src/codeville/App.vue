@@ -35,8 +35,8 @@ import {
   themePreference,
   type Intent,
 } from './navigation'
-import type { LoadStage } from './scene/model'
-const props = defineProps<{ compact: boolean; navigation: number }>()
+import type { LoadStage, ModelFormat } from './scene/model'
+const props = defineProps<{ compact: boolean; navigation: number; model: ModelFormat }>()
 const poster = computed(() =>
   media(theme.value === 'night' ? 'night.webp' : 'day-1280.webp'),
 )
@@ -54,12 +54,6 @@ function toggleTheme() {
     history.replaceState(history.state, '', url)
   }
   town?.setTheme(theme.value)
-}
-const rawModel = new URLSearchParams(location.search).get('model') === 'raw'
-function modelSwitch() {
-  const params = new URLSearchParams(location.search)
-  params.set('model', rawModel ? 'meshopt' : 'raw')
-  return params.toString()
 }
 let entrySeen = false
 function firstVisit() {
@@ -111,7 +105,7 @@ const canvas = ref<HTMLCanvasElement>(),
   total = ref(0)
 const selected = ref<Place | null>(null),
   hot = ref<Hotspot | null>(null),
-  quality = ref<Quality>('auto'),
+  quality = ref<Quality>('high'),
   performanceOpen = ref(false),
   demo = ref(''),
   status = ref<any>({})
@@ -403,7 +397,7 @@ async function boot() {
   try {
     town.setTheme(theme.value)
     town.setQuality(quality.value)
-    await town.load()
+    await town.load(props.model)
     if (seq !== revision) return
     stage.value = 'ready'
     if (manualSelection) town.select(selected.value)
@@ -446,6 +440,7 @@ function onKey(e: KeyboardEvent) {
     else select(null)
   }
 }
+watch(() => props.model, () => { void boot() })
 onMounted(() => {
   window.addEventListener('keydown', onKey)
   void boot()
@@ -468,9 +463,6 @@ onBeforeUnmount(() => {
       </div>
       <div class="header-line"></div>
       <span class="header-sub">开发者小镇</span>
-      <a class="model-choice" :href="'?' + modelSwitch()">{{
-        rawModel ? '使用压缩模型' : '使用普通模型'
-      }}</a>
       <div class="header-actions">
         <button
           class="theme-switch"

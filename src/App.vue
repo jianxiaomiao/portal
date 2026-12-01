@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vArrive } from './arrive'
 import { computed, ref } from 'vue'
 import { PROJECTS, SITE_PROFILE, type ProjectId } from './config/projects'
 import { href } from './catalog'
@@ -39,7 +40,8 @@ function handleResetDemo() {
 function jumpToDemo(id: ProjectId) {
   activeAppId.value = id
   if (typeof document !== 'undefined') {
-    document.getElementById('apps')?.scrollIntoView({ behavior: 'smooth' })
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById('apps')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' })
   }
 }
 </script>
@@ -85,7 +87,7 @@ function jumpToDemo(id: ProjectId) {
 
     <!-- Dedicated /explore/ Full 3D Route -->
     <main v-if="route === '/explore/'" class="pb-shell pb-explore-main">
-      <div class="pb-section-head">
+      <div v-arrive class="pb-section-head">
         <div>
           <span class="pb-kicker">Codeville 3D World</span>
           <h1 class="pb-title">微缩开发者小镇全屏漫游</h1>
@@ -102,8 +104,8 @@ function jumpToDemo(id: ProjectId) {
         <div class="pb-hero-copy pb-animate-in">
           <span class="pb-kicker">✨ {{ SITE_PROFILE.roleBadge }}</span>
           <h1 class="pb-hero-title">
-            你好，我是<span class="hl-orange">简小淼</span>。<br />
-            用代码搭建一座<span class="hl-indigo">好玩的小世界</span>。
+            <span class="pb-title-phrase">你好，我是<span class="hl-orange">简小淼</span>。</span><br />
+            <span class="pb-title-phrase">用代码搭建一座<span class="hl-indigo">好玩的小世界</span>。</span>
           </h1>
           <p class="pb-hero-intro">{{ SITE_PROFILE.intro }}</p>
 
@@ -135,7 +137,7 @@ function jumpToDemo(id: ProjectId) {
 
       <!-- 02 · Five Authentic Software Live Mock Windows -->
       <section id="apps" class="pb-section pb-shell">
-        <div class="pb-section-head">
+        <div v-arrive class="pb-section-head">
           <div>
             <span class="pb-kicker">02 · Live Software Gallery</span>
             <h2 class="pb-title">五大软件「免跳转」原风格试玩窗口</h2>

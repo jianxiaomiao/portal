@@ -1,0 +1,72 @@
+/* The motion study is opt-in through the preview URL. */
+.motion-preview .pb-hero-copy,
+.motion-preview .pb-hero-world {
+  animation: none;
+}
+
+.motion-preview .pb-title-phrase {
+  display: inline-block;
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-preview .pb-title-phrase {
+    animation: phrase-reveal 650ms var(--ease-snappy) backwards;
+  }
+
+  .motion-preview .pb-title-phrase:last-child {
+    animation-delay: 95ms;
+  }
+
+  .motion-preview .hl-orange {
+    text-decoration: none;
+    padding-bottom: 0.08em;
+    background: linear-gradient(currentColor, currentColor) left bottom / 100% 4px no-repeat;
+    animation: signature-stroke 380ms 230ms var(--ease-smooth) backwards;
+  }
+
+  .motion-preview .pb-stat-chip {
+    animation: chip-land 420ms var(--ease-smooth) backwards;
+    animation-delay: 180ms;
+  }
+
+  .motion-preview .pb-stat-chip.s2 { animation-delay: 230ms; }
+  .motion-preview .pb-stat-chip.s3 { animation-delay: 280ms; }
+
+  .motion-preview .town-poster {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .motion-preview .town-poster::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 12%, var(--pb-indigo) 12% 15%, var(--pb-surface-lilac) 15%);
+    animation: town-curtain 760ms var(--ease-smooth) both;
+  }
+
+  .motion-preview .town-poster img {
+    animation: town-settle 900ms var(--ease-smooth) backwards;
+  }
+
+}
+
+@keyframes signature-stroke {
+  from { background-size: 0% 4px; }
+  to { background-size: 100% 4px; }
+}
+
+@keyframes chip-land {
+  from { opacity: 0; transform: translateY(9px) rotate(-2deg); }
+}
+
+@keyframes town-curtain {
+  from { transform: translateX(-20%); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes town-settle {
+  from { transform: scale(1.055); }
+}

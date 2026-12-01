@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { media } from '../catalog'
+import type { ModelFormat } from '../codeville/scene/model'
 import type { mountTown } from '../codeville/mount'
 
 const props = withDefaults(
@@ -15,6 +16,7 @@ const props = withDefaults(
 )
 
 const slotRef = ref<HTMLElement | null>(null)
+const model = ref<ModelFormat>('raw')
 const running = ref(false)
 const loading = ref(false)
 const expanded = ref(false)
@@ -37,7 +39,7 @@ async function startTown() {
     mountEl = document.createElement('div')
     mountEl.className = 'cv-root'
     slotRef.value.append(mountEl)
-    owner = loadTown(mountEl, props.compact && !expanded.value)
+    owner = loadTown(mountEl, props.compact && !expanded.value, model.value)
     running.value = true
   } catch {
     errorMsg.value = '三维场景初始化失败，请稍后重试或继续浏览下方软件试玩。'
@@ -56,6 +58,13 @@ function stopTown() {
   expanded.value = false
 }
 
+function changeModel() {
+  const url = new URL(location.href)
+  url.searchParams.set('model', model.value)
+  history.replaceState(history.state, '', url)
+  owner?.setModel(model.value)
+}
+
 function toggleExpand() {
   expanded.value = !expanded.value
   if (owner) {
@@ -64,6 +73,7 @@ function toggleExpand() {
 }
 
 onMounted(() => {
+  model.value = new URLSearchParams(location.search).get('model') === 'meshopt' ? 'meshopt' : 'raw'
   if (props.autoStart) {
     void startTown()
   }
@@ -87,6 +97,10 @@ onBeforeUnmount(() => {
         <span>codeville://3d-world · 云海 &amp; 水系微缩小镇</span>
       </div>
       <div class="town-actions">
+        <select v-model="model" class="town-mini-btn" aria-label="小镇模型" @change="changeModel">
+          <option value="raw">原版模型</option>
+          <option value="meshopt">压缩模型</option>
+        </select>
         <button
           v-if="!running"
           type="button"

@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import type { ProjectItem } from '../config/projects'
 
-defineProps<{
+const props = defineProps<{
   project: ProjectItem
 }>()
+
+function liveHostname() {
+  return new URL(props.project.liveUrl).hostname
+}
 
 defineEmits<{
   reset: []
@@ -22,7 +26,11 @@ defineEmits<{
         </span>
       </div>
 
-      <div class="win-address">
+      <a v-if="project.liveUrl" class="win-address live-address" :href="project.liveUrl"
+         target="_blank" rel="noopener noreferrer" :aria-label="project.liveLabel + ' ' + project.name">
+        {{ liveHostname() }} ↗
+      </a>
+      <div v-else class="win-address">
         <span class="lock">🔒</span>
         <span>{{ project.windowUrl }}</span>
       </div>
@@ -125,6 +133,8 @@ defineEmits<{
   font-weight: 600;
   color: #27272a;
 }
+
+.live-address { text-decoration: underline; text-underline-offset: 3px; }
 
 .win-right {
   display: flex;

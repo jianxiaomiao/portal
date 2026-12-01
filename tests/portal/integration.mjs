@@ -124,7 +124,7 @@ async function fallback(kind, pattern) {
       ? route.fulfill({ json: { anchors: null } })
       : route.abort('failed'),
   )
-  await p.goto(base + 'explore/?inspect')
+  await p.goto(base + 'explore/?inspect&model=meshopt')
   if (kind === 'meshopt' || kind === 'decoder') {
     await waitReady(p)
     assert.equal((await snapshot(p)).modelFile, 'Town.glb')

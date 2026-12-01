@@ -23,7 +23,7 @@ try {
           observed.push(url.pathname);
         });
         page.on('pageerror', error => errors.push(error.message));
-        const url = new URL('explore/?place=NC' + (model === 'raw' ? '&model=raw' : ''), new URL(prefix, origin));
+        const url = new URL('explore/?place=NC' + (model === 'meshopt' ? '&model=meshopt' : ''), new URL(prefix, origin));
         const response = await page.goto(url.href);
         assert.equal(response.status(), 200);
         await page.waitForSelector('.cv-root [data-stage="ready"]', { timeout: 60000 });

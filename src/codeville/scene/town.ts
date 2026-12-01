@@ -1,3 +1,4 @@
+import type { ModelFormat } from './model'
 import { SupportChat } from '../support-chat/director'
 import type { Scenario as ChatScenario } from '../support-chat/story'
 import { ApiRequest } from '../api-request/director'
@@ -101,7 +102,7 @@ export class Town {
   registry?: Registry
   layout?: Layout
   selected: Place | null = null
-  quality: Quality = 'auto'
+  quality: Quality = 'high'
   private picker?: Picking
   private stop = new AbortController()
   private frame = 0
@@ -167,7 +168,8 @@ export class Town {
       this.quality === 'low' ||
       (this.quality === 'auto' &&
         (w < 660 || matchMedia('(pointer:coarse)').matches))
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, low ? 1 : 1.65))
+    const pixelRatioLimit = this.quality === 'high' ? 2 : low ? 1 : 1.65
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, pixelRatioLimit))
     this.renderer.setSize(w, h, false)
     this.shadow.enabled = !low
     this.clouds?.setDetail(low || this.shedScenery ? 0 : this.quality === 'high' ? 2 : 1)
@@ -195,9 +197,9 @@ export class Town {
     this.resizeToCanvas()
     this.events.status()
   }
-  async load() {
+  async load(model: ModelFormat) {
     this.digests = await prepareDigests()
-    const data = await loadTown(this.stop.signal, this.events.progress, this.events.stage)
+    const data = await loadTown(model, this.stop.signal, this.events.progress, this.events.stage)
     if (this.closed) {
       disposeModel(data.scene)
       return

@@ -55,8 +55,8 @@ export const PROJECTS: ProjectItem[] = [
     styleNote: '暖纸 #faf9f4 × 深青 #247b70 × 琥珀金 #e7bd58',
     windowUrl: 'nexus.myxiaomiao.com/console',
     windowType: 'browser',
-    liveUrl: '',
-    liveLabel: 'GitHub 源码',
+    liveUrl: 'https://nexus.myxiaomiao.com/',
+    liveLabel: '打开线上项目',
     repoUrl: 'https://github.com/jianxiaomiao/Nexus',
     highlights: [
       'JWT + Refresh 令牌轮换与管理/机器双身份边界',
@@ -77,8 +77,8 @@ export const PROJECTS: ProjectItem[] = [
     styleNote: '薄荷雾 #eef5ef × 鼠尾草毛玻璃 × 翡翠绿 #4e9b78',
     windowUrl: 'flowops.myxiaomiao.com/workspace',
     windowType: 'browser',
-    liveUrl: '',
-    liveLabel: 'GitHub 源码',
+    liveUrl: 'https://flowops.myxiaomiao.com/',
+    liveLabel: '打开线上项目',
     repoUrl: 'https://github.com/jianxiaomiao/flowOps',
     highlights: [
       '工单创建、部门分派、确认/驳回与全链路审计闭环',
@@ -97,10 +97,10 @@ export const PROJECTS: ProjectItem[] = [
     tagline:
       '一行 script 挂载 Shadow DOM 悬浮窗，支持 WebSocket 双向实时对话、已读回执、内部协作备注与断线增量补拉。',
     styleNote: '森系画布 #f4f6ef × 森林绿 #276b58 × 便签黄 #fefce8',
-    windowUrl: 'crisp.myxiaomiao.com/inbox',
+    windowUrl: 'chat.myxiaomiao.com/inbox',
     windowType: 'browser',
-    liveUrl: '',
-    liveLabel: 'GitHub 源码',
+    liveUrl: 'https://chat.myxiaomiao.com/',
+    liveLabel: '打开线上项目',
     repoUrl: 'https://github.com/jianxiaomiao/newCrisp',
     highlights: [
       'Shadow DOM 一行脚本嵌入 + 访客/坐席双端实时联动',

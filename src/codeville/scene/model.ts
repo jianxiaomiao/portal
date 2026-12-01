@@ -83,23 +83,23 @@ export class Registry {
     return o
   }
 }
+export type ModelFormat = 'raw' | 'meshopt'
 export type LoadStage =
   | '正在接收模型'
   | '正在准备解码器'
   | '正在解析场景'
   | '正在准备首帧'
   | '正在启用选取'
-  | '正在尝试普通模型'
+  | '正在尝试原版模型'
+  | '正在尝试压缩模型'
 class LayoutError extends Error {}
 export async function loadTown(
+  format: ModelFormat,
   signal: AbortSignal,
   progress: (received: number, total: number) => void,
   stage: (label: LoadStage) => void,
 ) {
-  const preferredModel =
-    new URLSearchParams(location.search).get('model') === 'raw'
-      ? 'Town.glb'
-      : 'Town.meshopt.glb'
+  const preferredModel = format === 'meshopt' ? 'Town.meshopt.glb' : 'Town.glb'
   const start = performance.now()
   stage('正在接收模型')
   const layoutRequest = fetch(assets + 'layout.json', { signal })
@@ -189,14 +189,10 @@ export async function loadTown(
   try {
     return await decode(preferredModel)
   } catch (error) {
-    if (
-      signal.aborted ||
-      error instanceof LayoutError ||
-      preferredModel === 'Town.glb'
-    )
-      throw error
-    stage('正在尝试普通模型')
+    if (signal.aborted || error instanceof LayoutError) throw error
+    const fallback = format === 'raw' ? 'Town.meshopt.glb' : 'Town.glb'
+    stage(format === 'raw' ? '正在尝试压缩模型' : '正在尝试原版模型')
     progress(0, 0)
-    return decode('Town.glb')
+    return decode(fallback)
   }
 }
