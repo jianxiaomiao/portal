@@ -60,6 +60,12 @@ PORTAL_BASE=/portal/ PORTAL_OUT=dist-pages npm run build
 
 运行时来自 Phase 8 源码快照，位于 [src/codeville](src/codeville/)。页面运行不依赖开发者机器上的历史工程。模型、布局及图片按内容版本发布，运行时 CSS 限定于 .cv-root。生产构建不开放诊断探针。
 
+### 使用 ECS 分发小镇模型
+
+让 ECS 的 HTTPS 站点提供 `dist-pages/town-<版本>` 目录里的 `Town.glb`、`Town.meshopt.glb` 和 `layout.json`。例如复用国内站已有的 `https://myxiaomiao.com/town-<版本>/Town.glb`，镜像地址填 `https://myxiaomiao.com/`。先确认该版本的三个文件都已上线，再发布 Pages。保留旧版本目录供已打开的页面使用。
+
+让静态目录为这三个文件返回 `Access-Control-Allow-Origin: https://jianxiaomiao.github.io`，成功响应可以使用 `Cache-Control: public, max-age=31536000, immutable`。确认浏览器能跨域下载后，在 GitHub 仓库变量 `TOWN_MIRROR` 填写镜像地址并运行 Pages 工作流。本地可以用 `VITE_TOWN_MIRROR` 试用同一地址。未配置时仍使用本站资源。镜像请求失败、布局四秒内未就绪或模型下载中断四秒后，会回到本站尝试同一格式。
+
 ## 复现回归
 
 另行生成本机诊断产物。测试接口仅编入这一构建，浏览器还须使用 `?inspect`。在一个终端启动回环服务，测试在另一个终端依次执行。Chrome 录屏需要 Playwright 配套 FFmpeg。

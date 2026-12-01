@@ -1,22 +1,47 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { TownLoadProgress } from '../codeville/scene/model'
+
+const SLOW_REVEAL_MS = 4500
 
 const props = defineProps<{ load: TownLoadProgress; curtain?: boolean }>()
 const emit = defineEmits<{ reveal: []; finished: [] }>()
 const visible = ref(true)
-const progress = computed(() => props.load.percent)
+const timedOut = ref(false)
+let slowTimer: ReturnType<typeof setTimeout> | undefined
+
+const progress = computed(() => (timedOut.value ? 100 : props.load.percent))
+const displayLabel = computed(() =>
+  timedOut.value && props.load.percent < 100
+    ? '先逛展馆 · 3D 小镇后台加载中'
+    : props.load.label,
+)
 const settled = computed(() => progress.value === 100)
 const hundreds = computed(() => Math.floor(progress.value / 100))
 const tens = computed(() => Math.floor(progress.value / 10) % 10)
 const ones = computed(() => progress.value % 10)
 
+onMounted(() => {
+  if (props.load.percent >= 100) return
+  slowTimer = setTimeout(() => {
+    if (props.load.percent < 100) {
+      timedOut.value = true
+    }
+  }, SLOW_REVEAL_MS)
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(slowTimer)
+})
+
 watch(settled, (ready, _, onCleanup) => {
   if (!ready) return
+  clearTimeout(slowTimer)
   // Start the hold after Vue has committed the final digits to the screen.
+  const holdMs = timedOut.value ? 650 : 1000
   let timer: ReturnType<typeof setTimeout>
   const frame = requestAnimationFrame(() => {
-    timer = setTimeout(() => { visible.value = false }, 1000)
+    timer = setTimeout(() => { visible.value = false }, holdMs)
   })
   onCleanup(() => { cancelAnimationFrame(frame); clearTimeout(timer) })
 }, { flush: 'post', immediate: true })
@@ -34,7 +59,7 @@ watch(settled, (ready, _, onCleanup) => {
       aria-valuemin="0"
       aria-valuemax="100"
       :aria-valuenow="progress"
-      :aria-valuetext="load.label + ' ' + progress + '%'"
+      :aria-valuetext="displayLabel + ' ' + progress + '%'"
     >
       <div class="preloader-inner">
         <!-- Vertical Rolling Digit Drums (00 -> 100) -->
@@ -62,7 +87,7 @@ watch(settled, (ready, _, onCleanup) => {
         </div>
 
         <div class="preloader-label">
-          {{ load.label }}
+          {{ displayLabel }}
         </div>
       </div>
     </div>

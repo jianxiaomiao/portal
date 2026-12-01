@@ -25,6 +25,7 @@ const offscreen = ref(false)
 const hidden = ref(false)
 const playbackPaused = computed(() => paused.value || scrolling.value || offscreen.value || hidden.value)
 const ready = ref(false)
+const loadStatus = ref<TownLoadProgress | null>(null)
 const errorMsg = ref('')
 const model = ref<ModelFormat>('raw')
 
@@ -61,6 +62,7 @@ async function startTown() {
     owner = loadTown(
       mountEl, props.compact, model.value, props.autoStart && props.compact,
       progress => {
+        loadStatus.value = progress
         ready.value = progress?.percent === 100
         emit('loadProgress', progress)
       },
@@ -144,7 +146,8 @@ onBeforeUnmount(() => {
     </div>
 
     <div ref="slotRef" class="town-viewport" :inert="paused">
-      <picture v-if="!running" class="town-poster">
+      <!-- High-res static poster stays visible during slow background 3D load and cross-fades out once ready -->
+      <picture class="town-poster" :class="{ 'is-hidden': ready }">
         <source
           type="image/webp"
           :srcset="daySet"
@@ -158,6 +161,14 @@ onBeforeUnmount(() => {
           alt="Codeville 3D 微缩小镇全景"
         />
       </picture>
+
+      <div v-if="running && !ready" class="town-bg-progress" role="status" aria-live="polite">
+        <span class="bg-pulse" aria-hidden="true" />
+        <span>
+          {{ loadStatus?.label || '3D 小镇后台加载中' }}
+          <template v-if="loadStatus && loadStatus.percent > 0"> · {{ loadStatus.percent }}%</template>
+        </span>
+      </div>
 
       <div v-if="!running" class="town-overlay">
         <button
@@ -270,7 +281,23 @@ onBeforeUnmount(() => {
   border: 1px solid rgba(255, 255, 255, 0.65);
 }
 
-.town-poster,
+.town-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.town-poster.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .town-poster img {
   display: block;
   width: 100%;
@@ -278,9 +305,44 @@ onBeforeUnmount(() => {
   object-fit: cover;
 }
 
+.town-bg-progress {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(27, 52, 66, 0.14);
+  color: #1b3442;
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 8px 22px rgba(27, 52, 66, 0.14);
+  pointer-events: none;
+}
+
+.bg-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3d758c;
+  animation: bg-dot-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes bg-dot-pulse {
+  0%, 100% { opacity: 0.45; transform: scale3d(0.85, 0.85, 1); }
+  50% { opacity: 1; transform: scale3d(1.15, 1.15, 1); }
+}
+
 .town-viewport :deep(.cv-root) {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
 }
@@ -288,6 +350,7 @@ onBeforeUnmount(() => {
 .town-overlay {
   position: absolute;
   inset: 0;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
