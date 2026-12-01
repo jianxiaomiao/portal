@@ -1,0 +1,281 @@
+/* =========================================================
+   Playful Bento Design System (方案 C · 玩趣积木)
+   ========================================================= */
+:root {
+  --pb-bg: #fff8ec;
+  --pb-bg-dot: rgba(24, 24, 27, 0.08);
+  --pb-surface: #ffffff;
+  --pb-surface-warm: #fef0d5;
+  --pb-surface-mint: #e7f8ef;
+  --pb-surface-sky: #e8f1ff;
+  --pb-surface-lilac: #f1ecff;
+  --pb-ink: #18181b;
+  --pb-muted: #52525b;
+  --pb-border: #18181b;
+  --pb-orange: #ff5c35;
+  --pb-indigo: #5b5bf7;
+  --pb-mint: #10b981;
+  --pb-amber: #f59e0b;
+  --pb-pink: #ec4899;
+
+  --pb-radius-sm: 12px;
+  --pb-radius-md: 18px;
+  --pb-radius-lg: 24px;
+  --pb-shadow: 4px 4px 0px #18181b;
+  --pb-shadow-sm: 2px 2px 0px #18181b;
+  --pb-shadow-lg: 6px 6px 0px #18181b;
+
+  /* Jitter / Lottie Motion Curves */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family:
+    'PingFang SC',
+    'SF Pro Display',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: var(--pb-ink);
+  background-color: var(--pb-bg);
+}
+
+body {
+  margin: 0;
+  background-color: var(--pb-bg);
+  background-image: radial-gradient(var(--pb-bg-dot) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+  color: var(--pb-ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+.pb-shell {
+  width: min(1220px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+/* Core Playful Bento Primitives */
+.pb-card {
+  background: var(--pb-surface);
+  border: 2px solid var(--pb-border);
+  border-radius: var(--pb-radius-lg);
+  box-shadow: var(--pb-shadow);
+  transition:
+    transform 0.32s var(--ease-bouncy),
+    box-shadow 0.28s var(--ease-smooth);
+}
+
+.pb-card-hover:hover {
+  transform: translate(-2px, -3px);
+  box-shadow: var(--pb-shadow-lg);
+}
+
+.pb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 2px solid var(--pb-border);
+  border-radius: 999px;
+  background: var(--pb-surface);
+  color: var(--pb-ink);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--pb-shadow-sm);
+  transition:
+    transform 0.22s var(--ease-bouncy),
+    box-shadow 0.2s var(--ease-snappy),
+    background-color 0.2s ease;
+}
+
+.pb-btn:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: var(--pb-shadow);
+}
+
+.pb-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 #18181b;
+}
+
+.pb-btn-primary {
+  background: var(--pb-orange);
+  color: #ffffff;
+}
+
+.pb-btn-indigo {
+  background: var(--pb-indigo);
+  color: #ffffff;
+}
+
+.pb-btn-warm {
+  background: var(--pb-surface-warm);
+}
+
+.pb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 2px solid var(--pb-border);
+  border-radius: 999px;
+  background: var(--pb-surface);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pb-section {
+  padding-block: 44px;
+}
+
+.pb-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.pb-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 2px solid var(--pb-border);
+  border-radius: 999px;
+  background: var(--pb-surface-warm);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: var(--pb-shadow-sm);
+}
+
+.pb-title {
+  margin: 10px 0 0;
+  font-size: clamp(26px, 3.6vw, 38px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.pb-sub {
+  margin: 8px 0 0;
+  color: var(--pb-muted);
+  font-size: 15px;
+  line-height: 1.65;
+  max-width: 640px;
+}
+
+/* Motion Keyframes (Jitter & Lottie inspired) */
+@keyframes pbPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pbFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes pbWiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes pbPulseRing {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes pbRainFall {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(120%);
+  }
+}
+
+@keyframes pbFlash {
+  0%,
+  92%,
+  100% {
+    opacity: 0;
+  }
+  94% {
+    opacity: 0.45;
+  }
+  96% {
+    opacity: 0.1;
+  }
+  98% {
+    opacity: 0.6;
+  }
+}
+
+.pb-animate-in {
+  animation: pbPopIn 0.52s var(--ease-bouncy) both;
+}
+
+.pb-float {
+  animation: pbFloat 3.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

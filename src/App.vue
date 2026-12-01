@@ -1,433 +1,535 @@
 <script setup lang="ts">
-import { PROJECTS, SITE_PROFILE } from './config/projects'
-import { buildings, chapters, districts, href, media, spots } from './catalog'
-const props = defineProps<{ route: string }>()
-const project = PROJECTS.find((p) => props.route === '/projects/' + p.id + '/')
-const chapter = chapters.find((c) => c.project === project?.name)
-const nav = [
-  ['/#projects', '软件作品'],
-  ['/explore/', '探索小镇'],
-  ['/systems/', '系统实验室'],
-  ['/studio/', '工作室'],
-  ['/#about', '关于'],
-]
-const shorts = {
-  nexus: '开发者 API 平台',
-  flowops: '多租户工单与知识协作',
-  newcrisp: '实时在线客服服务台',
+import { computed, ref } from 'vue'
+import { PROJECTS, SITE_PROFILE, type ProjectId } from './config/projects'
+import { href } from './catalog'
+import TownStage from './components/TownStage.vue'
+import AppWindowFrame from './components/AppWindowFrame.vue'
+import BlogSection from './components/BlogSection.vue'
+import PlaygroundSection from './components/PlaygroundSection.vue'
+import CompanionPet from './components/CompanionPet.vue'
+import NexusMock from './demos/NexusMock.vue'
+import FlowOpsMock from './demos/FlowOpsMock.vue'
+import NewCrispMock from './demos/NewCrispMock.vue'
+import BookhouseMock from './demos/BookhouseMock.vue'
+import ReadFreeMock from './demos/ReadFreeMock.vue'
+
+defineProps<{
+  route: string
+}>()
+
+const activeAppId = ref<ProjectId>('webtsglxt')
+const demoRef = ref<{ reset?: () => void } | null>(null)
+
+const activeProject = computed(
+  () => PROJECTS.find((p) => p.id === activeAppId.value) ?? PROJECTS[0],
+)
+
+const demoMap = {
+  nexus: NexusMock,
+  flowops: FlowOpsMock,
+  newcrisp: NewCrispMock,
+  webtsglxt: BookhouseMock,
+  readfree: ReadFreeMock,
+} as const
+
+function handleResetDemo() {
+  demoRef.value?.reset?.()
 }
-const rooms = [
-  {
-    path: '/studio/',
-    name: 'Studio',
-    title: '个人工作室',
-    image: 'inside',
-    text: '沿工作台、书架和设计白板，查看项目用到的技术与学习主题。',
-  },
-  {
-    path: '/creative/',
-    name: 'Creative Lab',
-    title: '创意收藏',
-    image: 'collection',
-    text: 'Frostwick 霜镇夜邮局，从独立雪景球到工作室里的收藏。',
-  },
-]
-const pic = (name: string) => media(name + '.webp')
-const daySet = [480, 800, 1280, 1800]
-  .map((w) => media('day-' + w + '.webp') + ' ' + w + 'w')
-  .join(', ')
+
+function jumpToDemo(id: ProjectId) {
+  activeAppId.value = id
+  if (typeof document !== 'undefined') {
+    document.getElementById('apps')?.scrollIntoView({ behavior: 'smooth' })
+  }
+}
 </script>
 
 <template>
-  <div class="portfolio" id="top" :data-route="route">
-    <a class="skip" href="#content">跳到正文</a>
-    <header class="sitehead">
-      <div class="shell headrow">
-        <a class="signature" :href="href('/')"
-          ><i class="seal" aria-hidden="true"><i /><i /><i /><i /></i>简小淼
-          <em>Studio</em></a
-        >
-        <nav aria-label="主导航">
-          <a
-            v-for="[url, label] in nav"
-            :key="url"
-            :href="href(url)"
-            :aria-current="url === route ? 'page' : undefined"
-            >{{ label }}</a
-          >
+  <div class="pb-page" :data-route="route">
+    <!-- Top Playful Bento Navbar -->
+    <header class="pb-nav-wrap">
+      <div class="pb-shell pb-nav pb-card">
+        <a class="pb-brand" :href="href('/')">
+          <span class="pb-brand-mark" aria-hidden="true">✦</span>
+          <strong>{{ SITE_PROFILE.brand }}</strong>
+          <span class="pb-brand-sub">{{ SITE_PROFILE.brandEn }}</span>
+        </a>
+
+        <nav class="pb-links" aria-label="主导航">
+          <a href="#world">3D 小镇</a>
+          <a href="#apps">五大软件</a>
+          <a href="#blog">开发手记</a>
+          <a href="#lab">奇思妙想</a>
         </nav>
-        <details class="menu">
-          <summary>目录 ☰</summary>
-          <nav aria-label="移动导航">
-            <a v-for="[url, label] in nav" :key="url" :href="href(url)">{{
-              label
-            }}</a>
-          </nav>
-        </details>
+
+        <div class="pb-nav-actions">
+          <a
+            class="pb-btn pb-btn-warm nav-sm-btn"
+            :href="SITE_PROFILE.careerSite"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            求职站 ↗
+          </a>
+          <a
+            class="pb-btn pb-btn-primary nav-sm-btn"
+            :href="SITE_PROFILE.githubProfile"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
       </div>
     </header>
-    <main id="content">
-      <template v-if="route === '/'">
-        <section class="hero shell">
-          <div class="welcome">
-            <p class="ey">Welcome to my world</p>
-            <h1>你好，<br />我是<span>简小淼。</span></h1>
-            <h2>用代码建造一个小世界。</h2>
-            <p class="intro">
-              我是一名软件工程专业学生，喜欢通过实际项目探索后端开发与系统设计，也喜欢三维建模和交互式可视化。
-            </p>
-            <div class="actions">
-              <a class="primarylink" :href="href('/explore/')"
-                >探索小镇 <b>→</b></a
-              ><a class="textlink" href="#projects">浏览软件作品 ↓</a>
-            </div>
-          </div>
-          <figure class="world">
-            <div class="world-frame" data-runtime-slot>
-              <picture
-                ><source
-                  type="image/webp"
-                  :srcset="daySet"
-                  sizes="(max-width: 740px) 96vw, 61vw" />
-                <img
-                  :src="media('day.jpg')"
-                  width="1800"
-                  height="1238"
-                  fetchpriority="high"
-                  alt="Codeville 全景，滨水公园、住宅街与街市环绕四栋核心建筑"
-              /></picture>
-            </div>
-            <figcaption>
-              <div><em>Codeville</em><small>微缩开发者小镇</small></div>
-              <button class="enable" data-enable hidden>启用三维预览 ↗</button>
-            </figcaption>
-          </figure>
-        </section>
-        <div class="counts">
-          <div class="shell">
-            <span><b>3</b> 个软件项目</span><span><b>3</b> 条系统演示</span
-            ><span><b>1</b> 座微缩小镇</span>
-          </div>
+
+    <!-- Dedicated /explore/ Full 3D Route -->
+    <main v-if="route === '/explore/'" class="pb-shell pb-explore-main">
+      <div class="pb-section-head">
+        <div>
+          <span class="pb-kicker">Codeville 3D World</span>
+          <h1 class="pb-title">微缩开发者小镇全屏漫游</h1>
         </div>
-        <section class="shell block" id="projects">
-          <div class="sectionhead">
-            <div>
-              <p class="ey">Selected software</p>
-              <h2>软件作品</h2>
-            </div>
-            <a :href="SITE_PROFILE.githubProfile">GitHub ↗</a>
-          </div>
-          <div class="projects">
-            <a
-              v-for="p in PROJECTS"
-              :key="p.id"
-              class="project"
-              :href="href('/projects/' + p.id + '/')"
-              ><img
-                :src="pic(buildings[p.id])"
-                :alt="p.name + ' 对应的小镇建筑'"
-                loading="lazy"
-                width="900"
-                height="450"
-              />
-              <div class="titleline">
-                <h3>{{ p.name }}</h3>
-                <span>↗</span>
-              </div>
-              <p>{{ shorts[p.id] }}</p>
-              <small>{{ p.stack.slice(0, 3).join(' · ') }}</small></a
-            >
-          </div>
-        </section>
-        <section class="labband" id="ecosystem">
-          <div class="shell labgrid">
-            <div>
-              <p class="ey">Systems Lab</p>
-              <h2>系统实验室</h2>
-              <p>从一个请求、一张工单和一条消息，走进软件的运行过程。</p>
-              <a class="textlink" :href="href('/systems/')">查看章节导读 →</a>
-            </div>
-            <div class="chapterlist">
-              <a
-                v-for="(c, i) in chapters"
-                :key="c.id"
-                :href="href('/systems/#' + c.id)"
-                ><small>CH. 0{{ i + 1 }}</small
-                ><b>{{ c.title }}</b
-                ><span>↗</span></a
-              >
-            </div>
-          </div>
-        </section>
-        <section class="shell block rooms" id="stack">
-          <a v-for="r in rooms" :key="r.path" :href="href(r.path)"
-            ><img :src="pic(r.image)" :alt="r.title" loading="lazy" />
-            <p class="ey">{{ r.name }}</p>
-            <h2>{{ r.title }} ↗</h2>
-            <p>{{ r.text }}</p></a
-          >
-        </section>
-        <section class="about" id="about">
-          <div class="shell aboutgrid">
-            <div>
-              <p class="ey">About the maker</p>
-              <h2>关于简小淼</h2>
-            </div>
-            <div>
-              <p>{{ SITE_PROFILE.intro }}</p>
-              <a class="textlink" :href="SITE_PROFILE.githubProfile"
-                >GitHub · jianxiaomiao ↗</a
-              >
-            </div>
-          </div>
-        </section>
-      </template>
-      <template v-else-if="project && chapter">
-        <div class="shell block">
-          <a class="backlink" :href="href('/#projects')">← 软件作品</a>
-          <section class="detailhero">
-            <div>
-              <p class="ey">Software project</p>
-              <h1 class="latin">{{ project.name }}</h1>
-              <h2>{{ shorts[project.id] }}</h2>
-              <p>{{ project.tagline }}</p>
-              <div class="actions">
-                <a
-                  class="primarylink"
-                  :href="href('/explore/?place=' + buildings[project.id])"
-                  >探访对应建筑 →</a
-                ><a :href="project.repoUrl">GitHub 仓库 ↗</a>
-              </div>
-            </div>
-            <figure>
-              <img
-                :src="pic(buildings[project.id])"
-                :alt="project.name + ' 对应的 Codeville 建筑'"
-              />
-              <figcaption>
-                Codeville ·
-                {{
-                  { NX: '科技研究所', FO: '任务调度中心', NC: '通信邮局' }[
-                    buildings[project.id]
-                  ]
-                }}
-              </figcaption>
-            </figure>
-          </section>
-          <section class="reading">
-            <aside>
-              <p class="ey">Project notes</p>
-              <a href="#engineering">工程实践</a><a href="#stack">项目技术栈</a>
-            </aside>
-            <div>
-              <h2 id="engineering">工程实践</h2>
-              <ul>
-                <li v-for="item in project.highlights" :key="item">
-                  {{ item }}
-                </li>
-              </ul>
-              <h2 id="stack">项目技术栈</h2>
-              <p>{{ project.stack.join('　·　') }}</p>
-              <h2>相关系统演示</h2>
-              <p>{{ chapter.text }}</p>
-              <a class="textlink" :href="href('/systems/#' + chapter.id)"
-                >阅读「{{ chapter.title }}」 →</a
-              >
-              <div class="actions">
-                <a v-if="project.liveUrl" :href="project.liveUrl"
-                  >{{ project.liveLabel }} ↗</a
-                ><button hidden data-copy :data-url="project.repoUrl">
-                  复制仓库地址</button
-                ><output aria-live="polite" />
-              </div>
-            </div>
-          </section>
-        </div>
-      </template>
-      <section v-else-if="route === '/systems/'" class="shell block">
-        <p class="ey">Systems Lab</p>
-        <h1>系统实验室</h1>
-        <p class="standfirst">
-          在小镇中观察一次业务操作，也可以沿着文字读完整条链路。三章在浏览器内模拟。
-        </p>
-        <article
-          v-for="(c, i) in chapters"
-          :id="c.id"
-          :key="c.id"
-          class="chapterarticle"
-        >
-          <img :src="pic(c.image)" :alt="c.project + ' 的小镇建筑'" />
-          <div>
-            <p class="ey">Chapter 0{{ i + 1 }} · {{ c.project }}</p>
-            <h2>{{ c.title }}</h2>
-            <p>{{ c.text }}</p>
-            <p class="branches">{{ c.branches }}</p>
-            <a class="primarylink" :href="href('/explore/?chapter=' + c.id)"
-              >打开章节配置 →</a
-            >
-            <details class="source-frame">
-              <summary>阅读步骤与实际画面</summary>
-              <ol>
-                <li v-for="step in c.steps" :key="step">{{ step }}</li>
-              </ol>
-              <figure>
-                <img
-                  :src="pic(c.evidence)"
-                  :alt="c.title + ' 的 Phase 8 原始演示截图'"
-                  loading="lazy"
-                />
-                <figcaption>Phase 8 演示实录</figcaption>
-              </figure>
-            </details>
-          </div>
-        </article>
-      </section>
-      <section v-else-if="route === '/studio/'" class="shell block">
-        <p class="ey">Personal workspace</p>
-        <div class="detailhero">
-          <div>
-            <h1 class="latin">Studio</h1>
-            <h2>个人工作室</h2>
-            <p>在工作台上读项目，在书架前看技术，在白板旁梳理系统设计。</p>
-            <a class="textlink" :href="href('/explore/?place=ST')"
-              >走近工作室 →</a
-            >
-          </div>
-          <img :src="pic('inside')" alt="工作室展开后的室内实景" />
-        </div>
-        <div class="reading">
-          <aside>
-            <p class="ey">Studio index</p>
-            <a href="#tech">技术栈</a><a href="#interior">室内热点</a>
-          </aside>
-          <div>
-            <h2 id="tech">书架上的技术栈</h2>
-            <p v-for="p in PROJECTS" :key="p.id">
-              <a :href="href('/projects/' + p.id + '/')"
-                ><b>{{ p.name }} ↗</b></a
-              >　{{ p.stack.join(' · ') }}
-            </p>
-            <h2>学习中的工程问题</h2>
-            <p>
-              同一次调用中，配额事务和后台用量如何分开？丢失回执时，同一张工单如何被识别？
-            </p>
-            <a class="textlink" :href="href('/systems/')"
-              >前往系统实验室逐步观察 →</a
-            >
-            <h2 id="interior">室内热点</h2>
-            <div class="spotlinks">
-              <a
-                v-for="[id, name, desc] in spots"
-                :key="id"
-                :href="href('/explore/?place=ST&hotspot=' + id)"
-                >{{ name }} · {{ desc }} →</a
-              >
-            </div>
-          </div>
-        </div>
-      </section>
-      <section
-        v-else-if="route === '/creative/'"
-        class="shell block"
-        id="frostwick"
-      >
-        <p class="ey">Creative Lab · Collection</p>
-        <div class="detailhero">
-          <div>
-            <h1 class="latin">Frostwick</h1>
-            <h2>霜镇夜邮局</h2>
-            <p>
-              一件微缩雪景球收藏。钟楼、红邮车和黄铜铭牌藏在球罩中，也陈列在
-              Codeville 的个人工作室里。
-            </p>
-            <a
-              class="primarylink"
-              :href="href('/explore/?place=ST&hotspot=Frostwick')"
-              >进入收藏品特写 →</a
-            >
-          </div>
-          <img :src="pic('collection')" alt="独立作品 Frostwick 的原始渲染" />
-        </div>
-        <figure class="collect">
-          <img :src="pic('globe')" alt="工作室收藏架上的 Frostwick" />
-          <figcaption>工作室中的 Frostwick · Codeville 实际模型画面</figcaption>
-        </figure>
-      </section>
-      <template v-else-if="route === '/explore/'">
-        <div class="explore-slot" data-runtime-slot>
-          <section class="shell explore-cover">
-            <div>
-              <p class="ey">Explore Codeville</p>
-              <h1>探索小镇</h1>
-              <p>四栋核心建筑、三个相邻街区与一间可以走进去的工作室。</p>
-              <button class="enable" data-enable hidden>启用三维探索 →</button
-              ><a class="textlink" href="#directory">浏览地点目录 ↓</a>
-            </div>
-            <img :src="pic('day-1280')" alt="Codeville 完整日光总览" />
-          </section>
-        </div>
-        <section class="shell block guide" data-static-guide id="directory">
-          <p class="ey">Town directory</p>
-          <h2>地点与作品</h2>
-          <div class="guidegrid">
-            <div>
-              <h3>建筑</h3>
-              <a
-                v-for="p in PROJECTS"
-                :key="p.id"
-                :href="href('/projects/' + p.id + '/')"
-                >{{ p.name }} · {{ shorts[p.id] }} ↗</a
-              ><a :href="href('/studio/')">Portal · 个人工作室 ↗</a>
-            </div>
-            <div>
-              <h3>中央双环</h3>
-              <a
-                v-for="c in chapters"
-                :key="c.id"
-                :href="href('/systems/#' + c.id)"
-                >{{ c.title }} ↗</a
-              >
-            </div>
-            <div>
-              <h3>街区</h3>
-              <a
-                v-for="[id, name] in districts"
-                :key="id"
-                :href="href('/explore/?view=' + id)"
-                >{{ name }} →</a
-              >
-            </div>
-          </div>
-          <details>
-            <summary>查看街区海报与室内热点</summary>
-            <div class="projects">
-              <figure v-for="[id, name] in districts" :key="id">
-                <img :src="pic(id)" :alt="name" loading="lazy" />
-                <figcaption>{{ name }}</figcaption>
-              </figure>
-            </div>
-            <div class="spotlinks">
-              <a
-                v-for="[id, name, desc] in spots"
-                :key="id"
-                :href="href('/explore/?place=ST&hotspot=' + id)"
-                >{{ name }} · {{ desc }}</a
-              >
-            </div>
-          </details>
-        </section>
-      </template>
-      <section v-else class="shell block">
-        <p class="ey">404</p>
-        <h1>找不到这个页面</h1>
-        <a class="primarylink" :href="href('/')">返回作品集 →</a>
-      </section>
+        <a class="pb-btn" :href="href('/')">← 返回个人站首页</a>
+      </div>
+      <TownStage :auto-start="true" :compact="false" />
     </main>
-    <footer class="foot">
-      <div class="shell">
-        <a class="signature" :href="href('/')">简小淼 <em>Studio</em></a
-        ><a :href="SITE_PROFILE.githubProfile">GitHub ↗</a>
+
+    <!-- Main Playful Bento Home / Blog / Showcase -->
+    <main v-else>
+      <!-- 01 · Hero + 3D Codeville Town -->
+      <section id="world" class="pb-shell pb-hero">
+        <div class="pb-hero-copy pb-animate-in">
+          <span class="pb-kicker">✨ {{ SITE_PROFILE.roleBadge }}</span>
+          <h1 class="pb-hero-title">
+            你好，我是<span class="hl-orange">简小淼</span>。<br />
+            用代码搭建一座<span class="hl-indigo">好玩的小世界</span>。
+          </h1>
+          <p class="pb-hero-intro">{{ SITE_PROFILE.intro }}</p>
+
+          <div class="pb-hero-cta">
+            <a href="#apps" class="pb-btn pb-btn-primary">🎮 试玩 5 大软件 ↓</a>
+            <a href="#blog" class="pb-btn pb-btn-warm">📖 阅读开发手记</a>
+          </div>
+
+          <div class="pb-stat-grid">
+            <div class="pb-stat-chip s1">
+              <strong>5 款</strong>
+              <span>原风格可试玩软件</span>
+            </div>
+            <div class="pb-stat-chip s2">
+              <strong>1 座</strong>
+              <span>3D 云海微缩小镇</span>
+            </div>
+            <div class="pb-stat-chip s3">
+              <strong>6 态</strong>
+              <span>动态天气玻璃书屋</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pb-hero-world pb-animate-in">
+          <TownStage :auto-start="false" :compact="true" />
+        </div>
+      </section>
+
+      <!-- 02 · Five Authentic Software Live Mock Windows -->
+      <section id="apps" class="pb-section pb-shell">
+        <div class="pb-section-head">
+          <div>
+            <span class="pb-kicker">02 · Live Software Gallery</span>
+            <h2 class="pb-title">五大软件「免跳转」原风格试玩窗口</h2>
+            <p class="pb-sub">
+              不用跳转到子域名或安装客户端——每一扇窗口都提取了本地源码的真实配色与核心交互，直接点着玩就能看懂每个软件的不同风格。
+            </p>
+          </div>
+        </div>
+
+        <!-- 5-App Bento Selector Strip -->
+        <div class="apps-selector" role="tablist" aria-label="选择要试玩的软件">
+          <button
+            v-for="item in PROJECTS"
+            :key="item.id"
+            type="button"
+            role="tab"
+            :aria-selected="activeAppId === item.id"
+            class="app-pill-card"
+            :class="{ active: activeAppId === item.id }"
+            @click="activeAppId = item.id"
+          >
+            <span class="app-color-dot" :style="{ background: item.chipColor }" />
+            <div class="app-pill-text">
+              <strong>{{ item.name }}</strong>
+              <small>{{ item.badge }}</small>
+            </div>
+          </button>
+        </div>
+
+        <!-- Active Project Header + Highlights -->
+        <div class="app-intro-strip pb-card">
+          <div class="app-intro-left">
+            <div class="app-intro-title">
+              <h3>{{ activeProject.name }}</h3>
+              <span class="pb-pill">{{ activeProject.subtitle }}</span>
+            </div>
+            <p>{{ activeProject.tagline }}</p>
+          </div>
+          <ul class="app-highlights">
+            <li v-for="(h, i) in activeProject.highlights" :key="i">✦ {{ h }}</li>
+          </ul>
+        </div>
+
+        <!-- Live Embedded Authentic Mock Window -->
+        <AppWindowFrame :project="activeProject" @reset="handleResetDemo">
+          <component :is="demoMap[activeAppId]" ref="demoRef" :key="activeAppId" />
+        </AppWindowFrame>
+      </section>
+
+      <!-- 03 · Interactive Blog -->
+      <BlogSection @jump-demo="jumpToDemo" />
+
+      <!-- 04 · Whimsical Playground -->
+      <PlaygroundSection />
+    </main>
+
+    <!-- Footer -->
+    <footer class="pb-shell pb-footer">
+      <div class="pb-card pb-footer-card">
+        <div class="pb-footer-top">
+          <div>
+            <strong>{{ SITE_PROFILE.brand }} · github.io 数字游乐场</strong>
+            <p>
+              求职与正式履历请访问
+              <a :href="SITE_PROFILE.careerSite" target="_blank" rel="noopener noreferrer" class="pb-u-link">
+                myxiaomiao.com ↗
+              </a>
+              ；这里持续更新好玩的软件实验、动效与个人博客。
+            </p>
+          </div>
+          <a
+            class="pb-btn pb-btn-indigo"
+            :href="SITE_PROFILE.githubProfile"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ★ Star on GitHub
+          </a>
+        </div>
+        <div class="pb-stack-row">
+          <span v-for="s in SITE_PROFILE.coreStack" :key="s" class="pb-pill">{{ s }}</span>
+        </div>
       </div>
     </footer>
+
+    <!-- Floating Global ReadFree Pet -->
+    <CompanionPet />
   </div>
 </template>
+
+<style scoped>
+.pb-page {
+  padding-bottom: 56px;
+}
+
+.pb-nav-wrap {
+  position: sticky;
+  top: 12px;
+  z-index: 50;
+  padding-top: 12px;
+}
+
+.pb-nav {
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+}
+
+.pb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.pb-brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 2px solid #18181b;
+  background: var(--pb-orange);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  box-shadow: 2px 2px 0 #18181b;
+}
+
+.pb-brand-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pb-muted);
+}
+
+.pb-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pb-links a {
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: background 0.18s ease;
+}
+.pb-links a:hover {
+  background: var(--pb-surface-warm);
+}
+
+.pb-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-sm-btn {
+  padding: 7px 14px;
+  font-size: 13px;
+}
+
+/* Hero */
+.pb-hero {
+  padding-top: 34px;
+  padding-bottom: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.pb-hero-title {
+  margin: 14px 0 0;
+  font-size: clamp(32px, 4.4vw, 48px);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+}
+
+.hl-orange {
+  color: var(--pb-orange);
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 6px;
+}
+
+.hl-indigo {
+  color: var(--pb-indigo);
+}
+
+.pb-hero-intro {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--pb-muted);
+}
+
+.pb-hero-cta {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pb-stat-grid {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pb-stat-chip {
+  padding: 12px;
+  border-radius: 16px;
+  border: 2px solid #18181b;
+  box-shadow: 3px 3px 0 #18181b;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pb-stat-chip strong {
+  font-size: 20px;
+}
+.pb-stat-chip span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #27272a;
+}
+.pb-stat-chip.s1 { background: var(--pb-surface-warm); }
+.pb-stat-chip.s2 { background: var(--pb-surface-mint); }
+.pb-stat-chip.s3 { background: var(--pb-surface-lilac); }
+
+/* 5-App Selector */
+.apps-selector {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.app-pill-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 2px solid #18181b;
+  background: #ffffff;
+  box-shadow: 3px 3px 0 #18181b;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.22s var(--ease-bouncy), background 0.2s ease;
+}
+
+.app-pill-card:hover {
+  transform: translate(-1px, -2px);
+}
+
+.app-pill-card.active {
+  background: #18181b;
+  color: #ffffff;
+  transform: translate(-1px, -3px);
+  box-shadow: 5px 5px 0 var(--pb-orange);
+}
+
+.app-color-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #18181b;
+  flex-shrink: 0;
+}
+
+.app-pill-card.active .app-color-dot {
+  border-color: #ffffff;
+}
+
+.app-pill-text strong {
+  display: block;
+  font-size: 13.5px;
+}
+.app-pill-text small {
+  font-size: 11px;
+  opacity: 0.78;
+}
+
+.app-intro-strip {
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 16px;
+  align-items: center;
+  background: var(--pb-surface-warm);
+}
+
+.app-intro-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-intro-title h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.app-intro-left p {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #27272a;
+}
+
+.app-highlights {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #27272a;
+}
+
+.pb-explore-main {
+  padding-top: 28px;
+}
+
+/* Footer */
+.pb-footer {
+  padding-top: 20px;
+}
+
+.pb-footer-card {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pb-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.pb-footer-top p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--pb-muted);
+}
+
+.pb-u-link {
+  font-weight: 800;
+  color: var(--pb-indigo);
+  text-decoration: underline;
+}
+
+.pb-stack-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 980px) {
+  .pb-hero {
+    grid-template-columns: 1fr;
+  }
+  .apps-selector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app-intro-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .pb-links {
+    display: none;
+  }
+  .pb-brand-sub {
+    display: none;
+  }
+  .pb-stat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

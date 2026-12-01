@@ -58,6 +58,7 @@ function staticPortal(): Plugin {
           }
         if (
           !path.startsWith(base) ||
+          path.startsWith(base + 'demos/') ||
           !req.headers.accept?.includes('text/html')
         )
           return next()
