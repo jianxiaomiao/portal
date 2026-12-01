@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { vArrive } from './arrive'
 import { computed, ref } from 'vue'
+import ProjectSelector from './components/ProjectSelector.vue'
 import { PROJECTS, SITE_PROFILE, type ProjectId } from './config/projects'
 import { href } from './catalog'
 import TownStage from './components/TownStage.vue'
 import AppWindowFrame from './components/AppWindowFrame.vue'
 import BlogSection from './components/BlogSection.vue'
 import PlaygroundSection from './components/PlaygroundSection.vue'
-import CompanionPet from './components/CompanionPet.vue'
 import NexusMock from './demos/NexusMock.vue'
 import FlowOpsMock from './demos/FlowOpsMock.vue'
 import NewCrispMock from './demos/NewCrispMock.vue'
@@ -147,39 +147,7 @@ function jumpToDemo(id: ProjectId) {
           </div>
         </div>
 
-        <!-- 5-App Bento Selector Strip -->
-        <div class="apps-selector" role="tablist" aria-label="选择要试玩的软件">
-          <button
-            v-for="item in PROJECTS"
-            :key="item.id"
-            type="button"
-            role="tab"
-            :aria-selected="activeAppId === item.id"
-            class="app-pill-card"
-            :class="{ active: activeAppId === item.id }"
-            @click="activeAppId = item.id"
-          >
-            <span class="app-color-dot" :style="{ background: item.chipColor }" />
-            <div class="app-pill-text">
-              <strong>{{ item.name }}</strong>
-              <small>{{ item.badge }}</small>
-            </div>
-          </button>
-        </div>
-
-        <!-- Active Project Header + Highlights -->
-        <div class="app-intro-strip pb-card">
-          <div class="app-intro-left">
-            <div class="app-intro-title">
-              <h3>{{ activeProject.name }}</h3>
-              <span class="pb-pill">{{ activeProject.subtitle }}</span>
-            </div>
-            <p>{{ activeProject.tagline }}</p>
-          </div>
-          <ul class="app-highlights">
-            <li v-for="(h, i) in activeProject.highlights" :key="i">✦ {{ h }}</li>
-          </ul>
-        </div>
+        <ProjectSelector v-model="activeAppId" />
 
         <!-- Live Embedded Authentic Mock Window -->
         <AppWindowFrame :project="activeProject" @reset="handleResetDemo">
@@ -223,8 +191,6 @@ function jumpToDemo(id: ProjectId) {
       </div>
     </footer>
 
-    <!-- Floating Global ReadFree Pet -->
-    <CompanionPet />
   </div>
 </template>
 
@@ -374,101 +340,6 @@ function jumpToDemo(id: ProjectId) {
 .pb-stat-chip.s2 { background: var(--pb-surface-mint); }
 .pb-stat-chip.s3 { background: var(--pb-surface-lilac); }
 
-/* 5-App Selector */
-.apps-selector {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.app-pill-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 16px;
-  border: 2px solid #18181b;
-  background: #ffffff;
-  box-shadow: 3px 3px 0 #18181b;
-  cursor: pointer;
-  text-align: left;
-  transition: transform 0.22s var(--ease-bouncy), background 0.2s ease;
-}
-
-.app-pill-card:hover {
-  transform: translate(-1px, -2px);
-}
-
-.app-pill-card.active {
-  background: #18181b;
-  color: #ffffff;
-  transform: translate(-1px, -3px);
-  box-shadow: 5px 5px 0 var(--pb-orange);
-}
-
-.app-color-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid #18181b;
-  flex-shrink: 0;
-}
-
-.app-pill-card.active .app-color-dot {
-  border-color: #ffffff;
-}
-
-.app-pill-text strong {
-  display: block;
-  font-size: 13.5px;
-}
-.app-pill-text small {
-  font-size: 11px;
-  opacity: 0.78;
-}
-
-.app-intro-strip {
-  padding: 16px 20px;
-  margin-bottom: 16px;
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 16px;
-  align-items: center;
-  background: var(--pb-surface-warm);
-}
-
-.app-intro-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.app-intro-title h3 {
-  margin: 0;
-  font-size: 20px;
-}
-
-.app-intro-left p {
-  margin: 6px 0 0;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: #27272a;
-}
-
-.app-highlights {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #27272a;
-}
-
 .pb-explore-main {
   padding-top: 28px;
 }
@@ -513,12 +384,6 @@ function jumpToDemo(id: ProjectId) {
 
 @media (max-width: 980px) {
   .pb-hero {
-    grid-template-columns: 1fr;
-  }
-  .apps-selector {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .app-intro-strip {
     grid-template-columns: 1fr;
   }
 }
