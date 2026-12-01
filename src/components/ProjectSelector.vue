@@ -13,17 +13,21 @@ const top = ref(0)
 const arrow = ref(0)
 const heightLimit = ref(0)
 let anchor: HTMLElement | undefined
+let hoverTimer: ReturnType<typeof setTimeout> | undefined
 let closeTimer: ReturnType<typeof setTimeout> | undefined
 
 function keepOpen() { clearTimeout(closeTimer) }
 
 function hide() {
+  clearTimeout(hoverTimer)
   keepOpen()
   shown.value = undefined
   anchor = undefined
 }
 
 function leave() {
+  clearTimeout(hoverTimer)
+  if (!shown.value) return
   keepOpen()
   closeTimer = setTimeout(hide, 160)
 }
@@ -49,6 +53,7 @@ function position() {
 }
 
 function show(item: ProjectItem, target: HTMLElement) {
+  clearTimeout(hoverTimer)
   keepOpen()
   anchor = target
   shown.value = item
@@ -56,7 +61,14 @@ function show(item: ProjectItem, target: HTMLElement) {
 }
 
 function hover(item: ProjectItem, event: PointerEvent) {
-  if (event.pointerType === 'mouse') show(item, event.currentTarget as HTMLElement)
+  if (event.pointerType !== 'mouse') return
+  if (shown.value?.id === item.id) {
+    keepOpen()
+    return
+  }
+  const target = event.currentTarget as HTMLElement
+  hide()
+  hoverTimer = setTimeout(() => show(item, target), 1000)
 }
 
 function keyboardFocus(item: ProjectItem, event: FocusEvent) {
@@ -99,14 +111,14 @@ watch(() => Boolean(shown.value), (open, _, onCleanup) => {
   })
 }, { flush: 'post' })
 
-onBeforeUnmount(keepOpen)
+onBeforeUnmount(hide)
 </script>
 
 <template>
   <div ref="host" class="project-picker">
     <div class="apps-selector" role="tablist" aria-label="选择要试玩的软件">
       <div v-for="item in PROJECTS" :key="item.id" class="project-tab-wrap"
-           @pointerenter="hover(item, $event)" @pointerleave="$event.pointerType === 'mouse' && shown && leave()">
+           @pointerenter="hover(item, $event)" @pointerleave="$event.pointerType === 'mouse' && leave()">
         <button type="button" role="tab" class="app-pill-card"
                 :class="{ active: modelValue === item.id }" :aria-selected="modelValue === item.id"
                 :aria-describedby="shown?.id === item.id ? 'project-tooltip' : undefined"

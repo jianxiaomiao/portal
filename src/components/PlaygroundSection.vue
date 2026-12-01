@@ -1,19 +1,8 @@
 <script setup lang="ts">
 import { vArrive } from '../arrive'
 import { ref } from 'vue'
+import NightPost from './NightPost.vue'
 
-// 1. Frostwick Snow Globe
-const snowing = ref(true)
-const globeCount = ref(0)
-function shakeGlobe() {
-  snowing.value = false
-  globeCount.value++
-  requestAnimationFrame(() => {
-    snowing.value = true
-  })
-}
-
-// 2. Jitter Product Reveal Toy
 const jitterStep = ref<'idle' | 'focus' | 'done'>('idle')
 function playJitter() {
   jitterStep.value = 'focus'
@@ -44,31 +33,13 @@ function toggleLike() {
         <span class="pb-kicker">04 · Whimsical Playground</span>
         <h2 class="pb-title">奇思妙想实验室</h2>
         <p class="pb-sub">
-          收留那些「不一定为了求职，但做出来特别开心」的动效玩具、雪景球与微交互实验。
+          收留那些「不一定为了求职，但做出来特别开心」的动效玩具、小镇明信片与微交互实验。
         </p>
       </div>
     </div>
 
     <div class="lab-grid">
-      <!-- Toy 1: Frostwick Snow Globe -->
-      <div v-arrive class="pb-card pb-card-hover lab-card snow-card">
-        <div class="lab-head">
-          <span class="pb-pill">❄️ Frostwick 收藏 #07</span>
-          <button type="button" class="mini-pill-btn" @click="shakeGlobe">
-            摇一摇下雪
-          </button>
-        </div>
-        <div class="globe-wrap" @click="shakeGlobe">
-          <div class="globe-dome" :class="{ shaking: globeCount > 0 }">
-            <div v-if="snowing" class="globe-snow" aria-hidden="true">
-              <span v-for="n in 12" :key="n" class="flake" :style="{ left: n * 8 + '%', animationDelay: (n % 4) * 0.4 + 's' }">❄</span>
-            </div>
-            <div class="globe-town">🏰 📮 🌲</div>
-          </div>
-          <div class="globe-base">FROSTWICK NIGHT POST</div>
-        </div>
-        <p class="lab-note">点击雪景球摇出漫天雪花，呼应 Codeville 工作室收藏架里的霜镇夜邮局。</p>
-      </div>
+      <NightPost />
 
       <!-- Toy 2: Jitter Product Reveal -->
       <div v-arrive class="pb-card pb-card-hover lab-card jitter-card">
@@ -135,7 +106,6 @@ function toggleLike() {
   gap: 14px;
 }
 
-.snow-card { background: var(--pb-surface-sky); }
 .jitter-card { background: var(--pb-surface-lilac); }
 .scrub-card { background: var(--pb-surface-mint); }
 
@@ -159,58 +129,6 @@ function toggleLike() {
 .mini-pill-btn.orange {
   background: var(--pb-orange);
   color: #ffffff;
-}
-
-.globe-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-}
-
-.globe-dome {
-  position: relative;
-  width: 132px;
-  height: 112px;
-  border-radius: 66px 66px 26px 26px;
-  background: radial-gradient(circle at 35% 25%, #3b4f7c, #172554 80%);
-  border: 2px solid #18181b;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 12px;
-}
-
-.globe-town {
-  font-size: 22px;
-  z-index: 2;
-}
-
-.globe-snow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.flake {
-  position: absolute;
-  top: -16px;
-  font-size: 11px;
-  color: #e0f2fe;
-  animation: pbRainFall 2.2s linear infinite;
-}
-
-.globe-base {
-  margin-top: -4px;
-  padding: 4px 14px;
-  border-radius: 8px;
-  background: #92400e;
-  color: #fef3c7;
-  border: 2px solid #18181b;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
 }
 
 .jitter-box {
