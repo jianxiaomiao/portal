@@ -18,6 +18,8 @@ export interface ProjectItem {
   chipColor: string
 }
 
+export const DOMESTIC_SITE_NAME = '个人学习记录'
+
 export const SITE_PROFILE = {
   brand: '简小淼',
   brandEn: 'Playful Garden',
