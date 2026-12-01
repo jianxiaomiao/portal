@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { SITE_PROFILE } from '../config/projects'
 
 type NavTab = 'overview' | 'playground' | 'shortlinks'
 interface LogEntry {
@@ -250,7 +251,7 @@ defineExpose({ reset })
           <strong>短链生成与点击统计</strong>
         </div>
         <form class="nx-short-form" @submit.prevent="createShortLink">
-          <input v-model="newShortUrl" type="text" placeholder="输入长链接生成短链，例如 https://github.com/jianxiaomiao" />
+          <input v-model="newShortUrl" type="text" :placeholder="`输入长链接生成短链，例如 ${SITE_PROFILE.githubPages}`" />
           <button type="submit" class="nx-primary-btn">生成短链</button>
         </form>
         <div class="nx-short-list">

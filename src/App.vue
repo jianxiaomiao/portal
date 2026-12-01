@@ -368,16 +368,12 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <!-- 05 · Editorial Journal + Dark Rounded Night Post & Playground -->
+      <!-- 05 · Editorial Journal + Full-Bleed Darkroom Spotlight Playground -->
       <BlogSection @jump-demo="jumpToDemo" />
 
-      <div class="dark-gallery-wrap">
-        <div class="pb-shell dark-gallery-card">
-          <PlaygroundSection />
-        </div>
-      </div>
+      <PlaygroundSection />
 
-      <!-- Restrained Footer -->
+      <!-- Restrained Darkroom Footer -->
       <footer class="ed-footer">
         <div class="pb-shell ed-footer-inner">
           <div>
@@ -387,7 +383,10 @@ onBeforeUnmount(() => {
               <a :href="SITE_PROFILE.careerSite" target="_blank" rel="noopener noreferrer" class="ed-u-link">
                 myxiaomiao.com ↗
               </a>
-              · 本站托管于 GitHub Pages
+              · 开源主页
+              <a :href="SITE_PROFILE.githubProfile" target="_blank" rel="noopener noreferrer" class="ed-u-link">
+                GitHub ↗
+              </a>
             </p>
           </div>
           <div class="ed-stack-tags">
@@ -948,43 +947,11 @@ onBeforeUnmount(() => {
 }
 
 /* ==================== 05. DARK ROUNDED NIGHT POST & LAB ==================== */
-.dark-gallery-wrap {
-  background: #f6f0e5;
-  padding-bottom: 56px;
-}
-
-.dark-gallery-card {
-  border-radius: 36px 36px 24px 24px;
-  background: #232120;
-  color: #f4eee4;
-  padding: 12px 24px 28px;
-}
-
-.dark-gallery-card :deep(.pb-section) {
-  padding-block: 36px;
-}
-
-.dark-gallery-card :deep(.pb-kicker) {
-  color: rgba(244, 238, 228, 0.55);
-}
-
-.dark-gallery-card :deep(.pb-title) {
-  color: #f4eee4;
-}
-
-.dark-gallery-card :deep(.pb-sub) {
-  color: rgba(244, 238, 228, 0.72);
-}
-
-.dark-gallery-card :deep(.pb-shell) {
-  width: 100%;
-}
-
-/* ==================== FOOTER ==================== */
+/* ==================== DARKROOM FOOTER ==================== */
 .ed-footer {
-  background: #ebe5da;
-  border-top: 1px solid rgba(35, 33, 32, 0.08);
-  padding-block: 36px;
+  background: #171615;
+  border-top: 1px solid rgba(255, 240, 214, 0.09);
+  padding-block: 36px 44px;
 }
 
 .ed-footer-inner {
@@ -997,19 +964,25 @@ onBeforeUnmount(() => {
 
 .ed-footer-inner strong {
   font-size: 16px;
-  color: #232120;
+  color: #f3ede4;
 }
 
 .ed-footer-inner p {
   margin: 6px 0 0;
   font-size: 13px;
-  color: var(--pb-muted);
+  color: rgba(243, 237, 228, 0.54);
 }
 
 .ed-u-link {
-  color: #1b3442;
-  font-weight: 700;
-  border-bottom: 1px solid rgba(27, 52, 66, 0.4);
+  color: #f3ede4;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 224, 172, 0.35);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.ed-u-link:hover {
+  color: #ffd79a;
+  border-color: rgba(255, 215, 154, 0.72);
 }
 
 .ed-stack-tags {
@@ -1022,10 +995,10 @@ onBeforeUnmount(() => {
 .ed-stack-tag {
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(35, 33, 32, 0.1);
+  background: rgba(255, 248, 236, 0.05);
+  border: 1px solid rgba(255, 240, 214, 0.11);
   font-size: 11.5px;
-  color: #3f3a34;
+  color: rgba(243, 237, 228, 0.66);
 }
 
 @media (max-width: 860px) {

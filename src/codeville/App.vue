@@ -26,7 +26,7 @@ import ApiRequestPanel from './api-request/ApiRequestPanel.vue'
 import { outcomes, type Outcome } from './api-request/story'
 import type { ApiRequest } from './api-request/director'
 import { buildings as softwareBuildings, media, href } from '../catalog'
-import { PROJECTS } from '../config/projects'
+import { PROJECTS, SITE_PROFILE } from '../config/projects'
 import {
   persistTheme,
   readCamera,
@@ -965,10 +965,10 @@ onBeforeUnmount(() => {
                     <p>{{ hotspots[hot][2] }}</p>
                     <a
                       v-if="hot === 'Computer'"
-                      href="https://github.com/jianxiaomiao"
+                      :href="SITE_PROFILE.githubPages"
                       target="_blank"
                       rel="noopener"
-                      >GitHub ↗</a
+                      >GitHub Pages ↗</a
                     ><button
                       v-if="hot === 'Frostwick'"
                       class="secondary"

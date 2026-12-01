@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { href } from '../catalog'
-import { vArrive } from '../arrive'
 
 type Point = { x: number; y: number }
 type Mark = Point & { id: number; date: string; angle: number }
@@ -20,10 +19,16 @@ const editions = [
   { id: 'dusk', label: '暮色', icon: '◐' },
 ] as const
 const deck = locations.flatMap(([place, name]) => editions.map(edition => ({
-  place, name, edition, image: href(`postcards/${place}-${edition.id}.webp`),
+  key: `${place}-${edition.id}`,
+  place,
+  name,
+  edition,
+  image: href(`postcards/${place}-${edition.id}.webp`),
 })))
 const scene = ref(deck[0])
 let remaining = deck.slice(1)
+const seenKeys = ref<string[]>([deck[0].key])
+const seenCount = computed(() => seenKeys.value.length)
 
 const paper = ref<HTMLButtonElement>()
 const aim = ref<Point | null>(null)
@@ -72,6 +77,9 @@ function drawPostcard() {
     const next = choices[Math.floor(Math.random() * choices.length)]
     remaining.splice(remaining.indexOf(next), 1)
     scene.value = next
+    if (!seenKeys.value.includes(next.key)) {
+      seenKeys.value = [...seenKeys.value, next.key]
+    }
     marks.value = []
     aim.value = null
     requestAnimationFrame(() => {
@@ -82,14 +90,16 @@ function drawPostcard() {
 </script>
 
 <template>
-  <div v-arrive class="lab-card night-post">
+  <div class="night-post">
     <div class="post-head">
-      <span class="lab-tag scene-label" aria-live="polite">
+      <span class="scene-label" aria-live="polite">
         <span aria-hidden="true" :class="['scene-light', scene.edition.id]"></span>
-        {{ scene.name }} · {{ scene.edition.label }}
+        <span>{{ scene.name }} · {{ scene.edition.label }}</span>
+        <span class="deck-count">{{ seenCount }}/{{ deck.length }}</span>
       </span>
-      <button class="fresh" type="button" @click="drawPostcard">换张明信片</button>
+      <button class="fresh" type="button" @click.stop="drawPostcard">换张明信片</button>
     </div>
+
     <div class="postcard-stage">
       <button
         ref="paper"
@@ -125,6 +135,7 @@ function drawPostcard() {
               :style="{ left: aim.x + '%', top: aim.y + '%' }"></span>
       </button>
     </div>
+
     <p id="night-post-hint">选个位置，盖上霜镇夜邮局今天的邮戳。</p>
     <span class="sr-status" role="status">{{ marks.length ? '已盖 ' + marks.length + ' 枚邮戳' : '空白明信片' }}</span>
   </div>
@@ -132,62 +143,64 @@ function drawPostcard() {
 
 <style scoped>
 .night-post {
-  padding: 20px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #edf2f5;
-  color: #1f2428;
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-  will-change: transform;
+  color: #f3ede4;
 }
-.night-post:hover {
-  transform: translate3d(0, -3px, 0);
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.24);
+.post-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }
-.post-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.lab-tag {
+.scene-label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   padding: 4px 11px;
   border-radius: 999px;
-  border: 1px solid rgba(31, 36, 40, 0.12);
-  background: rgba(255, 255, 255, 0.78);
-  color: #1f2428;
+  border: 1px solid rgba(255, 240, 214, 0.14);
+  background: rgba(255, 248, 236, 0.06);
+  color: #f3ede4;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
+}
+.deck-count {
+  padding-left: 6px;
+  border-left: 1px solid rgba(255, 240, 214, 0.16);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: rgba(255, 224, 178, 0.78);
 }
 .fresh {
-  border: 1px solid rgba(31, 36, 40, 0.16);
+  border: 1px solid rgba(255, 240, 214, 0.2);
   border-radius: 999px;
   padding: 5px 12px;
-  background: #ffffff;
-  color: #1f2428;
+  background: rgba(255, 248, 236, 0.08);
+  color: #f5efe6;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .fresh:hover {
-  background: #1f2428;
-  border-color: #1f2428;
-  color: #ffffff;
+  background: #f5efe6;
+  border-color: #f5efe6;
+  color: #171615;
   transform: translate3d(0, -1px, 0);
 }
 .fresh:active {
   transform: scale3d(0.96, 0.96, 1);
 }
-.scene-light { width: 8px; height: 8px; border: 1px solid rgba(31, 36, 40, 0.25); border-radius: 50%; }
-.scene-light.day { background: #edc166; }
-.scene-light.dusk { background: #d58e76; }
-.scene-light.night { background: #526789; }
+.scene-light { width: 8px; height: 8px; border-radius: 50%; }
+.scene-light.day { background: #edc166; box-shadow: 0 0 8px rgba(237, 193, 102, 0.65); }
+.scene-light.dusk { background: #d58e76; box-shadow: 0 0 8px rgba(213, 142, 118, 0.65); }
+.scene-light.night { background: #7b97c4; box-shadow: 0 0 8px rgba(123, 151, 196, 0.65); }
+
 .postcard-stage {
-  perspective: 900px;
+  perspective: 960px;
 }
 .postcard {
   position: relative;
@@ -197,11 +210,11 @@ function drawPostcard() {
   padding: 0;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid rgba(154, 138, 114, 0.5);
+  border: 1px solid rgba(235, 215, 180, 0.42);
   border-radius: 6px;
   color: #243b50;
   background: #fff5d9;
-  box-shadow: 0 2px 0 #eee2c5, 0 3px 0 #c6baa3, 0 8px 18px rgba(22, 48, 67, 0.14);
+  box-shadow: 0 2px 0 #e5d8b8, 0 18px 40px rgba(0, 0, 0, 0.42);
   touch-action: manipulation;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -227,7 +240,7 @@ function drawPostcard() {
   grid-template-rows: 1fr auto; gap: 5px 8px; padding: 10px 11px 6px;
   background: repeating-linear-gradient(125deg,#af4048 0 8px,transparent 8px 15px,#345674 15px 23px,transparent 23px 30px) top / 100% 3px no-repeat; }
 .town-print { position: relative; overflow: hidden; background: #1d2e47; border-radius: 2px; }
-.town-print img { display: block; width: 100%; height: 100%; object-fit: cover; filter: sepia(.23) saturate(.83); }
+.town-print img { display: block; width: 100%; height: 100%; object-fit: cover; filter: sepia(.2) saturate(.86); }
 .caption { position: absolute; bottom: 0; left: 0; right: 0; padding: 9px 8px 3px; text-align: left;
   font: italic 23px/1.05 Georgia, serif; color: #fff4d5; background: linear-gradient(transparent,#142638cc); }
 .address { position: relative; border-left: 1px solid #d3bfa0; }
@@ -259,6 +272,6 @@ function drawPostcard() {
     100% { opacity: 1; transform: rotate(var(--tilt)) scale3d(1, 1, 1); }
   }
 }
-#night-post-hint { margin: 0; color: #3c4248; font-size: 12.5px; line-height: 1.55; }
+#night-post-hint { margin: 0; color: rgba(243, 237, 228, 0.62); font-size: 12.5px; line-height: 1.55; }
 .sr-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>

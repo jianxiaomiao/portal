@@ -27,6 +27,7 @@ export const SITE_PROFILE = {
   headline: '用代码搭建一座好玩的小世界。',
   intro:
     '这里是我的 github.io 数字游乐场与个人博客。区别于求职主页，这里收录了 5 个开源软件的免登录原风格试玩窗口、Codeville 3D 微缩小镇、开发手记，以及各种奇思妙想的交互实验。',
+  githubPages: 'https://jianxiaomiao.github.io/portal/',
   githubProfile: 'https://github.com/jianxiaomiao',
   careerSite: 'https://myxiaomiao.com',
   coreStack: [

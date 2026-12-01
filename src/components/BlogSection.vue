@@ -186,6 +186,10 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
 </template>
 
 <style scoped>
+#blog {
+  padding-bottom: 0;
+}
+
 .blog-tags {
   display: flex;
   flex-wrap: wrap;

@@ -56,7 +56,7 @@ export const hotspots = {
   Computer: [
     '电脑',
     '开发项目',
-    '双屏工作台连接小镇的三个软件项目。可从 GitHub 查看源代码与项目文档。',
+    '双屏工作台连接小镇的软件项目。前往 GitHub Pages 浏览项目演示和开发手记。',
   ],
   Coffee: [
     '咖啡杯',
