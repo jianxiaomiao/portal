@@ -124,9 +124,10 @@ const project = computed(() =>
     ? buildings[selected.value]
     : undefined,
 )
-const software = computed(() =>
-  PROJECTS.find(({ id }) => softwareBuildings[id] === selected.value),
-)
+const software = computed(() => {
+  const entry = Object.entries(softwareBuildings).find(([, building]) => building === selected.value)
+  return entry && PROJECTS.find(({ id }) => id === entry[0])
+})
 const label = (id: Place) =>
   id === 'hub' ? '中央双环' : buildings[id].name + ' ' + buildings[id].type
 const ready = computed(() => stage.value === 'ready')
