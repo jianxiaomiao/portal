@@ -110,13 +110,62 @@
 #process .pb-section-head { margin-bottom: clamp(22px, 3.5vh, 42px); }
 #process .gantt-col::before, #process .gantt-col::after { border-color: #daeff45c; }
 #process .gantt-col.is-active { color: white; }
-#process .gantt-bar { color: #123546; border-radius: 4px; }
-#process .gantt-bar-fill { background: #dfefea; border-radius: inherit; }
-#process .gantt-bar.accent .gantt-bar-fill { background: #b5d7e7; }
-#process .gantt-dot { background: #4f8997; }
-#process .gantt-bar:focus-visible { outline: 3px solid #fff5c9; outline-offset: 3px; }
+/* Blend two opaque paint layers. Text stays above both, at full contrast. */
+#process .gantt-bar {
+  --entry-face: #426e80;
+  --deep-face: #283f58;
+  --entry-rim: #8daeb5;
+  --deep-rim: #52667e;
+  --entry-glint: #b5ccce;
+  --deep-glint: #687990;
+  --entry-dot: #c0d7d6;
+  --deep-dot: #8294a9;
+  --lift: 0%;
+  color: #eff5f6;
+  border-radius: 4px;
+}
+#process .gantt-bar.accent {
+  --entry-face: #546283;
+  --deep-face: #353a53;
+  --entry-rim: #9cabc1;
+  --deep-rim: #60647e;
+  --entry-glint: #bdc8d7;
+  --deep-glint: #777c94;
+  --entry-dot: #d0d5e1;
+  --deep-dot: #9a9cb4;
+}
+#process .gantt-bar-fill {
+  background: color-mix(in srgb, var(--entry-face), #c7dee5 var(--lift));
+  box-shadow: inset 0 1px var(--entry-glint), inset 0 0 0 1px var(--entry-rim);
+  border-radius: inherit;
+  transition-property: transform;
+}
+#process .gantt-bar-fill::after, #process .gantt-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--timeline-depth, 0%);
+  pointer-events: none;
+}
+#process .gantt-bar-fill::after {
+  background: color-mix(in srgb, var(--deep-face), #c7dee5 var(--lift));
+  box-shadow: inset 0 1px var(--deep-glint), inset 0 0 0 1px var(--deep-rim);
+}
+#process .gantt-dot { position: relative; background: var(--entry-dot); }
+#process .gantt-dot::after { background: var(--deep-dot); }
+#process[data-in-view] :is(.gantt-bar-fill, .gantt-dot)::after { will-change: opacity; }
+#process .gantt-bar:is(:hover, :focus-visible, .is-focused) {
+  --lift: 4%;
+  box-shadow: 0 0 0 1px #adc5d4, 0 2px 6px #101d3440;
+}
+#process .gantt-bar:is(:hover, :focus-visible, .is-focused) .gantt-arrow {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+#process .gantt-bar:focus-visible { outline: 2px solid #c2dbe3; outline-offset: 3px; }
 #process .gantt-label { white-space: normal; line-height: 1.4; }
-#process .gantt-bar.is-dimmed { opacity: .85; }
+#process .gantt-bar.is-dimmed { opacity: 1; }
 
 /* Keep the painted water, masks and alpha illustrations in reusable compositor layers
    during the passage. Release the promotion hints once the reader leaves. */

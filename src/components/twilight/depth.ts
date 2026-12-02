@@ -3,8 +3,7 @@ import { settle } from '../../passage'
 const ramp = (p: number, start: number, end: number) => settle((p - start) / (end - start))
 
 // Every pose is a sample of document position, including after jumps and on the way up.
-export function depthPose(progress: number, reduced: boolean) {
-  const p = reduced ? .82 : progress
+export function depthPose(p: number) {
   const enter = ramp(p, 0, .2)
   const descend = ramp(p, .12, .92)
   const exit = ramp(p, .9, 1)

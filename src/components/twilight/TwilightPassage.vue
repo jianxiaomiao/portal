@@ -16,6 +16,7 @@ let disconnect: (() => void) | undefined
 onMounted(() => {
   const anchor = section.value!
   const water = scenery.value!
+  const bars = anchor.querySelector<HTMLElement>('.gantt-bars')
   let previous = ''
   let mayDrift = false
   const sync = () => { water.dataset.drifting = String(mayDrift && !document.hidden) }
@@ -24,14 +25,15 @@ onMounted(() => {
     // Off-canvas layers must decode before they enter horizontally.
     if (top < viewport * 1.8 && top + height > -viewport) nearby.value = true
     anchor.toggleAttribute('data-in-view', top < viewport && top + height > 0)
-    const p = clamp01(-top / Math.max(1, height - viewport))
+    const p = reduced ? .82 : clamp01(-top / Math.max(1, height - viewport))
     const pose = reduced ? 'still' : p.toFixed(4)
     mayDrift = !reduced && top < viewport && top + height > 0 && p > .73 && p < 1
     sync()
     if (pose === previous) return
     previous = pose
+    bars?.style.setProperty('--timeline-depth', (p * 100).toFixed(2) + '%')
     water.dataset.depth = pose
-    for (const [property, value] of Object.entries(depthPose(p, reduced))) {
+    for (const [property, value] of Object.entries(depthPose(p))) {
       water.style.setProperty(property, value)
     }
   })
