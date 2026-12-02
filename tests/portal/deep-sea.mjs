@@ -7,6 +7,7 @@ const output = process.env.SEA_EVIDENCE || 'reports/deep-sea'
 await mkdir(output, { recursive: true })
 const results = []
 for (const [engine, width, height] of [[chromium, 1440, 900], [chromium, 375, 812], [webkit, 390, 844]]) {
+  if (process.env.SEA_WIDTH && width !== Number(process.env.SEA_WIDTH)) continue
   const browser = await engine.launch(engine === chromium ? { channel: 'chrome' } : {})
   try {
     const context = await browser.newContext({ ...(width < 700 ? devices['iPhone 13'] : {}), viewport: { width, height }, deviceScaleFactor: 1 })

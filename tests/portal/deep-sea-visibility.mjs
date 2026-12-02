@@ -49,6 +49,37 @@ try {
   await mkdir(output, { recursive: true })
   await writeFile(join(output, 'tab-visibility.json'), JSON.stringify(events, null, 2) + '\n')
   console.log('PASS native tab visibility', events)
+  if (process.env.OCEAN_VISIBILITY) {
+    const checks = []
+    for (const [section, target, depth] of [
+      ['#apps', '.coral-garden .sunlit', 0],
+      ['#process', '.twilight-jellies img', .85],
+      ['#lab', '.abyss-dust', .42],
+    ]) {
+      await page.locator(section).evaluate((el, depth) => {
+        const r = el.getBoundingClientRect()
+        scrollTo({top: scrollY + r.top + depth * (r.height - innerHeight), behavior:'instant'})
+      }, depth)
+      const state = () => page.locator(target).evaluate(el => ({
+        hidden: document.hidden, state: getComputedStyle(el).animationPlayState,
+        time: el.getAnimations()[0].currentTime,
+      }))
+      await page.waitForFunction(s => getComputedStyle(document.querySelector(s)).animationPlayState === 'running', target)
+      await other.bringToFront()
+      await page.waitForFunction(s => document.hidden && getComputedStyle(document.querySelector(s)).animationPlayState === 'paused', target, {polling:100})
+      await delay(250)
+      const hidden = await state()
+      await delay(350)
+      assert.deepEqual(await state(), hidden)
+      await page.bringToFront()
+      await page.waitForFunction(s => !document.hidden && getComputedStyle(document.querySelector(s)).animationPlayState === 'running', target)
+      await delay(200)
+      const resumed = await state()
+      assert.ok(resumed.time > hidden.time)
+      checks.push({section,target,hidden,resumed})
+    }
+    await writeFile(join(output,'ocean-tabs.json'), JSON.stringify(checks,null,2) + '\n')
+  }
 } finally {
   await browser?.close()
   if (chrome.exitCode === null && chrome.signalCode === null) chrome.kill()
