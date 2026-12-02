@@ -7,6 +7,13 @@
   --depth: 0;
   --drift: 0;
 }
+.deep-sea::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(64px, 10svh, 112px);
+  background: linear-gradient(to bottom, transparent, var(--abyss-entry));
+}
 .water-column {
   position: sticky;
   top: 0;
