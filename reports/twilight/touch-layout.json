@@ -1,0 +1,57 @@
+{
+  "browser": "158.0.8127.89",
+  "before": {
+    "depth": 0.5,
+    "whaleX": 319.0874938964844
+  },
+  "down": {
+    "depth": 0.5962,
+    "whaleX": -37.20000076293945
+  },
+  "up": {
+    "depth": 0.5,
+    "whaleX": 319.0874938964844
+  },
+  "sizes": [
+    {
+      "width": 320,
+      "height": 568,
+      "overflow": 0,
+      "top": 35.21875,
+      "bottom": 532.78125,
+      "clippedLabels": 0
+    },
+    {
+      "width": 375,
+      "height": 812,
+      "overflow": 0,
+      "top": 209.90625,
+      "bottom": 602.09375,
+      "clippedLabels": 0
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "top": 339.6875,
+      "bottom": 684.296875,
+      "clippedLabels": 0
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "overflow": 0,
+      "top": 29.5625,
+      "bottom": 360.4375,
+      "clippedLabels": 0
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "top": 170.078125,
+      "bottom": 597.90625,
+      "clippedLabels": 0
+    }
+  ]
+}

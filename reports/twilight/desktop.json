@@ -1,0 +1,139 @@
+{
+  "key": "desktop",
+  "browser": "158.0.8127.89",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "frames": [
+    0,
+    0.2,
+    0.42,
+    0.57,
+    0.85,
+    1
+  ],
+  "evidence": [
+    {
+      "stageY": 0,
+      "nearX": -372,
+      "farX": 1244,
+      "whaleX": 1498,
+      "whaleWidth": 965,
+      "whale": 0,
+      "wreck": 0,
+      "wall": 1,
+      "jellies": 0,
+      "sunlight": 1,
+      "deep": 0
+    },
+    {
+      "stageY": 0,
+      "nearX": -86,
+      "farX": 1109,
+      "whaleX": 1498,
+      "whaleWidth": 965,
+      "whale": 0,
+      "wreck": 0,
+      "wall": 1,
+      "jellies": 0,
+      "sunlight": 0.9847,
+      "deep": 0.0923
+    },
+    {
+      "stageY": 0,
+      "nearX": -86,
+      "farX": 1109,
+      "whaleX": 1498,
+      "whaleWidth": 965,
+      "whale": 0,
+      "wreck": 0,
+      "wall": 1,
+      "jellies": 0,
+      "sunlight": 0.5611,
+      "deep": 0.3764
+    },
+    {
+      "stageY": 0,
+      "nearX": -86,
+      "farX": 1109,
+      "whaleX": 264,
+      "whaleWidth": 965,
+      "whale": 0.85,
+      "wreck": 0,
+      "wall": 1,
+      "jellies": 0,
+      "sunlight": 0.2648,
+      "deep": 0.6088
+    },
+    {
+      "stageY": 0,
+      "nearX": -86,
+      "farX": 1109,
+      "whaleX": -1123,
+      "whaleWidth": 965,
+      "whale": 0,
+      "wreck": 1,
+      "wall": 1,
+      "jellies": 0.9445,
+      "sunlight": 0.0774,
+      "deep": 0.9499
+    },
+    {
+      "stageY": 0,
+      "nearX": -325,
+      "farX": 1240,
+      "whaleX": -1123,
+      "whaleWidth": 965,
+      "whale": 0,
+      "wreck": 0,
+      "wall": 0,
+      "jellies": 0,
+      "sunlight": 0,
+      "deep": 1
+    }
+  ],
+  "layout": {
+    "overflow": 0,
+    "bars": [
+      {
+        "label": "WebTsglxt · 7 态动态天气沉浸书屋",
+        "readable": true
+      },
+      {
+        "label": "ReadFree · 液态玻璃 & 六阶段 Agent",
+        "readable": true
+      },
+      {
+        "label": "Nexus / FlowOps / NewCrisp 全栈矩阵",
+        "readable": true
+      },
+      {
+        "label": "Codeville 3D 云海小镇 & 霜镇夜邮局",
+        "readable": true
+      }
+    ]
+  },
+  "performance": {
+    "frames": 240,
+    "fps": 60,
+    "p95ms": 16.7,
+    "over50ms": 0
+  },
+  "errors": [],
+  "jumps": [
+    "WebTsglxt",
+    "ReadFree",
+    "Nexus",
+    "Codeville"
+  ],
+  "passed": [
+    "six poses",
+    "reverse equivalence",
+    "stationary whale",
+    "reload",
+    "offscreen pause",
+    "reduced motion",
+    "keyboard navigation"
+  ]
+}
