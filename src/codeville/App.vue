@@ -1121,8 +1121,8 @@ onBeforeUnmount(() => {
           <Icon name="close" />
         </button>
       </div>
-      <template v-if="ready"
-        ><button
+      <template v-if="ready">
+        <button
           class="secondary"
           :disabled="!!journey || !!api || !!chat"
           @click="stopMotion"
@@ -1145,8 +1145,8 @@ onBeforeUnmount(() => {
             ><dt>{{ k }}</dt>
             <dd>{{ v }}</dd></template
           >
-        </dl></template
-      >
+        </dl>
+      </template>
       <p v-else>等待场景就绪。</p>
     </div>
   </div>

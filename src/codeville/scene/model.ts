@@ -123,37 +123,46 @@ function modelCacheKey(file: string): string {
   return `https://codeville.local/${__TOWN_DIR__}/${file}`
 }
 
-async function readCachedAsset(file: string): Promise<Response | null> {
-  const cache = await openModelCache()
-  if (!cache) return null
+async function readCachedTown(cache: Cache, modelFile: string) {
+  const [model, layout] = await Promise.all([
+    cache.match(modelCacheKey(modelFile)),
+    cache.match(modelCacheKey('layout.json')),
+  ])
+  if (!model || !layout) return
+  return Promise.all([model.arrayBuffer(), layout.json() as Promise<Layout>])
+}
+
+async function writeCachedTown(cache: Cache, modelFile: string, bytes: ArrayBuffer, layout: Layout) {
   try {
-    return (await cache.match(modelCacheKey(file))) ?? null
+    await Promise.all([
+      cache.put(modelCacheKey(modelFile), new Response(bytes, {
+        headers: { 'Content-Type': 'model/gltf-binary' },
+      })),
+      cache.put(modelCacheKey('layout.json'), Response.json(layout)),
+    ])
   } catch {
-    return null
+    // A full or unavailable browser cache must not block the scene.
   }
 }
 
-async function writeCachedAsset(file: string, body: BodyInit, contentType: string): Promise<void> {
-  const cache = await openModelCache()
-  if (!cache) return
-  const key = modelCacheKey(file)
+async function isMainlandVisitor(mirror: string, signal: AbortSignal) {
+  signal.throwIfAborted()
+  const probe = new AbortController()
+  const cancel = () => probe.abort()
+  signal.addEventListener('abort', cancel, { once: true })
+  const deadline = setTimeout(cancel, 1500)
   try {
-    await cache.put(
-      key,
-      new Response(body, {
-        status: 200,
-        headers: { 'Content-Type': contentType },
-      }),
-    )
-    // Remove older hashed versions of the same asset to keep storage clean.
-    const existing = await cache.keys()
-    await Promise.all(
-      existing
-        .filter((req) => req.url !== key && req.url.endsWith('/' + file))
-        .map((req) => cache.delete(req)),
-    )
+    const response = await fetch(new URL('/codeville-region', mirror), {
+      credentials: 'omit',
+      cache: 'no-store',
+      signal: probe.signal,
+    })
+    return response.ok && (await response.text()).trim() === 'CN'
   } catch {
-    // Ignore storage quota or private-mode Cache API restrictions.
+    return false
+  } finally {
+    clearTimeout(deadline)
+    signal.removeEventListener('abort', cancel)
   }
 }
 
@@ -165,18 +174,13 @@ export async function loadTown(
 ) {
   const preferredModel = format === 'meshopt' ? 'Town.meshopt.glb' : 'Town.glb'
   const start = performance.now()
+  const cache = await openModelCache()
   stage('正在接收模型')
   async function requestLayout(source: string, requestSignal: AbortSignal) {
     try {
-      const cached = await readCachedAsset('layout.json')
-      if (cached) {
-        return (await cached.json()) as Layout
-      }
       const response = await fetch(source + 'layout.json', { signal: requestSignal })
       if (!response.ok) throw Error('布局文件 HTTP ' + response.status)
-      const text = await response.text()
-      void writeCachedAsset('layout.json', text, 'application/json')
-      return JSON.parse(text) as Layout
+      return (await response.json()) as Layout
     } catch (error) {
       throw new LayoutError(String(error))
     }
@@ -184,13 +188,6 @@ export async function loadTown(
   async function requestModel(
     source: string, modelFile: string, requestSignal: AbortSignal, receivedData: () => void,
   ) {
-    const cached = await readCachedAsset(modelFile)
-    if (cached) {
-      receivedData()
-      const buf = await cached.arrayBuffer()
-      progress(buf.byteLength, buf.byteLength, __MODEL_BYTES__[modelFile])
-      return buf
-    }
     const response = await fetch(source + modelFile, { signal: requestSignal })
     if (!response.ok) throw Error('模型文件 HTTP ' + response.status)
     receivedData()
@@ -200,7 +197,6 @@ export async function loadTown(
     if (!response.body) {
       const b = await response.arrayBuffer()
       progress(b.byteLength, total, __MODEL_BYTES__[modelFile])
-      void writeCachedAsset(modelFile, b.slice(0), 'model/gltf-binary')
       return b
     }
     const reader = response.body.getReader(),
@@ -224,7 +220,6 @@ export async function loadTown(
       data.set(chunk, offset)
       offset += chunk.length
     }
-    void writeCachedAsset(modelFile, data.buffer.slice(0), 'model/gltf-binary')
     return data.buffer
   }
   async function download(source: string, modelFile: string, mirror: boolean) {
@@ -257,8 +252,7 @@ export async function loadTown(
       requests.abort()
     }
   }
-  async function decode(source: string, modelFile: string, mirror = false) {
-    const [bytes, layout] = await download(source, modelFile, mirror)
+  async function decode(source: string, modelFile: string, bytes: ArrayBuffer, layout: Layout) {
     const parseStart = performance.now()
     const loader = new GLTFLoader()
     if (modelFile === 'Town.meshopt.glb') {
@@ -297,9 +291,40 @@ export async function loadTown(
       throw e
     }
   }
-  if (mirrorAssets && mirrorAssets !== new URL(assets, location.href).href) {
+  async function loadFrom(source: string, modelFile: string, mirror = false) {
+    const [bytes, layout] = await download(source, modelFile, mirror)
+    const town = await decode(source, modelFile, bytes, layout)
+    if (cache) void writeCachedTown(cache, modelFile, bytes, layout)
+    return town
+  }
+
+  async function loadCached(modelFile: string) {
+    if (!cache) return
     try {
-      return await decode(mirrorAssets, preferredModel, true)
+      const data = await readCachedTown(cache, modelFile)
+      signal.throwIfAborted()
+      if (!data) return
+      const [bytes, layout] = data
+      progress(bytes.byteLength, bytes.byteLength, __MODEL_BYTES__[modelFile])
+      return await decode(assets, modelFile, bytes, layout)
+    } catch {
+      signal.throwIfAborted()
+      await Promise.allSettled([
+        cache.delete(modelCacheKey(modelFile)),
+        cache.delete(modelCacheKey('layout.json')),
+      ])
+      stage('正在接收模型')
+      progress(0, 0, __MODEL_BYTES__[modelFile])
+    }
+  }
+
+  const cached = await loadCached(preferredModel)
+  if (cached) return cached
+
+  if (mirrorAssets && mirrorAssets !== new URL(assets, location.href).href &&
+      await isMainlandVisitor(mirrorAssets, signal)) {
+    try {
+      return await loadFrom(mirrorAssets, preferredModel, true)
     } catch {
       signal.throwIfAborted()
       stage('正在切换备用源')
@@ -307,12 +332,12 @@ export async function loadTown(
     }
   }
   try {
-    return await decode(assets, preferredModel)
+    return await loadFrom(assets, preferredModel)
   } catch (error) {
     if (signal.aborted || error instanceof LayoutError) throw error
     const fallback = format === 'raw' ? 'Town.meshopt.glb' : 'Town.glb'
     stage(format === 'raw' ? '正在尝试压缩模型' : '正在尝试原版模型')
     progress(0, 0, __MODEL_BYTES__[fallback])
-    return decode(assets, fallback)
+    return (await loadCached(fallback)) ?? loadFrom(assets, fallback)
   }
 }

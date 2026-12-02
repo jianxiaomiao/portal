@@ -239,7 +239,7 @@ aside {
   border-radius: 25px;
 }
 .controls button,
-.perf button {
+.perf .aside-title button {
   border-radius: 50%;
   width: 34px;
   height: 34px;
@@ -562,12 +562,16 @@ ul {
 .perf .aside-title {
   justify-content: space-between;
 }
+.perf > .secondary {
+  white-space: nowrap;
+}
 .perf .gpu {
   margin: 9px 0;
   font:
     11px/1.5 ui-monospace,
     monospace;
   color: #6b786b;
+  overflow-wrap: anywhere;
 }
 .perf dl {
   display: grid;

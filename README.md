@@ -60,11 +60,33 @@ PORTAL_BASE=/portal/ PORTAL_OUT=dist-pages npm run build
 
 运行时来自 Phase 8 源码快照，位于 [src/codeville](src/codeville/)。页面运行不依赖开发者机器上的历史工程。模型、布局及图片按内容版本发布，运行时 CSS 限定于 .cv-root。生产构建不开放诊断探针。
 
-### 使用 ECS 分发小镇模型
+### 小镇模型缓存与分流
 
-让 ECS 的 HTTPS 站点提供 `dist-pages/town-<版本>` 目录里的 `Town.glb`、`Town.meshopt.glb` 和 `layout.json`。例如复用国内站已有的 `https://myxiaomiao.com/town-<版本>/Town.glb`，镜像地址填 `https://myxiaomiao.com/`。先确认该版本的三个文件都已上线，再发布 Pages。保留旧版本目录供已打开的页面使用。
+国内站和 Pages 都优先从浏览器 Cache API 的 `codeville-models` 读取匹配构建版本的模型和布局。首次成功解析后写入缓存。命中时跳过模型下载和地域查询，模型解析与首帧绘制仍然需要时间。缓存不可用或内容损坏时从网络加载。
 
-让静态目录为这三个文件返回 `Access-Control-Allow-Origin: https://jianxiaomiao.github.io`，成功响应可以使用 `Cache-Control: public, max-age=31536000, immutable`。确认浏览器能跨域下载后，在 GitHub 仓库变量 `TOWN_MIRROR` 填写镜像地址并运行 Pages 工作流。本地可以用 `VITE_TOWN_MIRROR` 试用同一地址。未配置时仍使用本站资源。镜像请求失败、布局四秒内未就绪或模型下载中断四秒后，会回到本站尝试同一格式。
+Pages 默认查询 `https://myxiaomiao.com/codeville-region`。该接口按访问 IP 的网络分配地返回 `CN` 或 `OTHER`。只有确认 `CN` 才从 ECS 下载。地域查询失败或超时、ECS 文件不可用时回退到 Pages。GitHub 仓库变量 `TOWN_MIRROR` 可覆盖镜像地址，本地构建可设置 `VITE_TOWN_MIRROR`。在 ECS 构建国内站时使用 `PORTAL_SITE=cn`，模型直接走同源。
+
+ECS 保留构建产物的 `town-<版本>/` 路径。确认 `Town.glb`、`Town.meshopt.glb` 和 `layout.json` 都已上线，再更新 Pages。模型静态文件和地域接口都需要允许来自 `https://jianxiaomiao.github.io` 的跨域读取。成功的模型响应可保留 `Cache-Control: public, max-age=31536000, immutable`。
+
+将 [APNIC 分配数据](https://www.apnic.net/manage-ip/manage-resources/address-status/by-rir/)的 `delegated-apnic-extended-latest` 下载后，用 `python3 scripts/codeville-cn.py < delegated-apnic-extended-latest > codeville-cn.cidr` 生成网段文件。定期更新这份文件。Nginx 的 `http` 作用域加载网段，现有 HTTPS 虚拟主机增加地域接口。
+
+```nginx
+# http
+geo $codeville_region {
+    default OTHER;
+    include /etc/nginx/codeville-cn.cidr;
+}
+
+# myxiaomiao.com HTTPS server
+location = /codeville-region {
+    add_header Access-Control-Allow-Origin https://jianxiaomiao.github.io always;
+    add_header Cache-Control no-store always;
+    default_type text/plain;
+    return 200 "$codeville_region";
+}
+```
+
+在 Nginx 现有模型静态路由里给这三个公开文件加 CORS 响应头，并保留原缓存头。上线前用 `nginx -t` 校验配置。带 `Origin: https://jianxiaomiao.github.io` 请求地域接口及模型文件时，两者都应返回该来源的 CORS 响应头。
 
 ## 复现回归
 
