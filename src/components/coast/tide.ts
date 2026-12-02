@@ -14,7 +14,8 @@ const reveal = (el: HTMLElement, fraction: number) => {
 export function mountTide(scene: HTMLElement, onLanded: (landed: boolean) => void) {
   const find = (name: string) => scene.querySelector<HTMLElement>('.' + name)!
   const rock = find('coast-rock'), wave = find('coast-wave'), wash = find('tide-wash')
-  const fan = find('spray-fan')
+  const breaker = find('breaker'), swell = find('swell')
+  const runoff = find('rock-runoff'), backwash = find('backwash'), fan = find('spray-fan')
   const foam = find('impact-foam'), wet = find('wet-sand'), shallows = find('shallows')
   const bottle = find('bottle'), shells = find('shells'), star = find('starfish')
   const spray = [...scene.querySelectorAll<HTMLElement>('.droplet')]
@@ -38,7 +39,7 @@ export function mountTide(scene: HTMLElement, onLanded: (landed: boolean) => voi
       star.style.left = starX + 'px'
       scene.style.setProperty('--contact', hit + 'px')
       rock.style.width = size(width * .203, 103, 335) + 'px'
-      wave.style.width = waveWidth + 'px'
+      scene.style.setProperty('--wave-width', waveWidth + 'px')
       bottle.style.width = bottleWidth + 'px'
       shells.style.width = shellWidth + 'px'
       star.style.width = starWidth + 'px'
@@ -46,21 +47,34 @@ export function mountTide(scene: HTMLElement, onLanded: (landed: boolean) => voi
     lastProgress = p
     const approach = settle(between(p, .15, .35))
     const crush = settle(between(p, .35, .407))
-    const collapse = settle(between(p, .407, .50))
+    const collapse = settle(between(p, .375, .515))
     const ebb = settle(between(p, .48, .85))
     const crestX = hit + (1 - approach) * (width + 12 - hit)
     const bottleEdge = hit + bottleWidth * 1.9 + 8
     const front = crestX - crush * 12
       + (bottleEdge - hit + 12) * settle(between(p, .48, .68))
       + (width + 58 - bottleEdge) * settle(between(p, .68, .85))
-    const lift = Math.sin(approach * Math.PI * 2) * 4
-    wave.style.transform = shift(crestX - crush * 6, lift) +
-      ` scale(${1 - .46 * crush + .19 * collapse},${.78 + .28 * approach + .22 * crush - 1.19 * collapse})`
-    wave.style.opacity = String(1 - collapse)
+    // The cap falls behind a stationary feathered waterline. Its volume moves
+    // into the lower, longer shoulder before the wash pulls away from the rock.
+    const lift = Math.sin(approach * Math.PI) * waveWidth * .012
+    breaker.style.transform = shift(crestX - crush * 4)
+    wave.style.transform = shift(0, waveWidth * (.032 * (1 - approach) + .275 * collapse) - lift) +
+      ` rotate(${-2 * crush + 8 * collapse}deg) scale(${1 - .08 * crush},${.94 + .07 * approach})`
+    wave.style.opacity = String(1 - settle(between(p, .47, .525)))
+    const surge = settle(between(p, .36, .48))
+    swell.style.transform = `translateY(-60%) scale(${1 + .13 * surge},${.72 + .22 * approach - .57 * surge})`
+    swell.style.opacity = String(1 - settle(between(p, .46, .58)))
     rock.style.transform = shift(-20 * (1 - settle(between(p, 0, .15))))
     wash.style.transform = shift(front)
     foam.style.opacity = String(settle(between(p, .345, .399)) * (1 - settle(between(p, .46, .64))))
     foam.style.transform = `scale(${.25 + crush * .75 + .42 * collapse},${.62 + .38 * crush})`
+    const wrap = settle(between(p, .365, .475))
+    runoff.style.opacity = String(wrap * (1 - settle(between(p, .49, .635))))
+    runoff.style.transform = `scaleX(${.18 + .82 * wrap})`
+    const drain = settle(between(p, .435, .675))
+    backwash.style.opacity = String(settle(between(p, .435, .515)) * (1 - settle(between(p, .53, .675))))
+    backwash.style.transform = shift(drain * (bottleEdge - hit), drain * 5) + ` scaleX(${.56 + .62 * drain})`
+    wet.style.transform = `scaleX(${.83 + .17 * drain})`
     const splash = between(p, .35, .47)
     fan.style.opacity = String(Math.min(1, splash * 7) * (1 - settle(between(splash, .5, 1))))
     fan.style.transform = `scale(${.22 + .84 * settle(splash * 2)},${.15 + .92 * Math.sin(Math.PI * splash)})`
