@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, provide, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import ExperimentCard from './ExperimentCard.vue'
 import { experiments } from './registry'
 import { rankOf, useDeckMotion } from './deckMotion'
+import { collection } from './collection'
 import './legacy.css'
 import './deck.css'
 import './bench.css'
+provide(collection,ref('0/18'))
 const root = ref<HTMLElement>(), visible = ref(false)
 const { head, requested, moving, order, shells, select, settle } = useDeckMotion(experiments.length, visible)
 const current = computed(() => experiments[head.value])
