@@ -4,11 +4,11 @@
     "created": 6,
     "canvasAlive": 0,
     "liveContexts": 0,
-    "heap": 11321128,
+    "heap": 11375852,
     "dom": {
       "documents": 3,
-      "nodes": 1924,
-      "jsEventListeners": 249
+      "nodes": 1898,
+      "jsEventListeners": 276
     }
   },
   {
@@ -16,11 +16,11 @@
     "created": 12,
     "canvasAlive": 0,
     "liveContexts": 0,
-    "heap": 11411916,
+    "heap": 11511880,
     "dom": {
       "documents": 3,
-      "nodes": 1924,
-      "jsEventListeners": 249
+      "nodes": 1898,
+      "jsEventListeners": 276
     }
   },
   {
@@ -28,11 +28,11 @@
     "created": 18,
     "canvasAlive": 0,
     "liveContexts": 0,
-    "heap": 11488624,
+    "heap": 11562052,
     "dom": {
       "documents": 3,
-      "nodes": 1924,
-      "jsEventListeners": 249
+      "nodes": 1898,
+      "jsEventListeners": 276
     }
   },
   {
@@ -40,11 +40,11 @@
     "created": 24,
     "canvasAlive": 0,
     "liveContexts": 0,
-    "heap": 11537224,
+    "heap": 11627492,
     "dom": {
       "documents": 3,
-      "nodes": 1924,
-      "jsEventListeners": 249
+      "nodes": 1898,
+      "jsEventListeners": 276
     }
   }
 ]
