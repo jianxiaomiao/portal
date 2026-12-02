@@ -5,10 +5,23 @@ import { clamp, useDrag, useFrames } from './interaction'
 const props = defineProps<{ active: boolean }>()
 const dial = ref(27),
   heard = ref(false),
+  starting = ref(false),
   held = ref(false),
   wave = ref('0,17 178,17'),
   error = ref('')
 const stations = ['雨巷', '潮汐', '海鸥', '放映室']
+let cachedNoiseRate = 0
+let cachedNoiseData: Float32Array<ArrayBuffer> | undefined
+let startToken = 0
+function getNoiseData(rate: number) {
+  if (!cachedNoiseData || cachedNoiseRate !== rate) {
+    cachedNoiseRate = rate
+    cachedNoiseData = new Float32Array(new ArrayBuffer(rate * 2 * 4))
+    for (let i = 0; i < cachedNoiseData.length; i++)
+      cachedNoiseData[i] = Math.random() * 2 - 1
+  }
+  return cachedNoiseData
+}
 const band = computed(() => Math.min(3, Math.floor(dial.value / 25)))
 const frequency = computed(() => (88 + dial.value * 0.2).toFixed(1))
 let analyser: AnalyserNode | undefined
@@ -24,6 +37,8 @@ let audio: AudioContext | undefined,
   bird: OscillatorNode | undefined,
   birdLevel: GainNode | undefined
 function closeAudio() {
+  startToken++
+  starting.value = false
   heard.value = false
   if (audio) void audio.close().catch(() => {})
   audio = undefined
@@ -53,17 +68,31 @@ function tune() {
   )
 }
 async function sound() {
-  if (audio) {
+  if (audio || starting.value) {
     closeAudio()
+    return
+  }
+  const token = ++startToken
+  starting.value = true
+  error.value = ''
+  await new Promise<void>((resolve) =>
+    requestAnimationFrame(() => setTimeout(resolve, 0)),
+  )
+  if (token !== startToken || !props.active) {
+    starting.value = false
     return
   }
   try {
     const ctx = new AudioContext()
+    if (token !== startToken || !props.active) {
+      void ctx.close().catch(() => {})
+      starting.value = false
+      return
+    }
     audio = ctx
     const src = ctx.createBufferSource(),
-      buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate),
-      data = buffer.getChannelData(0)
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+      buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
+    buffer.copyToChannel(getNoiseData(ctx.sampleRate), 0)
     src.buffer = buffer
     src.loop = true
     filter = ctx.createBiquadFilter()
@@ -81,7 +110,8 @@ async function sound() {
     bird.connect(birdLevel).connect(analyser)
     bird.start()
     await ctx.resume()
-    if (audio !== ctx) return
+    if (audio !== ctx || token !== startToken) return
+    starting.value = false
     heard.value = true
     error.value = ''
     tune()
@@ -196,8 +226,8 @@ useSelectionDemo(() => {
     </div>
     <div class="bench-controls">
       <output>{{ error || stations[band] }}</output
-      ><button @click="sound" :aria-pressed="heard">
-        {{ heard ? '静音' : '开启声音' }}
+      ><button @click="sound" :aria-pressed="heard || starting">
+        {{ heard ? '静音' : starting ? '调频中…' : '开启声音' }}
       </button>
     </div>
   </div>
