@@ -83,7 +83,7 @@
   height: 348px;
   padding: 15px 18px;
   transform-origin: 15% 80%;
-  z-index: calc(var(--gaps) + 1 - var(--layer));
+  z-index: calc(var(--gaps) + 1 - var(--layer) + var(--restacked, 0) * var(--rank-shift));
   visibility: visible;
   color: #f0e9da;
   border: 1px solid color-mix(in srgb, var(--ink) 47%, #18222d);

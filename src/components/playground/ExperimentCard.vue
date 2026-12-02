@@ -6,6 +6,7 @@ import { pose } from './deckMotion'
 const props = defineProps<{
   item: Experiment
   number: string
+  destinationRank: number
   rank: number
   active: boolean
   arriving: boolean
@@ -49,6 +50,7 @@ watch(
     :style="{
       transform: pose(rank),
       '--layer': rank,
+      '--rank-shift': rank - destinationRank,
       '--ink': item.ink,
     }"
   >

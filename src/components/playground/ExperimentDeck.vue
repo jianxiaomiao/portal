@@ -10,7 +10,7 @@ import './bench.css'
 provide(collection, ref('0/18'))
 const root = ref<HTMLElement>(),
   visible = ref(false)
-const { head, requested, destination, moving, order, shells, select, settle } =
+const { head, requested, destination, moving, order, table, shells, select, settle } =
   useDeckMotion(experiments.length, visible)
 const current = computed(() => experiments[head.value])
 const number = (i: number) => String(i + 1).padStart(2, '0')
@@ -78,6 +78,7 @@ onBeforeUnmount(() => cleanup?.())
       </div>
       <div class="deck-viewport" ref="viewport">
         <div
+          ref="table"
           class="deck-table lab-grid"
           :style="{ '--gaps': Math.max(1, experiments.length - 1) }"
         >
@@ -93,6 +94,7 @@ onBeforeUnmount(() => cleanup?.())
             :item="item"
             :number="number(i)"
             :rank="rankOf(i, head, experiments.length)"
+            :destination-rank="rankOf(i, destination, experiments.length)"
             :active="head === i && visible && !moving"
             :arriving="moving && destination === i"
             :departing="moving && head === i"

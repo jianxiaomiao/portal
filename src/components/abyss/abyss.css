@@ -36,7 +36,7 @@
 .abyss-chart { position: absolute; inset: 0; width: 100%; height: 100%; color: #6a718b63; }
 .abyss-falloff { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #090c1680 73%, #080b15b0); }
 .abyss-dust { animation: dust-drift 16s ease-in-out infinite alternate; }
-@keyframes dust-drift { to { transform: translate(2px, -6px); } }
+@keyframes dust-drift { to { transform: translate3d(2px, -6px, 0); } }
 
 .abyss-window img, .abyss-stone img { display: block; width: 100%; max-width: none; }
 .abyss-window .abyss-distant {

@@ -73,13 +73,13 @@ onBeforeUnmount(() => dispose?.())
             <path d="M-84 313 Q363 -47 880 110 T1360 50" opacity=".52"/>
             <path d="M886 -45 Q1166 67 1242 338 M-51 468 Q80 664 382 807" opacity=".6"/>
           </g>
-          <g class="abyss-dust" fill="#c0c6d9">
-            <circle v-for="(s,i) in stars" :key="i" :cx="s.x" :cy="s.y" :r="s.r" :opacity=".26 + i % 4 * .13"/>
-          </g>
           <g fill="#c4b391">
             <path v-for="(pt,i) in [[131,172],[812,97],[1086,337],[503,440]]" :key="i"
                   :transform="'translate(' + pt + ')'" d="M0 -4 .9 -1 4 0 .9 1 0 4 -.9 1 -4 0 -.9 -1Z"/>
           </g>
+        </svg>
+        <svg class="abyss-chart abyss-dust" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" fill="#c0c6d9">
+          <circle v-for="(s,i) in stars" :key="i" :cx="s.x" :cy="s.y" :r="s.r" :opacity=".26 + i % 4 * .13"/>
         </svg>
         <template v-if="loaded">
           <img class="abyss-distant" :src="images.jelly" alt="" />

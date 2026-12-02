@@ -12,6 +12,7 @@ export function useDeckMotion(size: number, visible: Ref<boolean>) {
     requested = ref(0),
     destination = ref(0),
     moving = ref(false)
+  const table = ref<HTMLElement>()
   const shells = new Map<number, HTMLElement>()
   const order = computed(() =>
     Array.from({ length: size }, (_, n) => (head.value + n) % size),
@@ -33,18 +34,30 @@ export function useDeckMotion(size: number, visible: Ref<boolean>) {
         visible.value &&
         !matchMedia('(prefers-reduced-motion: reduce)').matches
       ) {
+        const timing: KeyframeAnimationOptions = {
+          duration: 730,
+          easing: 'cubic-bezier(.33,0,.22,1)',
+          fill: 'both',
+        }
+        // All cards change stacking order together while the wrapping cards are invisible.
+        // Keep the discrete switch out of their compositor transform/opacity tracks.
+        if (table.value) {
+          animations.push(table.value.animate([
+            { '--restacked': '0', offset: 0.29 },
+            { '--restacked': '1', offset: 0.30 },
+            { '--restacked': '1', offset: 1 },
+          ], timing))
+        }
         for (const [i, el] of shells) {
           const before = rankOf(i, from, size),
             after = rankOf(i, to, size)
           const first = {
             transform: pose(before),
             opacity: 1,
-            zIndex: size - before,
           }
           const last = {
             transform: pose(after),
             opacity: 1,
-            zIndex: size - after,
           }
           // Cards passing the head travel behind the row; change their stacking
           // order at zero opacity. All advancing cards stay visible throughout.
@@ -57,24 +70,16 @@ export function useDeckMotion(size: number, visible: Ref<boolean>) {
                     transform:
                       pose(before) + ' translate(-5%, 5%) rotate(-3deg)',
                     opacity: 0,
-                    zIndex: size - before,
                   },
                   {
                     offset: 0.3,
                     transform: pose(after) + ' translate(4%, -3%)',
                     opacity: 0,
-                    zIndex: size - after,
                   },
                   last,
                 ]
               : [first, last]
-          animations.push(
-            el.animate(frames, {
-              duration: 730,
-              easing: 'cubic-bezier(.33,0,.22,1)',
-              fill: 'both',
-            }),
-          )
+          animations.push(el.animate(frames, timing))
         }
         await Promise.allSettled(animations.map((a) => a.finished))
       }
@@ -91,5 +96,5 @@ export function useDeckMotion(size: number, visible: Ref<boolean>) {
     animations.forEach((a) => a.cancel())
     shells.clear()
   })
-  return { head, requested, destination, moving, order, shells, select, settle }
+  return { head, requested, destination, moving, order, table, shells, select, settle }
 }
