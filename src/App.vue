@@ -275,7 +275,7 @@ onBeforeUnmount(() => {
         <div class="pb-shell">
           <div v-arrive class="pb-section-head">
             <div>
-              <span class="pb-kicker">02 · LIVE SOFTWARE GALLERY</span>
+              <span class="pb-kicker">{{ route === '/' ? 'Chapter 03 · The Coral Garden ／ 珊瑚花园' : '02 · LIVE SOFTWARE GALLERY' }}</span>
               <h2 class="pb-title">五大软件「免跳转」原风格试玩展馆</h2>
             </div>
           </div>
@@ -673,7 +673,11 @@ onBeforeUnmount(() => {
   padding-block: 68px;
 }
 .ed-page[data-route="/"] .theater-band {
-  background: linear-gradient(var(--coast-water), #c7e5e5 44%, var(--pb-bg));
+  padding-block: clamp(76px, 7vw, 108px) clamp(124px, 12vw, 190px);
+  background: var(--coast-water);
+}
+@media (max-width: 480px) {
+  .ed-page[data-route="/"] .theater-band .pb-kicker { font-size: 11px; letter-spacing: .1em; }
 }
 .theater-band > .pb-shell { position: relative; }
 

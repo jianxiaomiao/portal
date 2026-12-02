@@ -1,0 +1,117 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "engine": "chromium",
+    "version": "158.0.8127.89",
+    "reloadY": 1741.5,
+    "layout": {
+      "overflow": 0,
+      "entryGap": 0,
+      "exitGap": 0,
+      "schools": 3,
+      "bubbles": 7,
+      "toolbarHit": true,
+      "decorationHit": "none"
+    },
+    "interaction": [
+      {
+        "name": "Nexus",
+        "destinations": [
+          "https://nexus.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/Nexus"
+        ]
+      },
+      {
+        "name": "FlowOps",
+        "destinations": [
+          "https://flowops.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/flowOps"
+        ]
+      },
+      {
+        "name": "NewCrisp",
+        "destinations": [
+          "https://chat.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/newCrisp"
+        ]
+      },
+      {
+        "name": "WebTsglxt",
+        "destinations": [
+          "https://github.com/jianxiaomiao/WebTsglxt"
+        ]
+      },
+      {
+        "name": "ReadFree",
+        "destinations": [
+          "https://github.com/jianxiaomiao/Read"
+        ]
+      }
+    ],
+    "tabVisibility": {
+      "hidden": {
+        "visibility": "hidden",
+        "running": 0,
+        "time": 6892.7920000000095
+      },
+      "resumed": {
+        "visibility": "visible",
+        "running": 19,
+        "time": 7681.751000000087
+      }
+    },
+    "errors": []
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "engine": "chromium",
+    "version": "158.0.8127.89",
+    "reloadY": 1504,
+    "layout": {
+      "overflow": 0,
+      "entryGap": 0,
+      "exitGap": 0,
+      "schools": 2,
+      "bubbles": 4,
+      "toolbarHit": true,
+      "decorationHit": "none"
+    },
+    "errors": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "engine": "chromium",
+    "version": "158.0.8127.89",
+    "reloadY": 1750,
+    "layout": {
+      "overflow": 0,
+      "entryGap": 0,
+      "exitGap": 0,
+      "schools": 2,
+      "bubbles": 4,
+      "toolbarHit": true,
+      "decorationHit": "none"
+    },
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "engine": "webkit",
+    "version": "26.6",
+    "reloadY": 1536,
+    "layout": {
+      "overflow": 0,
+      "entryGap": 0,
+      "exitGap": 0,
+      "schools": 2,
+      "bubbles": 4,
+      "toolbarHit": true,
+      "decorationHit": "none"
+    },
+    "errors": []
+  }
+]

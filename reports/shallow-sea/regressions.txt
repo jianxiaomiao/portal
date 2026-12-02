@@ -1,0 +1,44 @@
+生产构建
+Static HTML: / /explore/ /systems/ /studio/ /creative/ /404.html /projects/nexus/ /projects/flowops/ /projects/newcrisp/ /projects/webtsglxt/ /projects/readfree/
+
+海滩回归
+PASS 1440 chromium {
+  overflow: 0,
+  visibleCards: 5,
+  textClearance: 44,
+  seamGap: 0,
+  observersBeforeUnmount: 2,
+  nodeCount: 40
+}
+PASS 375 chromium {
+  overflow: 0,
+  visibleCards: 5,
+  textClearance: 101,
+  seamGap: 0,
+  observersBeforeUnmount: 2,
+  nodeCount: 40
+}
+PASS 768 chromium {
+  overflow: 0,
+  visibleCards: 5,
+  textClearance: 92,
+  seamGap: 0,
+  observersBeforeUnmount: 2,
+  nodeCount: 40
+}
+PASS 390 webkit {
+  overflow: 0,
+  visibleCards: 5,
+  textClearance: 99,
+  seamGap: 0,
+  observersBeforeUnmount: 2,
+  nodeCount: 40
+}
+
+整页滚动回归 · 基线
+chromium 158.0.8127.89 { fps: 56.3, p95ms: 16.8, reads: 3 }
+webkit 26.6 { fps: 76.8, p95ms: 35, reads: 4 }
+
+整页滚动回归 · 浅海
+chromium 158.0.8127.89 { fps: 54.7, p95ms: 16.8, reads: 3 }
+webkit 26.6 { fps: 94.8, p95ms: 27, reads: 4 }
