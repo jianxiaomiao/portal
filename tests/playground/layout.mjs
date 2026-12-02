@@ -35,35 +35,18 @@ try {
   )
   await select(page, 1)
   assert.equal(await page.locator('.mark').count(), 0)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.close()
   const result = []
   for (const [width, height] of [
     [1280, 800],
     [1440, 900],
     [1920, 1080],
   ]) {
-    await page.setViewportSize({ width, height })
-    await page.locator('#lab').evaluate((el) =>
-      scrollTo({
-        top:
-          scrollY +
-          el.getBoundingClientRect().top +
-          (el.offsetHeight - innerHeight) * 0.42,
-        behavior: 'instant',
-      }),
-    )
-    await page.waitForFunction(
-      () =>
-        Math.abs(
-          Number(document.querySelector('#lab').dataset.progress) - 0.42,
-        ) < 0.004,
-    )
-    await page.evaluate(
-      () =>
-        new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(resolve)),
-        ),
-    )
+    // Load each layout at its target viewport. Earlier chapters also reflow on resize,
+    // so a scroll offset captured mid-resize can land in the finale instead of the deck.
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+    await ready(page)
+    await page.waitForFunction(() => Math.abs(Number(document.querySelector('#lab').dataset.progress) - .42) < .004)
     const geometry = await page.evaluate(() => {
       const rect = (s) => document.querySelector(s).getBoundingClientRect()
       const title = rect('.deck-copy h2'),
@@ -140,6 +123,7 @@ try {
       )
       result.push({ width, height, n, ...bounds })
     }
+    await page.close()
   }
   await writeFile(
     output + 'layout.json',

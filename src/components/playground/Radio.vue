@@ -1,3 +1,16 @@
+<script lang="ts">
+// Reuse the noise samples across card mounts without retaining an audio context.
+let cachedNoiseData: Float32Array<ArrayBuffer> | undefined
+function getNoiseData(rate: number) {
+  if (cachedNoiseData?.length !== rate * 2) {
+    cachedNoiseData = new Float32Array(rate * 2)
+    for (let i = 0; i < cachedNoiseData.length; i++)
+      cachedNoiseData[i] = Math.random() * 2 - 1
+  }
+  return cachedNoiseData
+}
+</script>
+
 <script setup lang="ts">
 import { useSelectionDemo } from './selectionDemo'
 import { computed, onScopeDispose, ref, watch } from 'vue'
@@ -10,18 +23,7 @@ const dial = ref(27),
   wave = ref('0,17 178,17'),
   error = ref('')
 const stations = ['雨巷', '潮汐', '海鸥', '放映室']
-let cachedNoiseRate = 0
-let cachedNoiseData: Float32Array<ArrayBuffer> | undefined
 let startToken = 0
-function getNoiseData(rate: number) {
-  if (!cachedNoiseData || cachedNoiseRate !== rate) {
-    cachedNoiseRate = rate
-    cachedNoiseData = new Float32Array(new ArrayBuffer(rate * 2 * 4))
-    for (let i = 0; i < cachedNoiseData.length; i++)
-      cachedNoiseData[i] = Math.random() * 2 - 1
-  }
-  return cachedNoiseData
-}
 const band = computed(() => Math.min(3, Math.floor(dial.value / 25)))
 const frequency = computed(() => (88 + dial.value * 0.2).toFixed(1))
 let analyser: AnalyserNode | undefined
@@ -78,17 +80,13 @@ async function sound() {
   await new Promise<void>((resolve) =>
     requestAnimationFrame(() => setTimeout(resolve, 0)),
   )
-  if (token !== startToken || !props.active) {
-    starting.value = false
+  if (token !== startToken) return
+  if (!props.active || document.hidden) {
+    closeAudio()
     return
   }
   try {
     const ctx = new AudioContext()
-    if (token !== startToken || !props.active) {
-      void ctx.close().catch(() => {})
-      starting.value = false
-      return
-    }
     audio = ctx
     const src = ctx.createBufferSource(),
       buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
@@ -117,6 +115,7 @@ async function sound() {
     tune()
     wake()
   } catch {
+    if (token !== startToken) return
     closeAudio()
     error.value = '此浏览器未能打开音频'
   }

@@ -1,0 +1,18 @@
+{
+  "rest": {
+    "filter": "brightness(0.78)",
+    "edition": "none",
+    "titleY": 0
+  },
+  "hover": {
+    "filter": "brightness(1.1)",
+    "edition": "none",
+    "titleY": -4
+  },
+  "focus": {
+    "filter": "brightness(1.1)",
+    "edition": "none",
+    "titleY": -4
+  },
+  "activeEdition": "01  NIGHT POST"
+}

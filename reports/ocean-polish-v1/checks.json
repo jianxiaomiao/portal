@@ -1,0 +1,32 @@
+{
+  "playground/radio-start": {
+    "exit": 0,
+    "message": "PASS pending feedback, rapid cancel/restart, switch away before construction, stale resume rejection and mute"
+  },
+  "playground/selection": {
+    "exit": 0,
+    "message": "PASS eleven entrance demos, silent tuning and manual takeover, four fluid controls × 20"
+  },
+  "playground/ocean-lifecycle": {
+    "exit": 0,
+    "message": "PASS radio shutdown on selection and exit, silent return, dormant snow globe and type canvas"
+  },
+  "portal/ocean-delivery": {
+    "exit": 0,
+    "message": "PASS root and Pages subpath, real town sleep/resume, decoded bookshop weather and ocean art"
+  },
+  "playground/layout-initial": {
+    "exit": 1,
+    "message": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: {\"width\":1280,\"geometry\":{\"aligned\":true,\"higher\":true,\"fits\":false,\"row\":true},\"positions\":[[\"\",{\"x\":44.796875,\"y\":47,\"width\":177.4375,\"height\":32.25,\"top\":47,\"right\":222.234375,\"bottom\":79.25,\"left\":44.796875}],[\"\",{\"x\":44.8125,\"y\":-518.484375,\"width\":640,\"height\":77.40625,\"top\":-518.484375,\"right\":684.8125,\"bottom\":-441.078125,\"left\":44.8125}],[\"plate front\",{\"x\":51.203125,\"y\":-274.484375,\"width\":422.390625,\"height\":348,\"top\":-274.484375,\"right\":473.59375,\"bottom\":73.515625,\"left\":51.203125}],[\"plate\",{\"x\":852.6821899414062,\"y\":-343.3616638183594,\"width\":374.98419189453125,\"height\":315.3804931640625,\"top\":-343.3616638183594,\"right\":1227.6663818359375,\"bottom\":-27.981170654296875,\"left\":852.6821899414062}]]}\n    at file:///Users/xiaomiao/portal-ocean-integrated/tests/playground/layout.mjs:93:12\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.22.3"
+  },
+  "playground/layout": {
+    "exit": 0,
+    "consecutivePasses": 2,
+    "desktopSizes": [
+      1280,
+      1440,
+      1920
+    ],
+    "layoutsPerPass": 33
+  }
+}
