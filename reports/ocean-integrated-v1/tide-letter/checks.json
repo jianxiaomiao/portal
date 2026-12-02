@@ -1,0 +1,92 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "engine": "chromium",
+    "version": "158.0.8127.89",
+    "layout": {
+      "overflow": 0,
+      "visibleCards": 5,
+      "textClearance": 42,
+      "seamGap": 0,
+      "observersBeforeUnmount": 2,
+      "nodeCount": 61
+    },
+    "evidence": {
+      "01-first-sand": {
+        "waveX": 1452,
+        "rockRight": 247,
+        "crestOpacity": 1,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 236,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "02-incoming": {
+        "waveX": 754,
+        "rockRight": 254,
+        "crestOpacity": 1,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 236,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "03-impact": {
+        "waveX": 235,
+        "rockRight": 254,
+        "crestOpacity": 1,
+        "foam": 1,
+        "spray": 11,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 236,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "04-receding": {
+        "waveX": 237,
+        "rockRight": 254,
+        "crestOpacity": 0,
+        "foam": 0.0712448,
+        "spray": 0,
+        "bottleClip": "inset(0px 25.87% 0px 0px)",
+        "bottleX": 291,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "05-gifts": {
+        "waveX": 237,
+        "rockRight": 254,
+        "crestOpacity": 0,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "none",
+        "bottleX": 309,
+        "shells": "none",
+        "star": "none",
+        "active": true
+      },
+      "06-shallows": {
+        "waveX": 237,
+        "rockRight": 254,
+        "crestOpacity": 0,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "none",
+        "bottleX": 309,
+        "shells": "none",
+        "star": "none",
+        "active": true
+      }
+    },
+    "errors": [],
+    "observersAfterUnmount": 0
+  }
+]

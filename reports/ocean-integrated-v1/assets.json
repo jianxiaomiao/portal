@@ -1,0 +1,1603 @@
+[
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/cloud-bank-left-sm.webp",
+    "url": "/sky-voyage/cloud-bank-left-sm.webp",
+    "bytes": 6658,
+    "dimensions": [
+      300,
+      147
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "89de01459315736bf2d1f96655ee17f1bacb1fc2aaa679d39c18339474b3492b",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/cloud-bank-left.webp",
+    "url": "/sky-voyage/cloud-bank-left.webp",
+    "bytes": 18360,
+    "dimensions": [
+      620,
+      303
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "f67926575c0895db74364e202636ac1579fa683f1d5ebeb81fab2146b07dd2b6",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/cloud-bank-right-sm.webp",
+    "url": "/sky-voyage/cloud-bank-right-sm.webp",
+    "bytes": 6568,
+    "dimensions": [
+      300,
+      139
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "f22ec46fa6653a688b1c9c769b237f81e7b46ebe10c96552de00506da005af97",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/cloud-bank-right.webp",
+    "url": "/sky-voyage/cloud-bank-right.webp",
+    "bytes": 17060,
+    "dimensions": [
+      620,
+      287
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "0c9dc8839441d2a47a78a4d99bb0e9bb8a801c08de5427185bd286d9a7097be5",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/cloud-left-sm.webp",
+    "url": "/sky-voyage/cloud-left-sm.webp",
+    "bytes": 7406,
+    "dimensions": [
+      300,
+      157
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "e89e694aa0dc8f0fd8c2834b17149988137acfb7ffc4204585fca077035ebe09",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/cloud-left.webp",
+    "url": "/sky-voyage/cloud-left.webp",
+    "bytes": 18980,
+    "dimensions": [
+      620,
+      324
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "548c23ef081bd1a6946687935c69b6a28cce7dab1077afc01052081b1cc81dbb",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/cloud-middle-sm.webp",
+    "url": "/sky-voyage/cloud-middle-sm.webp",
+    "bytes": 7272,
+    "dimensions": [
+      300,
+      130
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "27ecc2296c1b4e2fb34e9ae39395441fe28a6ff8fce584bb07fbabafe90697aa",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/cloud-middle.webp",
+    "url": "/sky-voyage/cloud-middle.webp",
+    "bytes": 18214,
+    "dimensions": [
+      620,
+      268
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "9ef76228da94ce2be9b0baf5835aec2c86e409ac8495e9253dec1bc9418f77d3",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/cloud-right-sm.webp",
+    "url": "/sky-voyage/cloud-right-sm.webp",
+    "bytes": 7610,
+    "dimensions": [
+      300,
+      134
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "c2b4de444620482c5e495e48a29dbfd9e3f57ec9c024b49477ca0e2c26b64d83",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/cloud-right.webp",
+    "url": "/sky-voyage/cloud-right.webp",
+    "bytes": 18942,
+    "dimensions": [
+      620,
+      277
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "513aeb5b221fea07f7c63a82bf4a9e5ba2ec2861b090628ba7b6adbcddc91e39",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/gull-01-sm.webp",
+    "url": "/sky-voyage/gull-01-sm.webp",
+    "bytes": 4104,
+    "dimensions": [
+      96,
+      88
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "sha256": "3cb59814f4a4d6b45cdd0b133d92af4304ac3dd566438ea74c025e96502c5bd4",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/gull-01.webp",
+    "url": "/sky-voyage/gull-01.webp",
+    "bytes": 9186,
+    "dimensions": [
+      180,
+      165
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "329e4c4bbf7c71c842496388b428e9252bc5ceb81c6351b5fa672ea3b965aece",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/gull-02-sm.webp",
+    "url": "/sky-voyage/gull-02-sm.webp",
+    "bytes": 1850,
+    "dimensions": [
+      96,
+      26
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "4d1f3b01b57e5fe499a00c8d2ff99c8069f9ac25b9f6fcabd1463f660ac15d53",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/gull-02.webp",
+    "url": "/sky-voyage/gull-02.webp",
+    "bytes": 4198,
+    "dimensions": [
+      180,
+      49
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "76d40547274fae3fef834d0b52a42805275e48561eff1a3b757f156bfb1000c4",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/gull-03-sm.webp",
+    "url": "/sky-voyage/gull-03-sm.webp",
+    "bytes": 2630,
+    "dimensions": [
+      96,
+      46
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "33aecc1e1593ed04c23ba5f5e2667992adad1dd59dfa783bde922c75a16f9193",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/gull-03.webp",
+    "url": "/sky-voyage/gull-03.webp",
+    "bytes": 5886,
+    "dimensions": [
+      180,
+      87
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "5076348a87a7b594c94b1a09519c58e964357ad90ef9dc6aba8d5b4dec2bd6a6",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/gull-04-sm.webp",
+    "url": "/sky-voyage/gull-04-sm.webp",
+    "bytes": 3148,
+    "dimensions": [
+      71,
+      96
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "60b33f74c4a0e4cea91f45429f968d29dc65b740dd64b0e669ccfc301d761916",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/gull-04.webp",
+    "url": "/sky-voyage/gull-04.webp",
+    "bytes": 7032,
+    "dimensions": [
+      133,
+      180
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "430d7becd21aea25c17ee4a659cb0131ad7de5118ff29ae12ba0e4846f7b90c2",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/gull-05-sm.webp",
+    "url": "/sky-voyage/gull-05-sm.webp",
+    "bytes": 2456,
+    "dimensions": [
+      96,
+      49
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "d1c2ed418db8422a8cfa99798481a1b726e0894b1540c687b55f599016f18f60",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/gull-05.webp",
+    "url": "/sky-voyage/gull-05.webp",
+    "bytes": 5414,
+    "dimensions": [
+      180,
+      93
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "4dba3d77c5c6cd0ba69a414460e6f7bdf1ca784fbaa691318c85977e046d9765",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/gull-06-sm.webp",
+    "url": "/sky-voyage/gull-06-sm.webp",
+    "bytes": 2780,
+    "dimensions": [
+      96,
+      43
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "cf769b9a8ebd4a7b9ec8dbb2dd8ca9637a83e72f4d902516a7b10a7f0a9e85bf",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/gull-06.webp",
+    "url": "/sky-voyage/gull-06.webp",
+    "bytes": 6536,
+    "dimensions": [
+      180,
+      81
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "2adb4bcd70943cdf25f66eb5704c6b1422db9683e991a1df2f908802644b47a4",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/horizon-sm.webp",
+    "url": "/sky-voyage/horizon-sm.webp",
+    "bytes": 34252,
+    "dimensions": [
+      720,
+      156
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "d9f9b92c6afcfe371acc6041797c03f5f4fb612627b9a7c76f4a379b52ea4b9a",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/horizon.webp",
+    "url": "/sky-voyage/horizon.webp",
+    "bytes": 111244,
+    "dimensions": [
+      1440,
+      312
+    ],
+    "alpha": [
+      0,
+      253
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "a835101a8ec453ad1f037da5908414f78e4e07bc93c0c512c945dd6fb45f3c08",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/island-distant-sm.webp",
+    "url": "/sky-voyage/island-distant-sm.webp",
+    "bytes": 7720,
+    "dimensions": [
+      206,
+      101
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "57cc1ee931a7babc6e76e550fc00dbc0bf502312115af08e535a683592fbefb0",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/island-distant.webp",
+    "url": "/sky-voyage/island-distant.webp",
+    "bytes": 7720,
+    "dimensions": [
+      206,
+      101
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "57cc1ee931a7babc6e76e550fc00dbc0bf502312115af08e535a683592fbefb0",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/island-left-sm.webp",
+    "url": "/sky-voyage/island-left-sm.webp",
+    "bytes": 27892,
+    "dimensions": [
+      320,
+      260
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "a4c288ea800fe65174920e36634e765f70ea55b02f32e4e5480a70c9c8d2bb59",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/island-left.webp",
+    "url": "/sky-voyage/island-left.webp",
+    "bytes": 76792,
+    "dimensions": [
+      660,
+      536
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "b0ecf5b2eae61871adef365b21af620bfef02304266b8486b640c31e108de810",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/island-right-sm.webp",
+    "url": "/sky-voyage/island-right-sm.webp",
+    "bytes": 22166,
+    "dimensions": [
+      320,
+      229
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "e64f52d0d426c2562f0636222105a09af40b64ca3ded44cb28219accdea54022",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/island-right.webp",
+    "url": "/sky-voyage/island-right.webp",
+    "bytes": 47290,
+    "dimensions": [
+      597,
+      427
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "defc739993b48b8393b8f1c33852437ca017024f66236bd053e671e0fb2fad3b",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/island-small-sm.webp",
+    "url": "/sky-voyage/island-small-sm.webp",
+    "bytes": 26022,
+    "dimensions": [
+      320,
+      232
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "d651bbc5b3fa185fa77ae06286dc34f39ac1afb9419bb64ef3c9c1023e23ec97",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/island-small.webp",
+    "url": "/sky-voyage/island-small.webp",
+    "bytes": 36838,
+    "dimensions": [
+      449,
+      325
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "d0319933637b4d1182127a968a224181fa84525b45df905176270bf3932398e6",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/leaves-left-sm.webp",
+    "url": "/sky-voyage/leaves-left-sm.webp",
+    "bytes": 8848,
+    "dimensions": [
+      200,
+      127
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      10
+    ],
+    "sha256": "2b738a395025c5af866349a94bfd4a433dffcaf3e680e3665ced9570c70923ed",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/leaves-left.webp",
+    "url": "/sky-voyage/leaves-left.webp",
+    "bytes": 20160,
+    "dimensions": [
+      370,
+      235
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "50f670c87c7185cc5ecfe8e102920a4e97b0d6ddf3424e8f7b1c63ca8b39073d",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/leaves-right-sm.webp",
+    "url": "/sky-voyage/leaves-right-sm.webp",
+    "bytes": 8728,
+    "dimensions": [
+      200,
+      140
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "bc0973c564d82236090eba51468619cfa46d5c50a5bf2fdad916d191d2f61f7a",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/leaves-right.webp",
+    "url": "/sky-voyage/leaves-right.webp",
+    "bytes": 19306,
+    "dimensions": [
+      370,
+      259
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "399488615f05065bc37e957a44fc803b16eac65fe1fba5d997864b424f6487b5",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/palm-left-sm.webp",
+    "url": "/sky-voyage/palm-left-sm.webp",
+    "bytes": 8806,
+    "dimensions": [
+      200,
+      115
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "335e494a3381e8ecf2a4b49475c31eef118aa399d0fca44ba86fcaaa413b13cb",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/palm-left.webp",
+    "url": "/sky-voyage/palm-left.webp",
+    "bytes": 19436,
+    "dimensions": [
+      370,
+      213
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "179eeb8d69ef03ea0904150556b60f3861b02ee3ffff312343f7c21677e673ba",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/palm-right-sm.webp",
+    "url": "/sky-voyage/palm-right-sm.webp",
+    "bytes": 11608,
+    "dimensions": [
+      200,
+      185
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "e0f8f4b684aafc210bd62072f33896bc7affdc9034d87856345eb313d29bafc2",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "sky",
+    "file": "public/sky-voyage/palm-right.webp",
+    "url": "/sky-voyage/palm-right.webp",
+    "bytes": 26560,
+    "dimensions": [
+      370,
+      342
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "dfd0d0fdfe3ebd666247722748fbde7a3e7d418ef6294e524116f4acb47be962",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": false
+  },
+  {
+    "group": "tide",
+    "file": "public/coast/beach-rocks.webp",
+    "url": "/coast/beach-rocks.webp",
+    "bytes": 45298,
+    "dimensions": [
+      640,
+      330
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "8e9eb28ec5890bb737613be2c7d0fc9264206373a016ed59f5a54aefa17cb6e0",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "tide",
+    "file": "public/coast/message-bottle.webp",
+    "url": "/coast/message-bottle.webp",
+    "bytes": 14332,
+    "dimensions": [
+      248,
+      201
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "754ba6e6ecd76f4b7dade9ad157c4179a2df75560bc40150cada4c51ebf9c639",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "tide",
+    "file": "public/coast/seashells.webp",
+    "url": "/coast/seashells.webp",
+    "bytes": 13300,
+    "dimensions": [
+      218,
+      127
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "0a12aeb87482c625c7643aea34e0b72ac2d1a4b82397df383915cde4d551de29",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "tide",
+    "file": "public/coast/seaweed.webp",
+    "url": "/coast/seaweed.webp",
+    "bytes": 15288,
+    "dimensions": [
+      250,
+      239
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "8851753b2b13133afcc93975582bfb96696601c752e5e185decb6b88e110b48f",
+    "firstImageSnapshot": 2,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "tide",
+    "file": "public/coast/starfish.webp",
+    "url": "/coast/starfish.webp",
+    "bytes": 6666,
+    "dimensions": [
+      132,
+      122
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "1d3afd1d87e82f4eb29dbf427d9e2d1da91dae322cca34cb1ad03e5c80b1cb37",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "tide",
+    "file": "public/coast/wave-foam.webp",
+    "url": "/coast/wave-foam.webp",
+    "bytes": 47210,
+    "dimensions": [
+      1080,
+      327
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "84c706c3f299a277bc25a43648b96dccd60de4746ddce6df7390b474fdcd512c",
+    "firstImageSnapshot": 0,
+    "cold": true,
+    "observed": true
+  },
+  {
+    "group": "coral",
+    "file": "public/shallow-sea/coral-reef.webp",
+    "url": "/shallow-sea/coral-reef.webp",
+    "bytes": 87422,
+    "dimensions": [
+      660,
+      529
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "0629922df7159d62a405c2613f2a6105109d69b3f67b639dca1f28f822945369",
+    "firstImageSnapshot": 2,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "coral",
+    "file": "public/shallow-sea/manta-ray.webp",
+    "url": "/shallow-sea/manta-ray.webp",
+    "bytes": 17346,
+    "dimensions": [
+      400,
+      240
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "350f63f1830a766c7482ce8db52b2a389b3b70022c5a0531bcc7b33cf629d417",
+    "firstImageSnapshot": 2,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "coral",
+    "file": "public/shallow-sea/sea-turtle.webp",
+    "url": "/shallow-sea/sea-turtle.webp",
+    "bytes": 16628,
+    "dimensions": [
+      348,
+      240
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "12e58e1c42cb71ed4e7ab542649014080f4416875747498bef8ed06a708490b5",
+    "firstImageSnapshot": 2,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "coral",
+    "file": "public/shallow-sea/shallow-jellyfish.webp",
+    "url": "/shallow-sea/shallow-jellyfish.webp",
+    "bytes": 21760,
+    "dimensions": [
+      272,
+      181
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "991b3028b86ab291b01939c4cbd40f47341723d4d01abfface4200059bf7ecf8",
+    "firstImageSnapshot": 2,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "coral",
+    "file": "public/shallow-sea/tropical-fish-school.webp",
+    "url": "/shallow-sea/tropical-fish-school.webp",
+    "bytes": 34234,
+    "dimensions": [
+      520,
+      176
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "7340e216ca21a4c56c046691cafae0dcded48a8c9627cb613755b9602f70aae9",
+    "firstImageSnapshot": 2,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "shelf",
+    "file": "src/components/twilight/assets/blue-violet-jellyfish.webp",
+    "url": "/assets/blue-violet-jellyfish-ocRrcxQ6.webp",
+    "bytes": 56304,
+    "dimensions": [
+      440,
+      325
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "63734701c697d631004b11d97034ba732091d99e4eb0e5ee9f7532325469d77b",
+    "firstImageSnapshot": 3,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "shelf",
+    "file": "src/components/twilight/assets/continental-shelf-left.webp",
+    "url": "/assets/continental-shelf-left-CrR6KZia.webp",
+    "bytes": 96636,
+    "dimensions": [
+      840,
+      1018
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      34,
+      0,
+      0
+    ],
+    "sha256": "45fda5a52c7a3ac60081abf4b0fe78b59ebe5f6ff316d88a87e07b0e2845f79e",
+    "firstImageSnapshot": 3,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "shelf",
+    "file": "src/components/twilight/assets/continental-shelf-right.webp",
+    "url": "/assets/continental-shelf-right-DsbCpYnU.webp",
+    "bytes": 69392,
+    "dimensions": [
+      680,
+      786
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "a210747b4379a2aeda1beba184872b07c48e3e49d123da9f3d00bdd1d3e10d46",
+    "firstImageSnapshot": 3,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "shelf",
+    "file": "src/components/twilight/assets/distant-whale.webp",
+    "url": "/assets/distant-whale-CVzBExaW.webp",
+    "bytes": 67110,
+    "dimensions": [
+      1560,
+      532
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "c679dcd3a68efd73e0b07eabb534d9604e85b08e925ce2f1fd9c7310cad36f1c",
+    "firstImageSnapshot": 3,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "shelf",
+    "file": "src/components/twilight/assets/shipwreck.webp",
+    "url": "/assets/shipwreck-ByeVavxh.webp",
+    "bytes": 66864,
+    "dimensions": [
+      500,
+      362
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "bec2d6f5cf43938b09084bd6d42ae03f04e715b13e666e428afd05d77bac3342",
+    "firstImageSnapshot": 3,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "deep",
+    "file": "src/components/deep-sea/art/anglerfish.png",
+    "url": "/assets/anglerfish-DkfXIFq3.png",
+    "bytes": 249354,
+    "dimensions": [
+      600,
+      400
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "15a4b702456a51e81a5d145a5e3c56bc9670715f69df149d5c92d88c8c5750b5",
+    "firstImageSnapshot": 5,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "deep",
+    "file": "src/components/deep-sea/art/barreleye.png",
+    "url": "/assets/barreleye-BloWK7-m.png",
+    "bytes": 187452,
+    "dimensions": [
+      600,
+      400
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "1064cd529730b7e0bd426aa7da4b65a8bb911f1130f7cc159cc8b38ec9708acb",
+    "firstImageSnapshot": 5,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "deep",
+    "file": "src/components/deep-sea/art/dragonfish.png",
+    "url": "/assets/dragonfish-CjIyd5gE.png",
+    "bytes": 100761,
+    "dimensions": [
+      600,
+      256
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "ac648817840cecb23c5031faa31d5611079e6baa45c7717387aac317d68b06ef",
+    "firstImageSnapshot": 5,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "deep",
+    "file": "src/components/deep-sea/art/luminous-siphonophore.png",
+    "url": "/assets/luminous-siphonophore-CtXID58S.png",
+    "bytes": 256040,
+    "dimensions": [
+      548,
+      600
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "bcfee5cbc4229c992ea8f29eb36dbb3b6b1d9de7ec677b726793e1668dd9ed24",
+    "firstImageSnapshot": 5,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "deep",
+    "file": "src/components/deep-sea/art/paper.png",
+    "url": "/assets/paper-CwTkoGE0.png",
+    "bytes": 24325,
+    "dimensions": [
+      160,
+      160
+    ],
+    "alpha": [
+      2,
+      37
+    ],
+    "cornerAlpha": [
+      21,
+      14,
+      23,
+      14
+    ],
+    "sha256": "5a144a80e94da5080485fbef18dfc447d8e29c4763ae4ef2332984cd0029df6b",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "deep",
+    "file": "src/components/deep-sea/art/shelf.svg",
+    "url": "inline",
+    "bytes": 1004,
+    "dimensions": null,
+    "alpha": null,
+    "cornerAlpha": null,
+    "sha256": "d1e8d18bebb435bd5be3de895a18c5d36f8d860d5ff7a4589d379f1c32fa8b21",
+    "firstImageSnapshot": null,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "deep",
+    "file": "src/components/deep-sea/art/vampire-squid.png",
+    "url": "/assets/vampire-squid-sCIP6G_O.png",
+    "bytes": 320498,
+    "dimensions": [
+      600,
+      548
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "82ad2d5f2389ac6968644a750ea46db6e41b65ae2fcc8cbaa8220216e59b4ba7",
+    "firstImageSnapshot": 5,
+    "cold": false,
+    "observed": true
+  },
+  {
+    "group": "abyss",
+    "file": "public/abyss/05-the-unknown/abyss-gate.png",
+    "url": "/abyss/05-the-unknown/abyss-gate.png",
+    "bytes": 1894323,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "alpha": [
+      0,
+      254
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "a79a7a2ec25d0a25d06894de80255a07c042e39ee8b7d251907dacbdc6544979",
+    "firstImageSnapshot": 6,
+    "cold": false,
+    "observed": true,
+    "originalIdentical": true
+  },
+  {
+    "group": "abyss",
+    "file": "public/abyss/05-the-unknown/abyssal-lantern-bearer.png",
+    "url": "/abyss/05-the-unknown/abyssal-lantern-bearer.png",
+    "bytes": 1708561,
+    "dimensions": [
+      1774,
+      887
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "66f3c50b78cd15774b9e990a9e24fadd8587cb1cd60d970bd46cdea6d293b403",
+    "firstImageSnapshot": 6,
+    "cold": false,
+    "observed": true,
+    "originalIdentical": true
+  },
+  {
+    "group": "abyss",
+    "file": "public/abyss/05-the-unknown/nameless-whale.png",
+    "url": "/abyss/05-the-unknown/nameless-whale.png",
+    "bytes": 1181045,
+    "dimensions": [
+      2172,
+      724
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "c123aa2e86174b2f3335f1e5f84b4bfef9aa0831ec511b69a6a4dff743dc47fe",
+    "firstImageSnapshot": 6,
+    "cold": false,
+    "observed": true,
+    "originalIdentical": true
+  },
+  {
+    "group": "abyss",
+    "file": "public/abyss/05-the-unknown/star-sea-jellyfish.png",
+    "url": "/abyss/05-the-unknown/star-sea-jellyfish.png",
+    "bytes": 1548808,
+    "dimensions": [
+      1310,
+      1200
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "cornerAlpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha256": "8963ee2928701435e3b5514e499c338a948e254372b0f54592da917ba55cdf8a",
+    "firstImageSnapshot": 6,
+    "cold": false,
+    "observed": true,
+    "originalIdentical": true
+  }
+]

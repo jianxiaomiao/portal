@@ -1,0 +1,9 @@
+PASS 1440 {
+  overflow: 0,
+  entryGap: 0,
+  exitGap: 0,
+  schools: 3,
+  bubbles: 7,
+  toolbarHit: true,
+  decorationHit: 'none'
+}

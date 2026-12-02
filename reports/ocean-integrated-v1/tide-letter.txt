@@ -1,0 +1,8 @@
+PASS 1440 chromium {
+  overflow: 0,
+  visibleCards: 5,
+  textClearance: 42,
+  seamGap: 0,
+  observersBeforeUnmount: 2,
+  nodeCount: 61
+}

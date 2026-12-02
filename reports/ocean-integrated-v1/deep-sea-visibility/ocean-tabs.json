@@ -1,0 +1,44 @@
+[
+  {
+    "section": "#apps",
+    "target": ".coral-garden .sunlit",
+    "hidden": {
+      "hidden": true,
+      "state": "paused",
+      "time": 5.790000000432727
+    },
+    "resumed": {
+      "hidden": false,
+      "state": "running",
+      "time": 622.7710000012969
+    }
+  },
+  {
+    "section": "#process",
+    "target": ".twilight-jellies img",
+    "hidden": {
+      "hidden": true,
+      "state": "paused",
+      "time": 0
+    },
+    "resumed": {
+      "hidden": false,
+      "state": "running",
+      "time": 1032.080000000807
+    }
+  },
+  {
+    "section": "#lab",
+    "target": ".abyss-dust",
+    "hidden": {
+      "hidden": true,
+      "state": "paused",
+      "time": 2766.5559999999978
+    },
+    "resumed": {
+      "hidden": false,
+      "state": "running",
+      "time": 3086.3850000003195
+    }
+  }
+]

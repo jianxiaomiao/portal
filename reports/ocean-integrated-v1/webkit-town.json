@@ -1,0 +1,50 @@
+[
+  {
+    "build": "baseline",
+    "headless": true,
+    "version": "26.6",
+    "stage": "unsupported",
+    "message": [
+      "静态总览当前浏览器未能创建 WebGL 2 场景。可查看下方静态总览，或在支持 WebGL 2 的浏览器中重试。 重新加载 "
+    ],
+    "errors": [
+      "WebGL: context lost."
+    ]
+  },
+  {
+    "build": "integrated",
+    "headless": true,
+    "version": "26.6",
+    "stage": "unsupported",
+    "message": [
+      "静态总览当前浏览器未能创建 WebGL 2 场景。可查看下方静态总览，或在支持 WebGL 2 的浏览器中重试。 重新加载 "
+    ],
+    "errors": [
+      "WebGL: context lost."
+    ]
+  },
+  {
+    "build": "baseline",
+    "headless": false,
+    "version": "26.6",
+    "stage": "unsupported",
+    "message": [
+      "静态总览当前浏览器未能创建 WebGL 2 场景。可查看下方静态总览，或在支持 WebGL 2 的浏览器中重试。 重新加载 "
+    ],
+    "errors": [
+      "WebGL: context lost."
+    ]
+  },
+  {
+    "build": "integrated",
+    "headless": false,
+    "version": "26.6",
+    "stage": "unsupported",
+    "message": [
+      "静态总览当前浏览器未能创建 WebGL 2 场景。可查看下方静态总览，或在支持 WebGL 2 的浏览器中重试。 重新加载 "
+    ],
+    "errors": [
+      "WebGL: context lost."
+    ]
+  }
+]

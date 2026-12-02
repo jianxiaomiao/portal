@@ -1,0 +1,23 @@
+[libvpx @ 0x7fbd4d804900] v1.14.1
+Input #0, matroska,webm, from 'reports/ocean-integrated-v1/ocean-descent.webm':
+  Metadata:
+    creation_time   : 2026-12-02T09:07:31.348000Z
+    ENCODER         : Lavf61.1.100
+  Duration: 00:00:51.80, start: 0.000000, bitrate: 919 kb/s
+  Stream #0:0(eng): Video: vp8 (libvpx), yuv420p(tv, progressive), 1280x800, SAR 1:1 DAR 8:5, 25 fps, 25 tbr, 1k tbn (default)
+      Metadata:
+        ENCODER         : Lavc61.3.100 libvpx
+        DURATION        : 00:00:51.800000000
+[libvpx @ 0x7fbd4cf16840] v1.14.1
+Stream mapping:
+  Stream #0:0 -> #0:0 (vp8 (libvpx) -> png (native))
+Press [q] to stop, [?] for help
+Output #0, image2, to '/private/tmp/ocean-film-review/frame-%02d.png':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Stream #0:0(eng): Video: png, rgb24(pc, gbr/unknown/unknown, progressive), 400x250 [SAR 1:1 DAR 8:5], q=2-31, 200 kb/s, 0.33 fps, 0.33 tbn (default)
+      Metadata:
+        DURATION        : 00:00:51.800000000
+        encoder         : Lavc61.3.100 png
+frame=    1 fps=0.0 q=-0.0 size=N/A time=00:00:03.00 bitrate=N/A dup=0 drop=125 speed=   6x    frame=    3 fps=3.0 q=-0.0 size=N/A time=00:00:09.00 bitrate=N/A dup=0 drop=245 speed=8.97x    frame=    4 fps=2.7 q=-0.0 size=N/A time=00:00:12.00 bitrate=N/A dup=0 drop=360 speed=7.98x    frame=    6 fps=3.0 q=-0.0 size=N/A time=00:00:18.00 bitrate=N/A dup=0 drop=454 speed=8.96x    frame=    7 fps=2.8 q=-0.0 size=N/A time=00:00:21.00 bitrate=N/A dup=0 drop=571 speed=8.36x    frame=    9 fps=3.0 q=-0.0 size=N/A time=00:00:27.00 bitrate=N/A dup=0 drop=708 speed=8.95x    frame=   11 fps=3.1 q=-0.0 size=N/A time=00:00:33.00 bitrate=N/A dup=0 drop=846 speed=9.38x    frame=   13 fps=3.2 q=-0.0 size=N/A time=00:00:39.00 bitrate=N/A dup=0 drop=989 speed=9.69x    frame=   15 fps=3.3 q=-0.0 size=N/A time=00:00:45.00 bitrate=N/A dup=0 drop=1128 speed=9.94x    [out#0/image2 @ 0x7fbd4d904840] video:1376KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=   19 fps=3.9 q=-0.0 Lsize=N/A time=00:00:57.00 bitrate=N/A dup=0 drop=1277 speed=11.6x    

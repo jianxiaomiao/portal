@@ -1,0 +1,125 @@
+{
+  "before": [
+    "/",
+    "/sky-voyage/horizon.webp",
+    "/media-28f797640669/day-1280.webp",
+    "/sky-voyage/island-distant.webp",
+    "/assets/index-86kzHSvv.css",
+    "/sky-voyage/cloud-left.webp",
+    "/sky-voyage/cloud-right.webp",
+    "/sky-voyage/island-left.webp",
+    "/assets/index-CyxiGRaF.js",
+    "/sky-voyage/island-right.webp",
+    "/sky-voyage/cloud-bank-left.webp",
+    "/sky-voyage/cloud-bank-right.webp",
+    "/sky-voyage/leaves-right.webp",
+    "/sky-voyage/gull-01.webp",
+    "/sky-voyage/gull-02.webp",
+    "/sky-voyage/gull-03.webp",
+    "/sky-voyage/gull-05.webp",
+    "/sky-voyage/gull-06.webp",
+    "/assets/mount-BvH2hqCn.css",
+    "/assets/paper-CwTkoGE0.png",
+    "/assets/mount-CQmc0Byg.js",
+    "/assets/three-DvL9TaMe.js",
+    "/postcards/quay-day.webp",
+    "/postcards/market-dusk.webp",
+    "/postcards/reverse-night.webp",
+    "/postcards/residential-day.webp",
+    "/postcards/st-dusk.webp",
+    "/coast/seashells.webp",
+    "/coast/starfish.webp",
+    "/coast/beach-rocks.webp",
+    "/shallow-sea/tropical-fish-school.webp",
+    "/shallow-sea/manta-ray.webp",
+    "/shallow-sea/sea-turtle.webp",
+    "/shallow-sea/shallow-jellyfish.webp",
+    "/coast/seaweed.webp",
+    "/assets/blue-violet-jellyfish-ocRrcxQ6.webp",
+    "/shallow-sea/coral-reef.webp",
+    "/coast/wave-foam.webp",
+    "/coast/message-bottle.webp",
+    "/town-f2bad99c6b6f/NX.jpg",
+    "/town-f2bad99c6b6f/NC.jpg",
+    "/town-f2bad99c6b6f/FO.jpg",
+    "/town-f2bad99c6b6f/ST.jpg",
+    "/favicon.svg",
+    "/town-f2bad99c6b6f/Town.glb",
+    "/town-f2bad99c6b6f/layout.json"
+  ],
+  "after": [
+    "/",
+    "/sky-voyage/horizon.webp",
+    "/assets/index-uDZldah2.css",
+    "/media-28f797640669/day-1280.webp",
+    "/sky-voyage/island-distant.webp",
+    "/sky-voyage/cloud-left.webp",
+    "/sky-voyage/cloud-right.webp",
+    "/sky-voyage/island-left.webp",
+    "/sky-voyage/island-right.webp",
+    "/sky-voyage/cloud-bank-left.webp",
+    "/sky-voyage/cloud-bank-right.webp",
+    "/sky-voyage/leaves-right.webp",
+    "/sky-voyage/gull-01.webp",
+    "/sky-voyage/gull-02.webp",
+    "/sky-voyage/gull-03.webp",
+    "/sky-voyage/gull-05.webp",
+    "/sky-voyage/gull-06.webp",
+    "/assets/index-Ca1goO51.js",
+    "/assets/mount-BvH2hqCn.css",
+    "/assets/mount-D4IW_4AX.js",
+    "/assets/three-DvL9TaMe.js",
+    "/postcards/quay-day.webp",
+    "/postcards/market-dusk.webp",
+    "/postcards/reverse-night.webp",
+    "/postcards/residential-day.webp",
+    "/coast/seashells.webp",
+    "/postcards/st-dusk.webp",
+    "/coast/starfish.webp",
+    "/coast/beach-rocks.webp",
+    "/coast/message-bottle.webp",
+    "/coast/wave-foam.webp",
+    "/town-f2bad99c6b6f/NX.jpg",
+    "/town-f2bad99c6b6f/FO.jpg",
+    "/town-f2bad99c6b6f/NC.jpg",
+    "/town-f2bad99c6b6f/ST.jpg",
+    "/favicon.svg",
+    "/town-f2bad99c6b6f/Town.glb",
+    "/town-f2bad99c6b6f/layout.json"
+  ],
+  "deferred": [
+    {
+      "url": "/coast/seaweed.webp",
+      "bytes": 15288
+    },
+    {
+      "url": "/shallow-sea/coral-reef.webp",
+      "bytes": 87422
+    },
+    {
+      "url": "/shallow-sea/manta-ray.webp",
+      "bytes": 17346
+    },
+    {
+      "url": "/shallow-sea/sea-turtle.webp",
+      "bytes": 16628
+    },
+    {
+      "url": "/shallow-sea/shallow-jellyfish.webp",
+      "bytes": 21760
+    },
+    {
+      "url": "/shallow-sea/tropical-fish-school.webp",
+      "bytes": 34234
+    },
+    {
+      "url": "/assets/blue-violet-jellyfish-ocRrcxQ6.webp",
+      "bytes": 56304
+    },
+    {
+      "url": "/assets/paper-CwTkoGE0.png",
+      "bytes": 24325
+    }
+  ],
+  "bytes": 273307
+}

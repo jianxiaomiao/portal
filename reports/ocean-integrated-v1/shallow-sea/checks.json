@@ -1,0 +1,54 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "engine": "chromium",
+    "version": "158.0.8127.89",
+    "reloadY": 1745,
+    "layout": {
+      "overflow": 0,
+      "entryGap": 0,
+      "exitGap": 0,
+      "schools": 3,
+      "bubbles": 7,
+      "toolbarHit": true,
+      "decorationHit": "none"
+    },
+    "interaction": [
+      {
+        "name": "Nexus",
+        "destinations": [
+          "https://nexus.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/Nexus"
+        ]
+      },
+      {
+        "name": "FlowOps",
+        "destinations": [
+          "https://flowops.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/flowOps"
+        ]
+      },
+      {
+        "name": "NewCrisp",
+        "destinations": [
+          "https://chat.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/newCrisp"
+        ]
+      },
+      {
+        "name": "WebTsglxt",
+        "destinations": [
+          "https://github.com/jianxiaomiao/WebTsglxt"
+        ]
+      },
+      {
+        "name": "ReadFree",
+        "destinations": [
+          "https://github.com/jianxiaomiao/Read"
+        ]
+      }
+    ],
+    "errors": []
+  }
+]

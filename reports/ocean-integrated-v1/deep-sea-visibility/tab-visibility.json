@@ -1,0 +1,12 @@
+[
+  {
+    "hidden": true,
+    "running": "false",
+    "playback": "paused"
+  },
+  {
+    "hidden": false,
+    "running": "true",
+    "playback": "running"
+  }
+]

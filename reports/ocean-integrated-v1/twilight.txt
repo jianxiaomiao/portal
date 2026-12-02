@@ -1,0 +1,1 @@
+PASS desktop { frames: 240, fps: 60, p95ms: 16.8, over50ms: 0 }

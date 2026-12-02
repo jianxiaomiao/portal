@@ -1,0 +1,42 @@
+[
+  {
+    "root": "dist",
+    "files": 203,
+    "bytes": 47338148,
+    "html": [
+      "index.html",
+      "404.html",
+      "studio/index.html",
+      "explore/index.html",
+      "creative/index.html",
+      "systems/index.html",
+      "projects/webtsglxt/index.html",
+      "projects/readfree/index.html",
+      "projects/nexus/index.html",
+      "projects/newcrisp/index.html",
+      "projects/flowops/index.html"
+    ],
+    "reportsOrMovies": [],
+    "identicalEvidence": []
+  },
+  {
+    "root": "dist-pages",
+    "files": 203,
+    "bytes": 47340542,
+    "html": [
+      "index.html",
+      "404.html",
+      "studio/index.html",
+      "explore/index.html",
+      "creative/index.html",
+      "systems/index.html",
+      "projects/webtsglxt/index.html",
+      "projects/readfree/index.html",
+      "projects/nexus/index.html",
+      "projects/newcrisp/index.html",
+      "projects/flowops/index.html"
+    ],
+    "reportsOrMovies": [],
+    "identicalEvidence": []
+  }
+]
