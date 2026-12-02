@@ -196,6 +196,10 @@ aside {
   touch-action: none;
   cursor: grab;
 }
+/* The embedded town shares vertical gestures with the article. */
+@media (pointer: coarse) {
+  .compact .map-stage canvas { touch-action: pan-y !important; }
+}
 .map-stage canvas:active {
   cursor: grabbing;
 }
@@ -800,7 +804,7 @@ ul {
 @media(max-width:700px){.storytelling{grid-template-columns:1fr}.storytelling aside{max-height:none}.scene-caption{bottom:8px;right:8px;padding:6px 9px}.scene-caption strong{font-size:12px}}
 .tx-marker,.fo-marker {position:absolute;pointer-events:none;transform:translate(-50%,-115%);font:600 11px/1.4 monospace;filter:drop-shadow(0 2px 3px #253b3320)}
 .tx-marker {display:flex;gap:3px;color:#6c634c}.tx-marker span,.fo-marker{padding:5px 8px;border-radius:5px;background:#fffaf0;border:1px solid #c8baa0}
-.tx-marker.saved span,.fo-marker{color:#21594a;background:#ecf5ea;border:1px solid #89ae92}.tx-marker.saved{transform:translate(-50%,-85%);transition:transform .4s}
+.tx-marker.saved span,.fo-marker{color:#21594a;background:#ecf5ea;border:1px solid #89ae92}.tx-marker.saved{transform:translate(-50%,-85%);transition:transform .4s var(--ease-settle)}
 .fo-marker{font-size:10px;transform:translate(-45%,-185%)}
 
 .api-panel h2 {margin:6px 0}
@@ -851,7 +855,7 @@ ul {
 .app[data-theme=night] .theme-switch {background:#253a50;color:#ffe5ac}
 .header-actions > .perf-btn:last-child {border-color:transparent;background:transparent;color:#55665e}
 .skip-entry {position:absolute;z-index:3;top:14px;left:50%;transform:translateX(-50%);box-shadow:0 2px 9px #14261f24}
-.map-stage:has(.skip-entry) :is(.view-chip,.vehicle-view,.map-angles,.controls) {animation:arrival-hints 2s ease-out both}
+.map-stage:has(.skip-entry) :is(.view-chip,.vehicle-view,.map-angles,.controls) {animation:arrival-hints 2s var(--ease-settle) both}
 @keyframes arrival-hints {from{opacity:.12}to{opacity:1}}
 .app aside {background:#fffef9}
 .app .journey-buttons button {min-height:32px;line-height:1.3}

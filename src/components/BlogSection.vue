@@ -100,81 +100,83 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
         :style="{ '--level': index }"
         v-folder-size
       >
-        <div class="folder-tab">
-          <span>{{ post.tag }}</span>
-          <time :datetime="post.date">{{ post.date }}</time>
-        </div>
-        <div class="folder-cover">
-          <header class="folder-heading">
-            <h3>{{ post.title }}</h3>
-            <button v-if="post.linkedDemo" type="button" class="folder-jump"
-                    @click="emit('jumpDemo', post.linkedDemo)">
-              试玩关联软件 <span aria-hidden="true">↗</span>
-            </button>
-            <a v-else-if="post.slug === 'codeville-cloud-sea-and-shedding'" class="folder-jump"
-               href="#world">前往小镇 <span aria-hidden="true">↗</span></a>
-          </header>
+        <div class="folder-sheet">
+          <div v-arrive class="folder-tab">
+            <span>{{ post.tag }}</span>
+            <time :datetime="post.date">{{ post.date }}</time>
+          </div>
+          <div class="folder-cover">
+            <header class="folder-heading">
+              <h3>{{ post.title }}</h3>
+              <button v-if="post.linkedDemo" type="button" class="folder-jump"
+                      @click="emit('jumpDemo', post.linkedDemo)">
+                试玩关联软件 <span aria-hidden="true">↗</span>
+              </button>
+              <a v-else-if="post.slug === 'codeville-cloud-sea-and-shedding'" class="folder-jump"
+                 href="#world">前往小镇 <span aria-hidden="true">↗</span></a>
+            </header>
 
-          <div class="folder-paper">
-            <div class="folder-grid">
-              <!-- Left Editorial Archive Rail -->
-              <aside class="folder-meta-rail" aria-label="文章档案信息">
-                <div class="rail-issue">NO. {{ formatIndex(index) }}</div>
-                <dl class="rail-meta">
-                  <div>
-                    <dt>分类</dt>
-                    <dd>{{ post.tag }}</dd>
+            <div class="folder-paper">
+              <div class="folder-grid">
+                <!-- Left Editorial Archive Rail -->
+                <aside class="folder-meta-rail" aria-label="文章档案信息">
+                  <div class="rail-issue">NO. {{ formatIndex(index) }}</div>
+                  <dl class="rail-meta">
+                    <div>
+                      <dt>分类</dt>
+                      <dd>{{ post.tag }}</dd>
+                    </div>
+                    <div>
+                      <dt>日期</dt>
+                      <dd class="mono">{{ post.date }}</dd>
+                    </div>
+                    <div>
+                      <dt>阅读</dt>
+                      <dd class="mono">{{ post.readTime }}</dd>
+                    </div>
+                  </dl>
+                  <div class="rail-toc">
+                    <span class="rail-toc-title">CONTENTS</span>
+                    <ol>
+                      <li v-for="(section, sIdx) in post.sections" :key="section.heading">
+                        <span class="toc-num">{{ formatIndex(sIdx) }}</span>
+                        <span>{{ section.heading }}</span>
+                      </li>
+                    </ol>
                   </div>
-                  <div>
-                    <dt>日期</dt>
-                    <dd class="mono">{{ post.date }}</dd>
-                  </div>
-                  <div>
-                    <dt>阅读</dt>
-                    <dd class="mono">{{ post.readTime }}</dd>
-                  </div>
-                </dl>
-                <div class="rail-toc">
-                  <span class="rail-toc-title">CONTENTS</span>
-                  <ol>
-                    <li v-for="(section, sIdx) in post.sections" :key="section.heading">
-                      <span class="toc-num">{{ formatIndex(sIdx) }}</span>
-                      <span>{{ section.heading }}</span>
-                    </li>
-                  </ol>
-                </div>
-              </aside>
+                </aside>
 
-              <!-- Right Refined Article Content -->
-              <div class="folder-article">
-                <p class="folder-lead">{{ post.summary }}</p>
+                <!-- Right Refined Article Content -->
+                <div class="folder-article">
+                  <p class="folder-lead">{{ post.summary }}</p>
 
-                <div class="folder-passages">
-                  <section
-                    v-for="(section, sIdx) in post.sections"
-                    :key="section.heading"
-                    class="folder-passage"
-                  >
-                    <header class="passage-head">
-                      <span class="passage-num">{{ formatIndex(sIdx) }}</span>
-                      <h4>{{ section.heading }}</h4>
-                    </header>
-                    <p class="passage-body">
-                      <template v-for="(seg, i) in parseRichText(section.body)" :key="i">
-                        <code v-if="seg.code" class="inline-code">{{ seg.text }}</code>
-                        <template v-else>{{ seg.text }}</template>
-                      </template>
-                    </p>
-                    <aside v-if="section.callout" class="folder-callout">
-                      <span class="callout-label">NOTE · 实践笔记</span>
-                      <p class="callout-text">
-                        <template v-for="(seg, i) in parseRichText(section.callout)" :key="i">
+                  <div class="folder-passages">
+                    <section
+                      v-for="(section, sIdx) in post.sections"
+                      :key="section.heading"
+                      class="folder-passage"
+                    >
+                      <header class="passage-head">
+                        <span class="passage-num">{{ formatIndex(sIdx) }}</span>
+                        <h4>{{ section.heading }}</h4>
+                      </header>
+                      <p class="passage-body">
+                        <template v-for="(seg, i) in parseRichText(section.body)" :key="i">
                           <code v-if="seg.code" class="inline-code">{{ seg.text }}</code>
                           <template v-else>{{ seg.text }}</template>
                         </template>
                       </p>
-                    </aside>
-                  </section>
+                      <aside v-if="section.callout" class="folder-callout">
+                        <span class="callout-label">NOTE · 实践笔记</span>
+                        <p class="callout-text">
+                          <template v-for="(seg, i) in parseRichText(section.callout)" :key="i">
+                            <code v-if="seg.code" class="inline-code">{{ seg.text }}</code>
+                            <template v-else>{{ seg.text }}</template>
+                          </template>
+                        </p>
+                      </aside>
+                    </section>
+                  </div>
                 </div>
               </div>
             </div>
@@ -187,6 +189,7 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
 
 <style scoped>
 #blog {
+  background: linear-gradient(#f1eade, var(--pb-bg) 140px);
   padding-bottom: 0;
 }
 
@@ -205,7 +208,7 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color .2s var(--ease-settle), background-color .2s var(--ease-settle), border-color .2s var(--ease-settle);
 }
 
 .blog-tag-btn.active {
@@ -235,6 +238,8 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
 .blog-row[data-tag="AI Agent"] { --cover: #c9c3d8; --ink: #3e364e; }
 .blog-row[data-tag="三维与渲染"] { --cover: #afd2c4; --ink: #24463b; }
 .blog-row[data-tag="系统设计"] { --cover: #e5c796; --ink: #503d24; }
+
+.folder-sheet { display: flex; flex: 1; flex-direction: column; }
 
 .folder-tab {
   position: relative;
@@ -511,10 +516,44 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
   .blog-row {
     --stack-offset: calc(var(--level) * var(--lip));
     position: sticky;
-    top: min(var(--stack-offset), calc(100dvh - var(--folder-height)));
+    top: min(var(--stack-offset), calc(100svh - var(--folder-height, 100svh)));
   }
-  .folder-jump span { transition: transform .22s var(--ease-smooth); }
+  .folder-tab.motion-arrived { animation: file-tab-in 420ms var(--ease-settle) backwards; }
+  @supports (animation-timeline: view()) {
+    .folder-tab.motion-arrived {
+      animation-duration: auto;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 14%;
+    }
+  }
+  @keyframes file-tab-in {
+    from { transform: translateX(-12px); opacity: .72; }
+  }
+  .folder-jump span { transition: transform .22s var(--ease-settle); }
   .folder-jump:hover span { transform: translate3d(2px, -2px, 0); }
+}
+
+/* Pin only the visible sheet during the hand-off. On touch WebKit a stack of
+   tall sticky articles can repaint even while the reader is still in the gallery. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: contain 100% exit 100%) {
+    .blog-row {
+      position: relative;
+      top: auto;
+      isolation: isolate;
+      view-timeline: --folder block;
+      view-timeline-inset: var(--stack-offset) 0px;
+    }
+    .blog-row:not(:last-child) .folder-sheet {
+      animation: pass-folder auto linear both;
+      animation-timeline: --folder;
+      animation-range: contain 100% exit 100%;
+    }
+    @keyframes pass-folder {
+      to { transform: translate3d(0, min(var(--folder-height), calc(100svh - var(--stack-offset))), 0); }
+    }
+  }
 }
 
 @media (max-width: 860px) {

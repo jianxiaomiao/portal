@@ -33,12 +33,13 @@ export function mountVoyage(root: HTMLElement, path: SVGPathElement) {
     if (!entering) flock?.draw(reduced.matches ? 0 : progress)
     const offset = reduced.matches ? 0 : Math.min(height, y) * (mobile ? .55 : 1)
     for (const { node, depth } of layers) {
+      if (mobile && node.classList.contains('wide')) continue
       node.style.transform = offset ? 'translate3d(0,' + ((1 - depth) * offset).toFixed(2) + 'px,0)' : ''
     }
   }
 
   function schedule() {
-    if (frame || unavailable()) return
+    if (frame || unavailable() || reduced.matches) return
     if (!inView && (window.scrollY >= top + height || window.scrollY + innerHeight <= top)) return
     frame = requestAnimationFrame(paint)
   }

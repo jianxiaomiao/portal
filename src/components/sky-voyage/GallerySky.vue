@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { clamp01, observePassage, settle } from '../../passage'
 import VoyageSprite from './VoyageSprite.vue'
 
 const sky = ref<HTMLElement>()
@@ -7,37 +8,12 @@ let cleanup: (() => void) | undefined
 
 onMounted(() => {
   const layer = sky.value!
-  const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  let visible = false
-  let frame = 0
-
-  function paint() {
-    frame = 0
-    const box = layer.getBoundingClientRect()
-    const vh = document.documentElement.clientHeight
-    const entered = Math.min(1, Math.max(0, (vh - box.top) / vh))
-    const away = 1 - entered * entered * (3 - 2 * entered)
-    layer.style.setProperty('--away', String(away))
-    layer.style.setProperty('--depth', String(Math.min(1, Math.max(0, (vh - box.top) / (vh + box.height))) - .5))
-  }
-  function schedule() {
-    if (visible && !motion.matches && !frame) frame = requestAnimationFrame(paint)
-  }
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    schedule()
+  cleanup = observePassage(layer, ({ top, height, viewport, reduced }) => {
+    if (reduced) return
+    layer.style.setProperty('--away', (1 - settle((viewport - top) / viewport)).toFixed(4))
+    const depth = clamp01((viewport - top) / (viewport + height)) - .5
+    layer.style.setProperty('--depth', depth.toFixed(4))
   })
-  observer.observe(layer)
-  window.addEventListener('scroll', schedule, { passive: true })
-  window.addEventListener('resize', schedule)
-  motion.addEventListener('change', schedule)
-  cleanup = () => {
-    observer.disconnect()
-    cancelAnimationFrame(frame)
-    window.removeEventListener('scroll', schedule)
-    window.removeEventListener('resize', schedule)
-    motion.removeEventListener('change', schedule)
-  }
 })
 onBeforeUnmount(() => cleanup?.())
 </script>

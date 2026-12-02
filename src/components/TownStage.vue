@@ -7,6 +7,7 @@ import type { mountTown } from '../codeville/mount'
 const props = withDefaults(
   defineProps<{
     autoStart?: boolean
+    covered?: boolean
     compact?: boolean
   }>(),
   {
@@ -23,7 +24,7 @@ const paused = ref(false)
 const scrolling = ref(false)
 const offscreen = ref(false)
 const hidden = ref(false)
-const playbackPaused = computed(() => paused.value || scrolling.value || offscreen.value || hidden.value)
+const playbackPaused = computed(() => props.covered || paused.value || scrolling.value || offscreen.value || hidden.value)
 const ready = ref(false)
 const loadStatus = ref<TownLoadProgress | null>(null)
 const errorMsg = ref('')
@@ -200,7 +201,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: box-shadow 0.35s var(--ease-smooth);
+  transition: box-shadow 0.35s var(--ease-settle);
 }
 
 .town-topbar {
@@ -257,7 +258,7 @@ onBeforeUnmount(() => {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s var(--ease-settle);
 }
 
 .town-pill-btn:hover {
@@ -289,8 +290,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   opacity: 1;
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
+  transition: opacity 0.65s var(--ease-settle);
 }
 
 .town-poster.is-hidden {
@@ -331,7 +331,7 @@ onBeforeUnmount(() => {
   height: 7px;
   border-radius: 50%;
   background: #3d758c;
-  animation: bg-dot-pulse 1.4s ease-in-out infinite;
+  animation: bg-dot-pulse 1.4s var(--ease-tide) infinite;
 }
 
 @keyframes bg-dot-pulse {
@@ -376,7 +376,7 @@ onBeforeUnmount(() => {
   letter-spacing: 0.03em;
   cursor: pointer;
   box-shadow: 0 12px 30px rgba(27, 52, 66, 0.25);
-  transition: transform 0.25s var(--ease-smooth), background 0.2s ease;
+  transition: transform 0.25s var(--ease-settle), background 0.2s var(--ease-settle);
 }
 
 .town-launch-btn:hover {

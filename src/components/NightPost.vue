@@ -183,7 +183,7 @@ function drawPostcard() {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.2s var(--ease-settle), border-color 0.2s var(--ease-settle), color 0.2s var(--ease-settle), transform 0.2s var(--ease-settle);
 }
 .fresh:hover {
   background: #f5efe6;
@@ -219,8 +219,7 @@ function drawPostcard() {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transform-origin: center center;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-  will-change: transform, opacity;
+  transition: transform 0.28s var(--ease-settle), opacity 0.22s var(--ease-settle);
   backface-visibility: hidden;
 }
 .postcard.is-swapping {
@@ -228,7 +227,7 @@ function drawPostcard() {
   opacity: 0;
 }
 .postcard.is-stamping {
-  animation: card-thump 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: card-thump 260ms var(--ease-settle);
 }
 @keyframes card-thump {
   0% { transform: scale3d(1, 1, 1); }
@@ -253,7 +252,7 @@ function drawPostcard() {
 .mark, .aim { position: absolute; transform: translate3d(-50%, -50%, 0); width: 80px; height: 80px; border-radius: 50%; pointer-events: none; }
 .mark { color: #922d32; mix-blend-mode: multiply; }
 .ink { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; flex-direction: column;
-  border: 4px double currentColor; border-radius: inherit; transform: rotate(var(--tilt)); line-height: 1.22; will-change: transform, opacity; }
+  border: 4px double currentColor; border-radius: inherit; transform: rotate(var(--tilt)); line-height: 1.22; }
 .ink b { font-size: 11px; letter-spacing: .05em; }
 .ink strong { border-block: 1px solid; padding: 2px 0; margin-block: 3px; font: 700 10px/1 ui-monospace, monospace; }
 .ink small { font: 700 7px/1.2 ui-monospace, monospace; letter-spacing: .13em; }
@@ -264,7 +263,7 @@ function drawPostcard() {
   .aim.pressing { transform: translate3d(-50%, -50%, 0) scale3d(0.92, 0.92, 1); border-style: solid; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ink { animation: stamp-press 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .ink { animation: stamp-press 300ms var(--ease-settle); }
   @keyframes stamp-press {
     0% { opacity: 0.08; transform: rotate(var(--tilt)) scale3d(1.24, 1.24, 1); }
     42% { opacity: 1; transform: rotate(var(--tilt)) scale3d(0.92, 0.92, 1); }

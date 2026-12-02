@@ -83,7 +83,7 @@ watch(settled, (ready, _, onCleanup) => {
         </div>
 
         <div class="preloader-track">
-          <div class="preloader-bar" :style="{ width: progress + '%' }" />
+          <div class="preloader-bar" :style="{ transform: 'scaleX(' + progress / 100 + ')' }" />
         </div>
 
         <div class="preloader-label">
@@ -108,14 +108,14 @@ watch(settled, (ready, _, onCleanup) => {
 @media (scripting: none) { .preloader { display: none; } }
 
 .curtain { touch-action: none; }
-.curtain-leave-active { transition: transform 880ms cubic-bezier(.76, 0, .24, 1); }
+.curtain-leave-active { transition: transform var(--curtain-time) var(--ease-tide); }
 .curtain-leave-to { transform: translateY(-100%); }
 @media (prefers-reduced-motion: reduce) {
   .curtain-leave-active { transition: opacity 160ms linear; }
   .curtain-leave-to { transform: none; opacity: 0; }
   .preloader .drum-strip { transition: none; }
 }
-.entry-leave-active { transition: opacity 320ms ease-out; }
+.entry-leave-active { transition: opacity 320ms var(--ease-settle); }
 .entry-leave-to { opacity: 0; }
 
 .preloader-inner {
@@ -153,9 +153,6 @@ watch(settled, (ready, _, onCleanup) => {
 .drum-slot.hundreds {
   width: 0;
   opacity: 0;
-  transition:
-    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.32s ease;
 }
 
 .drum-slot.hundreds.show {
@@ -166,8 +163,7 @@ watch(settled, (ready, _, onCleanup) => {
 .drum-strip {
   display: flex;
   flex-direction: column;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  transition: transform 0.22s var(--ease-settle);
 }
 
 .drum-strip span {
@@ -186,18 +182,18 @@ watch(settled, (ready, _, onCleanup) => {
 .preloader-bar {
   height: 100%;
   background: #232120;
-  transition: width 90ms linear;
+  transform-origin: left;
+  transition: transform 100ms linear;
 }
 
 .preloader-label {
   font-size: 11px;
   letter-spacing: 0.26em;
   color: rgba(35, 33, 32, 0.54);
-  transition: color 0.35s ease, letter-spacing 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.35s var(--ease-settle);
 }
 
 .preloader.settled .preloader-label {
   color: #1b3442;
-  letter-spacing: 0.3em;
 }
 </style>

@@ -134,7 +134,7 @@ defineExpose({ reset })
           <strong>{{ quotaLeft }}/{{ quotaMax }}</strong>
         </div>
         <div class="nx-qtrack">
-          <div class="nx-qfill" :style="{ width: quotaPct + '%', background: quotaLeft === 0 ? '#c94a3f' : '#247b70' }" />
+          <div class="nx-qfill" :style="{ transform: 'scaleX(' + quotaPct / 100 + ')', background: quotaLeft === 0 ? '#c94a3f' : '#247b70' }" />
         </div>
         <button type="button" class="nx-rotate-btn" @click="rotateKey">↻ 轮换 Key 并重置配额</button>
       </div>
@@ -359,7 +359,7 @@ defineExpose({ reset })
 }
 .nx-qhead { display: flex; justify-content: space-between; font-size: 12px; }
 .nx-qtrack { height: 7px; border-radius: 999px; background: #eef2e8; overflow: hidden; }
-.nx-qfill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+.nx-qfill { height: 100%; border-radius: 999px; transform-origin: left; transition: transform 0.4s var(--ease-settle); }
 .nx-rotate-btn {
   padding: 6px;
   border-radius: 8px;
@@ -493,7 +493,7 @@ defineExpose({ reset })
   border-radius: 12px;
   background: #e6f2f0;
   border: 1px solid #b0d3ce;
-  animation: pbPopIn 0.3s var(--ease-bouncy);
+  animation: pbPopIn 0.3s var(--ease-spring);
 }
 .nx-shot-thumb {
   padding: 10px 12px;

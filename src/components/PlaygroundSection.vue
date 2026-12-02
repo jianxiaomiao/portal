@@ -494,9 +494,8 @@ onBeforeUnmount(() => {
   height: 0;
   opacity: 0;
   transition:
-    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.45s ease;
-  will-change: transform, opacity;
+    transform 0.68s var(--ease-settle),
+    opacity 0.45s var(--ease-settle);
 }
 
 .spotlight-beam.is-ready {
@@ -598,7 +597,7 @@ onBeforeUnmount(() => {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color .25s var(--ease-settle), background-color .25s var(--ease-settle), border-color .25s var(--ease-settle);
 }
 
 .exhibit-tab:hover {
@@ -623,7 +622,7 @@ onBeforeUnmount(() => {
   height: 6px;
   border-radius: 50%;
   background: rgba(255, 240, 214, 0.22);
-  transition: background-color 0.28s ease, box-shadow 0.28s ease;
+  transition: background-color 0.28s var(--ease-settle), box-shadow 0.28s var(--ease-settle);
 }
 
 .exhibit-tab.active .tab-lamp {
@@ -652,12 +651,11 @@ onBeforeUnmount(() => {
   flex-direction: column;
   justify-content: center;
   transition:
-    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.42s ease,
-    border-color 0.42s ease,
-    box-shadow 0.48s ease,
-    filter 0.42s ease;
-  will-change: transform, opacity;
+    transform 0.48s var(--ease-settle),
+    opacity 0.42s var(--ease-settle),
+    border-color 0.42s var(--ease-settle),
+    box-shadow 0.48s var(--ease-settle),
+    filter 0.42s var(--ease-settle);
   backface-visibility: hidden;
 }
 
@@ -723,7 +721,7 @@ onBeforeUnmount(() => {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  transition: background-color 0.2s var(--ease-settle), border-color 0.2s var(--ease-settle), color 0.2s var(--ease-settle), transform 0.2s var(--ease-settle), opacity 0.2s var(--ease-settle);
 }
 
 .mini-pill-btn:hover:not(:disabled) {
@@ -773,8 +771,7 @@ onBeforeUnmount(() => {
 .jitter-camera {
   position: relative;
   width: 204px;
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  transition: transform 0.62s var(--ease-settle);
   transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   backface-visibility: hidden;
 }
@@ -794,7 +791,7 @@ onBeforeUnmount(() => {
   border: 1px solid rgba(255, 240, 214, 0.12);
   background: #242220;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-  transition: border-color 0.35s ease, box-shadow 0.35s ease, background-color 0.35s ease;
+  transition: border-color 0.35s var(--ease-settle), box-shadow 0.35s var(--ease-settle), background-color 0.35s var(--ease-settle);
 }
 
 .jitter-mock.phase-live {
@@ -823,7 +820,7 @@ onBeforeUnmount(() => {
   height: 7px;
   border-radius: 50%;
   background: rgba(243, 237, 228, 0.35);
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  transition: background-color 0.3s var(--ease-settle), box-shadow 0.3s var(--ease-settle);
 }
 
 .jm-dot.live {
@@ -838,8 +835,7 @@ onBeforeUnmount(() => {
   color: #171615;
   font-size: 10.5px;
   font-weight: 700;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.32s ease, color 0.32s ease;
-  will-change: transform;
+  transition: transform 0.22s var(--ease-settle), background-color 0.32s var(--ease-settle), color 0.32s var(--ease-settle);
 }
 
 .jm-tag.pressed {
@@ -865,8 +861,7 @@ onBeforeUnmount(() => {
   border-radius: inherit;
   background: linear-gradient(90deg, #818cf8, #a5b4fc);
   transform-origin: left center;
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
-  will-change: transform;
+  transition: transform 0.62s var(--ease-settle), background 0.3s var(--ease-settle);
 }
 
 .jm-fill.live {
@@ -889,8 +884,7 @@ onBeforeUnmount(() => {
   pointer-events: none;
   opacity: 0;
   transform: translate3d(52px, 42px, 0) scale3d(0.9, 0.9, 1);
-  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
-  will-change: transform, opacity;
+  transition: transform 0.44s var(--ease-settle), opacity 0.24s var(--ease-settle);
 }
 
 .jitter-cursor.phase-cursor {
@@ -922,7 +916,7 @@ onBeforeUnmount(() => {
 }
 
 .jitter-cursor.phase-press .cursor-ripple {
-  animation: cursor-ping 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: cursor-ping 360ms var(--ease-settle) forwards;
 }
 
 @keyframes cursor-ping {
@@ -940,7 +934,7 @@ onBeforeUnmount(() => {
 }
 
 .jitter-timeline span {
-  transition: color 0.28s ease;
+  transition: color 0.28s var(--ease-settle);
 }
 
 .jitter-timeline span.on {
@@ -958,11 +952,11 @@ onBeforeUnmount(() => {
   display: inline-block;
   font-size: 13px;
   line-height: 1;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.25s var(--ease-settle);
 }
 
 .like-heart.pop {
-  animation: heart-pop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: heart-pop 420ms var(--ease-settle);
 }
 
 @keyframes heart-pop {
@@ -988,8 +982,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: #fb7185;
   transform: translate3d(-50%, -50%, 0);
-  animation: spark-fly 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
+  animation: spark-fly 560ms var(--ease-settle) forwards;
 }
 
 .spark:nth-child(2n) { background: #fcd34d; width: 4px; height: 4px; }
@@ -1027,7 +1020,6 @@ onBeforeUnmount(() => {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
-  will-change: transform;
   backface-visibility: hidden;
 }
 
@@ -1064,7 +1056,6 @@ onBeforeUnmount(() => {
   left: 50%;
   top: 42%;
   border-radius: 50%;
-  will-change: transform, opacity;
 }
 
 .celestial.sun {

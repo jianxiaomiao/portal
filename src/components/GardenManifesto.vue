@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { observePassage, settle } from '../passage'
 import { href } from '../catalog'
 import { SITE_PROFILE } from '../config/projects'
 
@@ -19,59 +20,43 @@ onMounted(() => {
   const band = section.value!, title = heading.value!
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const mouse = matchMedia('(hover: hover) and (pointer: fine)')
-  let frame = 0, visible = false
+  const field = band.querySelector<HTMLElement>('.stamp-field')!
+  const inkLength = lines.join('').length
+  const stop = observePassage(title, ({ top, height, viewport, reduced }) => {
+    if (reduced) return
+    const entered = (viewport - top) / (viewport * .58)
+    const ink = settle(entered)
+    title.style.setProperty('--ink', (ink * inkLength).toFixed(3))
+    field.style.setProperty('--color', ink.toFixed(3))
+    const depth = (top + height / 2 - viewport / 2) / (viewport * .72)
+    field.style.setProperty('--travel', Math.min(1, Math.max(-1, depth)).toFixed(4))
+  })
+  band.classList.add('garden-ready')
 
-  function paint() {
+  let frame = 0, x = 0, y = 0
+  function applyPointer() {
     frame = 0
-    const box = title.getBoundingClientRect()
-    const center = box.top + box.height / 2
-    const h = document.documentElement.clientHeight
-    // Fill from the moment the heading enters until its top reaches mid-screen.
-    const ink = Math.max(0, Math.min(1, (h - box.top) / (h * .5)))
-    title.style.setProperty('--ink', String(ink * lines.join('').length))
-    const depth = Math.max(-1, Math.min(1, (center - h / 2) / (h * .72)))
-    band.style.setProperty('--travel', depth.toFixed(4))
-  }
-  function schedule() {
-    if (visible && !reduce.matches && !frame) frame = requestAnimationFrame(paint)
+    field.style.setProperty('--mx', x.toFixed(3))
+    field.style.setProperty('--my', y.toFixed(3))
   }
   function centerPointer() {
-    band.style.setProperty('--mx', '0')
-    band.style.setProperty('--my', '0')
+    cancelAnimationFrame(frame)
+    x = y = 0
+    applyPointer()
   }
   function steer(e: PointerEvent) {
     if (e.pointerType !== 'mouse' || !mouse.matches || reduce.matches) return
-    band.style.setProperty('--mx', String(2 * e.clientX / innerWidth - 1))
-    band.style.setProperty('--my', String(2 * e.clientY / innerHeight - 1))
+    x = 2 * e.clientX / innerWidth - 1
+    y = 2 * e.clientY / innerHeight - 1
+    if (!frame) frame = requestAnimationFrame(applyPointer)
   }
-  function sync() {
-    if (reduce.matches) centerPointer()
-    schedule()
-  }
-
-  paint()
-  band.classList.add('garden-ready')
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    if (visible) paint()
-  })
-  observer.observe(band)
-  const resize = new ResizeObserver(schedule)
-  resize.observe(band)
-  window.addEventListener('scroll', schedule, { passive: true })
-  window.addEventListener('resize', schedule)
-  window.addEventListener('pageshow', schedule)
-  reduce.addEventListener('change', sync)
+  reduce.addEventListener('change', centerPointer)
   band.addEventListener('pointermove', steer, { passive: true })
   band.addEventListener('pointerleave', centerPointer)
   cleanup = () => {
+    stop()
     cancelAnimationFrame(frame)
-    observer.disconnect()
-    resize.disconnect()
-    reduce.removeEventListener('change', sync)
-    window.removeEventListener('scroll', schedule)
-    window.removeEventListener('resize', schedule)
-    window.removeEventListener('pageshow', schedule)
+    reduce.removeEventListener('change', centerPointer)
     band.removeEventListener('pointermove', steer)
     band.removeEventListener('pointerleave', centerPointer)
   }
@@ -87,7 +72,10 @@ onBeforeUnmount(() => cleanup?.())
              :class="'stamp-' + stamp.scene" :style="{ '--depth': stamp.depth }">
           <div class="stamp-mount">
             <figure class="postage-stamp">
-              <img :src="href('postcards/' + stamp.scene + '.webp')" alt="" loading="lazy" decoding="async">
+              <div class="stamp-print">
+                <img :src="href('postcards/' + stamp.scene + '.webp')" alt="" loading="lazy" decoding="async">
+                <img class="proof" :src="href('postcards/' + stamp.scene + '.webp')" alt="" loading="lazy" decoding="async">
+              </div>
               <figcaption><span>{{ stamp.label }}</span><small>CODEVILLE</small></figcaption>
             </figure>
           </div>
@@ -114,7 +102,7 @@ onBeforeUnmount(() => cleanup?.())
 <style scoped>
 .manifesto-band {
   position: relative; overflow: clip; background: var(--pb-bg); color: #302b24;
-  border-bottom: 1px solid #31282014;
+
   --travel: 0; --mx: 0; --my: 0; --drift: 82px;
 }
 .manifesto-inner {
@@ -152,6 +140,8 @@ onBeforeUnmount(() => cleanup?.())
     radial-gradient(circle at 50% 0, transparent 2.1px, #000 2.65px) top / 9px 5px repeat-x,
     radial-gradient(circle at 50% 100%, transparent 2.1px, #000 2.65px) bottom / 9px 5px repeat-x;
 }
+.stamp-print { position: relative; }
+.postage-stamp img.proof { display: none; }
 .postage-stamp img {
   display: block; width: 100%; aspect-ratio: var(--ratio, 1.6); object-fit: cover;
   border: 1px solid currentColor; padding: 2px;
@@ -166,6 +156,10 @@ onBeforeUnmount(() => cleanup?.())
 .stamp-st-dusk { right: 15%; bottom: 8%; --size: clamp(126px, 11.5vw, 166px); --angle: -6deg; --stock: #f5e5cd; --print: #805c42; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .garden-ready .postage-stamp img.proof {
+    display: block; position: absolute; inset: 0; filter: grayscale(1) sepia(.4);
+    opacity: clamp(0, calc(1.25 - var(--color, 1) * 1.65 - var(--depth) * .18), 1);
+  }
   .garden-ready .ink-run { color: transparent; -webkit-text-stroke: .7px #968b7e; }
   .garden-ready .ink-run::after {
     content: attr(data-text); position: absolute; inset: 0; color: #302b24; -webkit-text-stroke: 0;
@@ -175,7 +169,7 @@ onBeforeUnmount(() => cleanup?.())
   .stamp-mount {
     transform: translate3d(calc(var(--mx) * var(--depth) * -19px), calc(var(--my) * var(--depth) * -13px), 0)
       rotate(calc(var(--angle) + var(--mx) * var(--depth) * 2deg));
-    transition: transform 320ms cubic-bezier(.2,.7,.25,1);
+    transition: transform 320ms var(--ease-settle);
   }
 }
 @media (max-width: 900px) {

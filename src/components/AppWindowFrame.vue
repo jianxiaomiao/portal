@@ -136,7 +136,7 @@ const expanded = ref(false)
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.18s ease;
+  transition: background 0.18s var(--ease-settle);
 }
 
 .win-action:hover {

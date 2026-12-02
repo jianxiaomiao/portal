@@ -44,11 +44,12 @@ export function createFlock(root: HTMLElement, path: SVGPathElement, width: numb
     if (scroll >= .35) bases = holds
   }
   function enter(elapsed: number) {
+    const easing = getComputedStyle(root).getPropertyValue('--ease-settle').trim()
     animations = nodes.map((node, i) => {
       const slot = formation[i]
       const frames = Array.from({ length: 33 }, (_, k) => ({ transform: pose(i, slot.hold * k / 32) }))
       const animation = node.animate(frames, {
-        duration: slot.duration, delay: slot.delay, easing: 'cubic-bezier(.27,.64,.27,1)', fill: 'both',
+        duration: slot.duration, delay: slot.delay, easing, fill: 'both',
       })
       animation.currentTime = elapsed
       return animation

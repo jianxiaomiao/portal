@@ -79,7 +79,7 @@ defineExpose({ reset })
 
 .iframe-loading > * {
   opacity: 0;
-  animation: loading-reveal 0.28s ease 0.55s forwards;
+  animation: loading-reveal 0.28s var(--ease-settle) 0.55s forwards;
 }
 
 .spinner {
@@ -88,7 +88,7 @@ defineExpose({ reset })
   border-radius: 50%;
   border: 2.5px solid rgba(79, 70, 229, 0.18);
   border-top-color: #3f4b6e;
-  animation: loading-reveal 0.28s ease 0.55s forwards, spin 0.8s linear 0.55s infinite;
+  animation: loading-reveal 0.28s var(--ease-settle) 0.55s forwards, spin 0.8s linear 0.55s infinite;
 }
 
 @keyframes loading-reveal {

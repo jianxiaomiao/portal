@@ -86,7 +86,7 @@ onBeforeUnmount(() => cleanup?.())
   .voyage[data-state="INITIAL"] .gull { visibility: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .scenery picture { animation: scenery-arrive 600ms ease-out backwards; }
+  .scenery picture { animation: scenery-arrive 600ms var(--ease-settle) backwards; }
   .island-left { --slide: -102%; }
   .island-right { --slide: 108%; }
   .island-left picture { animation-delay: 200ms; animation-duration: 1220ms; }
@@ -95,7 +95,6 @@ onBeforeUnmount(() => cleanup?.())
   .cloud-bank-left picture { animation-delay: 1000ms; animation-duration: 1150ms; }
   .cloud-bank-right picture { animation-delay: 1160ms; animation-duration: 1170ms; }
   .leaves-right picture { animation-delay: 1350ms; animation-duration: 1250ms; }
-  .scenery picture { animation-timing-function: cubic-bezier(.22,.74,.24,1); }
 }
 .arrived .scenery picture { animation: none; }
 .paused .scenery picture { animation-play-state: paused; }

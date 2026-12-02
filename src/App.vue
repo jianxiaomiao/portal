@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { observePassage, settle } from './passage'
 import { vArrive } from './arrive'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import SkyVoyageScene from './components/sky-voyage/SkyVoyageScene.vue'
@@ -128,37 +129,26 @@ function openMilestone(target: ProjectId | 'world') {
   jumpToDemo(target)
 }
 
-// 01 · Plan A Gallery Frame Expansion & Masthead Exit (scroll 0 -> 200px expand, exit before town reaches header)
-const heroExpand = ref(0)
-const navExited = ref(false)
-const navMerged = computed(() => heroExpand.value > 0.72)
 const townWrapRef = ref<HTMLElement | null>(null)
-let heroRaf = 0
-
-function syncHeroScroll() {
-  heroRaf = 0
-  if (typeof window === 'undefined') return
-  const y = Math.max(0, window.scrollY)
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  // Finish expansion early (within 0 -> 100px) well before the #world / #garden seam enters view
-  heroExpand.value = reduced ? 1 : Math.min(1, y / 100)
-  const townTop = townWrapRef.value?.getBoundingClientRect().top
-  const touchingTown = townTop !== undefined && townTop <= 88
-  navExited.value = touchingTown || y > Math.min(340, window.innerHeight * 0.4)
-}
-
-function onHeroScroll() {
-  if (!heroRaf) {
-    heroRaf = requestAnimationFrame(syncHeroScroll)
-  }
-}
+const skyFrame = ref<HTMLElement | null>(null)
+const navExited = ref(false)
+const navMerged = ref(false)
+let stopHero: (() => void) | undefined
 
 onMounted(() => {
-  if (typeof window === 'undefined') return
-  syncHeroScroll()
-  window.addEventListener('scroll', onHeroScroll, { passive: true })
-  window.addEventListener('resize', onHeroScroll, { passive: true })
-
+  if (townWrapRef.value && skyFrame.value) {
+    const frame = skyFrame.value
+    let lastExpand = -1
+    stopHero = observePassage(townWrapRef.value, ({ y, top, viewport, reduced }) => {
+      const expand = reduced ? 1 : settle(y / 144)
+      if (expand !== lastExpand) {
+        frame.style.setProperty('--expand', String(expand))
+        lastExpand = expand
+      }
+      navMerged.value = expand > .72
+      navExited.value = top <= 88 || y > Math.min(340, viewport * .4)
+    })
+  }
   if (!processRef.value) return
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
     processVisible.value = true
@@ -181,11 +171,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  if (typeof window !== 'undefined') {
-    window.removeEventListener('scroll', onHeroScroll)
-    window.removeEventListener('resize', onHeroScroll)
-    if (heroRaf) cancelAnimationFrame(heroRaf)
-  }
+  stopHero?.()
   processObserver?.disconnect()
 })
 </script>
@@ -217,7 +203,6 @@ onBeforeUnmount(() => {
       <section
         id="world"
         class="sky-hero"
-        :style="{ '--expand': heroExpand }"
       >
         <!-- Frameless Editorial Slogan Masthead (keeps .pb-nav-wrap for ProjectSelector) -->
         <header
@@ -255,7 +240,7 @@ onBeforeUnmount(() => {
         </header>
 
         <!-- GPU-Composited Expanding Sky Canvas Frame -->
-        <div class="sky-frame">
+        <div ref="skyFrame" class="sky-frame">
           <SkyVoyageScene v-if="route === '/'" :waiting="homeCovered" />
 
           <div class="pb-shell sky-hero-body">
@@ -266,7 +251,7 @@ onBeforeUnmount(() => {
             <div ref="townWrapRef" class="sky-town-wrap">
               <span class="town-wake lower" aria-hidden="true"></span>
               <span class="town-wake upper" aria-hidden="true"></span>
-              <TownStage :auto-start="route === '/'" :compact="true" @load-progress="updateEntry" />
+              <TownStage :auto-start="route === '/'" :covered="route === '/' && !!entry" :compact="true" @load-progress="updateEntry" />
             </div>
 
             <!-- Restrained Editorial Caption Below Town -->
@@ -410,7 +395,6 @@ onBeforeUnmount(() => {
 
 /* ==================== 01. PLAN A GALLERY FRAME EXPANSION + SLOGAN MASTHEAD ==================== */
 .sky-hero {
-  --expand: 0;
   --nav-h: 68px;
   --frame-inset: 24px;
   position: relative;
@@ -433,13 +417,12 @@ onBeforeUnmount(() => {
   padding-bottom: 48px;
   background: var(--voyage-sky);
   clip-path: inset(
-    calc((1 - var(--expand)) * var(--nav-h))
-    calc((1 - var(--expand)) * var(--frame-inset))
-    calc((1 - var(--expand)) * 12px)
-    calc((1 - var(--expand)) * var(--frame-inset))
-    round calc((1 - var(--expand)) * 24px)
+    calc((1 - var(--expand, 0)) * var(--nav-h))
+    calc((1 - var(--expand, 0)) * var(--frame-inset))
+    calc((1 - var(--expand, 0)) * 12px)
+    calc((1 - var(--expand, 0)) * var(--frame-inset))
+    round calc((1 - var(--expand, 0)) * 24px)
   );
-  will-change: clip-path;
   transform: translateZ(0);
   backface-visibility: hidden;
 }
@@ -467,9 +450,8 @@ onBeforeUnmount(() => {
   align-items: center;
   background: transparent;
   transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.32s ease;
-  will-change: transform, opacity;
+    transform 0.42s var(--ease-settle),
+    opacity 0.32s var(--ease-settle);
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
 }
@@ -502,7 +484,7 @@ onBeforeUnmount(() => {
   font-weight: 900;
   letter-spacing: 0.08em;
   color: #182026;
-  transition: color 0.28s ease;
+  transition: color 0.28s var(--ease-settle);
 }
 
 .ed-slogan {
@@ -513,7 +495,7 @@ onBeforeUnmount(() => {
   letter-spacing: 0.1em;
   color: rgba(24, 32, 38, 0.78);
   white-space: nowrap;
-  transition: color 0.28s ease;
+  transition: color 0.28s var(--ease-settle);
 }
 
 .ed-slogan-dot {
@@ -541,7 +523,7 @@ onBeforeUnmount(() => {
   color: #182026;
   font-size: 12px;
   font-weight: 600;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.2s var(--ease-settle), border-color 0.2s var(--ease-settle), transform 0.2s var(--ease-settle);
 }
 
 .ed-nav-pill:hover {
@@ -583,7 +565,7 @@ onBeforeUnmount(() => {
   max-width: 960px;
   margin-inline: auto;
   --tide-period: 8s;
-  --tide-ease: cubic-bezier(.45, 0, .35, 1);
+  --tide-ease: var(--ease-tide);
   --lift: -6px;
   --dip: 4px;
 }
@@ -593,13 +575,13 @@ onBeforeUnmount(() => {
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .ed-page[data-route="/"] .sky-hero-body { animation: lift-home 880ms cubic-bezier(.22,.74,.24,1); }
+  .ed-page[data-route="/"] .sky-hero-body { animation: lift-home var(--curtain-time) var(--ease-settle); }
   .ed-page .home-covered .sky-watermark, .ed-page .home-covered .sky-town-wrap,
   .ed-page[data-route="/"] .home-covered .sky-hero-body { animation-play-state: paused; }
-  @keyframes lift-home { from { translate: 0 32px; } to { translate: 0 0; } }
+  @keyframes lift-home { from { translate: 0 clamp(12px, 2vw, 26px); } to { translate: 0 0; } }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sky-watermark, .sky-town-wrap { animation: voyage-subject 540ms ease-out; }
+  .sky-watermark, .sky-town-wrap { animation: voyage-subject 540ms var(--ease-settle); }
   @keyframes voyage-subject { from { opacity: 0; } to { opacity: 1; } }
 }
 .town-wake {
@@ -683,7 +665,7 @@ onBeforeUnmount(() => {
 /* ==================== 03. RESTRAINED BRAND THEATER ==================== */
 .theater-band {
   position: relative;
-  background: var(--voyage-sky);
+  background: linear-gradient(var(--pb-bg), transparent clamp(64px, 16svh, 160px)), var(--voyage-sky);
   padding-block: 68px;
 }
 .theater-band > .pb-shell { position: relative; }
@@ -701,7 +683,6 @@ onBeforeUnmount(() => {
 .wbar {
   flex: 1;
   transform: scale3d(0, 1, 1);
-  will-change: transform;
   backface-visibility: hidden;
 }
 .wbar.b1 { background: #d4e6ef; }
@@ -709,16 +690,14 @@ onBeforeUnmount(() => {
 .wbar.b3 { background: #efe7da; }
 
 .wipe-overlay.wipe-active .wbar {
-  animation: edWipeBar 0.68s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+  animation: edWipeBar 0.68s var(--ease-tide) forwards;
 }
 .wipe-overlay.wipe-active .wbar.b2 { animation-delay: 0.05s; }
 .wipe-overlay.wipe-active .wbar.b3 { animation-delay: 0.1s; }
 
 /* ==================== 04. SWISS GANTT PROCESS ==================== */
 .process-band {
-  background: var(--pb-bg);
-  border-top: 1px solid rgba(35, 33, 32, 0.08);
-  border-bottom: 1px solid rgba(35, 33, 32, 0.08);
+  background: linear-gradient(to bottom, var(--pb-bg) 70%, #f1eade);
   padding-block: 64px;
   overflow: hidden;
 }
@@ -747,7 +726,7 @@ onBeforeUnmount(() => {
 .gantt-col {
   position: relative;
   padding: 6px 12px 12px;
-  transition: color 0.28s var(--ease-smooth);
+  transition: color 0.28s var(--ease-settle);
 }
 
 /* Vertical dashed guide lines: scroll-in draws top->bottom, scroll-out retracts upward */
@@ -761,11 +740,10 @@ onBeforeUnmount(() => {
   border-left: 1px dashed rgba(35, 33, 32, 0.16);
   transform-origin: top center;
   transform: scale3d(1, 0, 1);
-  will-change: transform;
   backface-visibility: hidden;
   transition:
-    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) 140ms,
-    border-color 0.28s ease;
+    transform 0.38s var(--ease-settle) 140ms,
+    border-color 0.28s var(--ease-settle);
   pointer-events: none;
 }
 
@@ -779,22 +757,21 @@ onBeforeUnmount(() => {
   border-right: 1px dashed rgba(35, 33, 32, 0.16);
   transform-origin: top center;
   transform: scale3d(1, 0, 1);
-  will-change: transform;
   backface-visibility: hidden;
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) 140ms;
+  transition: transform 0.38s var(--ease-settle) 140ms;
   pointer-events: none;
 }
 
 .gantt-wrap.is-visible .gantt-col::before {
   transform: scale3d(1, 1, 1);
   transition:
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--col-idx) * 55ms),
-    border-color 0.28s ease;
+    transform 0.55s var(--ease-settle) calc(var(--col-idx) * 55ms),
+    border-color 0.28s var(--ease-settle);
 }
 
 .gantt-wrap.is-visible .gantt-col:last-child::after {
   transform: scale3d(1, 1, 1);
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 220ms;
+  transition: transform 0.55s var(--ease-settle) 220ms;
 }
 
 .gantt-col.is-active {
@@ -833,12 +810,11 @@ onBeforeUnmount(() => {
   cursor: pointer;
   overflow: hidden;
   transform: translate3d(0, 0, 0);
-  will-change: transform, opacity;
   backface-visibility: hidden;
   transition:
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.32s ease;
+    transform 0.32s var(--ease-settle),
+    opacity 0.32s var(--ease-settle),
+    box-shadow 0.32s var(--ease-settle);
 }
 
 .gantt-bar-fill {
@@ -848,11 +824,10 @@ onBeforeUnmount(() => {
   background: #232120;
   transform-origin: left center;
   transform: scale3d(0, 1, 1);
-  will-change: transform;
   backface-visibility: hidden;
   transition:
-    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1) calc(60ms + (3 - var(--row-idx)) * 55ms),
-    background-color 0.25s ease;
+    transform 0.46s var(--ease-settle) calc(60ms + (3 - var(--row-idx)) * 55ms),
+    background-color 0.25s var(--ease-settle);
 }
 
 .gantt-bar.accent .gantt-bar-fill {
@@ -862,8 +837,8 @@ onBeforeUnmount(() => {
 .gantt-wrap.is-visible .gantt-bar-fill {
   transform: scale3d(1, 1, 1);
   transition:
-    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) calc(160ms + var(--row-idx) * 90ms),
-    background-color 0.25s ease;
+    transform 0.72s var(--ease-settle) calc(160ms + var(--row-idx) * 90ms),
+    background-color 0.25s var(--ease-settle);
 }
 
 .gantt-bar-content {
@@ -874,19 +849,18 @@ onBeforeUnmount(() => {
   gap: 9px;
   opacity: 0;
   transform: translate3d(-8px, 0, 0);
-  will-change: transform, opacity;
   backface-visibility: hidden;
   transition:
-    opacity 0.22s ease calc((3 - var(--row-idx)) * 45ms),
-    transform 0.24s ease calc((3 - var(--row-idx)) * 45ms);
+    opacity 0.22s var(--ease-settle) calc((3 - var(--row-idx)) * 45ms),
+    transform 0.24s var(--ease-settle) calc((3 - var(--row-idx)) * 45ms);
 }
 
 .gantt-wrap.is-visible .gantt-bar-content {
   opacity: 1;
   transform: translate3d(0, 0, 0);
   transition:
-    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) calc(380ms + var(--row-idx) * 90ms),
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) calc(380ms + var(--row-idx) * 90ms);
+    opacity 0.42s var(--ease-settle) calc(380ms + var(--row-idx) * 90ms),
+    transform 0.42s var(--ease-settle) calc(380ms + var(--row-idx) * 90ms);
 }
 
 .gantt-dot {
@@ -895,8 +869,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: rgba(246, 240, 229, 0.45);
   flex-shrink: 0;
-  will-change: transform;
-  transition: transform 0.25s ease, background-color 0.25s ease;
+  transition: transform 0.25s var(--ease-settle), background-color 0.25s var(--ease-settle);
 }
 
 .gantt-label {
@@ -910,9 +883,8 @@ onBeforeUnmount(() => {
 .gantt-arrow {
   opacity: 0;
   transform: translate3d(-4px, 2px, 0);
-  will-change: transform, opacity;
   font-size: 12px;
-  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.24s var(--ease-settle), transform 0.28s var(--ease-settle);
 }
 
 /* Hover Focus & Sibling Dim */
@@ -977,7 +949,7 @@ onBeforeUnmount(() => {
   color: #f3ede4;
   font-weight: 600;
   border-bottom: 1px solid rgba(255, 224, 172, 0.35);
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition: color 0.2s var(--ease-settle), border-color 0.2s var(--ease-settle);
 }
 
 .ed-u-link:hover {

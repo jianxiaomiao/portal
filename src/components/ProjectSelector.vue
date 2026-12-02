@@ -34,7 +34,12 @@ function leave() {
   closeTimer = setTimeout(hide, 160)
 }
 
+let positionFrame = 0
+function schedulePosition() {
+  if (shown.value && !positionFrame) positionFrame = requestAnimationFrame(position)
+}
 function position() {
+  positionFrame = 0
   if (!host.value || !popup.value || !anchor) return
   const toolbar = host.value.closest('.win-bar') ?? host.value
   const region = toolbar.getBoundingClientRect()
@@ -64,7 +69,7 @@ function show(item: ProjectItem, target: HTMLElement) {
   keepOpen()
   anchor = target
   shown.value = item
-  void nextTick(position)
+  void nextTick(schedulePosition)
 }
 
 function hover(item: ProjectItem, event: PointerEvent) {
@@ -98,21 +103,23 @@ function escape(event: KeyboardEvent) {
 
 watch(() => Boolean(shown.value), (open, _, onCleanup) => {
   if (!open) return
-  const observer = new ResizeObserver(position)
+  const observer = new ResizeObserver(schedulePosition)
   if (host.value) observer.observe(host.value)
   if (popup.value) observer.observe(popup.value)
-  window.addEventListener('resize', position)
-  window.addEventListener('scroll', position, { passive: true })
-  window.visualViewport?.addEventListener('resize', position)
-  window.visualViewport?.addEventListener('scroll', position)
+  window.addEventListener('resize', schedulePosition)
+  window.addEventListener('scroll', schedulePosition, { passive: true })
+  window.visualViewport?.addEventListener('resize', schedulePosition)
+  window.visualViewport?.addEventListener('scroll', schedulePosition)
   document.addEventListener('pointerdown', outside)
   document.addEventListener('keydown', escape)
   onCleanup(() => {
+    cancelAnimationFrame(positionFrame)
+    positionFrame = 0
     observer.disconnect()
-    window.removeEventListener('resize', position)
-    window.removeEventListener('scroll', position)
-    window.visualViewport?.removeEventListener('resize', position)
-    window.visualViewport?.removeEventListener('scroll', position)
+    window.removeEventListener('resize', schedulePosition)
+    window.removeEventListener('scroll', schedulePosition)
+    window.visualViewport?.removeEventListener('resize', schedulePosition)
+    window.visualViewport?.removeEventListener('scroll', schedulePosition)
     document.removeEventListener('pointerdown', outside)
     document.removeEventListener('keydown', escape)
   })
@@ -142,7 +149,7 @@ onBeforeUnmount(hide)
 
 <template>
   <div ref="host" class="project-picker">
-    <div class="apps-selector" role="tablist" aria-label="选择要试玩的软件" @scroll.passive="position">
+    <div class="apps-selector" role="tablist" aria-label="选择要试玩的软件" @scroll.passive="schedulePosition">
       <div v-for="(item, index) in PROJECTS" :key="item.id" class="project-tab-wrap"
            @pointerenter="hover(item, $event)" @pointerleave="$event.pointerType === 'mouse' && leave()">
         <button type="button" role="tab" class="app-pill-card"
@@ -191,7 +198,7 @@ onBeforeUnmount(hide)
   color: #42535c;
   font-size: 13px;
   cursor: pointer;
-  transition: background-color .18s ease;
+  transition: background-color .18s var(--ease-settle);
 }
 .app-pill-card:hover { background: rgba(255, 255, 255, .65); }
 .app-pill-card.active { color: #193642; background: white; border-color: #cbd7dc; }
