@@ -47,4 +47,4 @@ export async function drag(page, locator, dx, dy, steps = 10) {
   await page.mouse.move(x + dx, y + dy, { steps })
   await page.mouse.up()
 }
-export const output = 'reports/playground-v2/'
+export const output = (process.env.PLAYGROUND_EVIDENCE || 'reports/playground-v2').replace(/\/$/, '') + '/'

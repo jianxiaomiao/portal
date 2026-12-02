@@ -1,0 +1,51 @@
+[
+  {
+    "dist": "dist",
+    "base": "/",
+    "rootRefs": [
+      "/assets/index-dhvvu_UW.js",
+      "/assets/index-Cs86ukhD.css"
+    ],
+    "staticRoutes": [
+      "index.html",
+      "studio/index.html",
+      "projects/webtsglxt/index.html",
+      "projects/readfree/index.html",
+      "projects/nexus/index.html",
+      "projects/newcrisp/index.html",
+      "projects/flowops/index.html",
+      "explore/index.html",
+      "creative/index.html",
+      "systems/index.html",
+      "404.html"
+    ],
+    "noReports": true,
+    "servedSHA256": {
+      "/": "83fe601b186b942634ffc085744431b8b6777a0c0501112e958e6bb5861ea8e2",
+      "/assets/index-dhvvu_UW.js": "60fd3e4a413df5bf37508de851235aeffe69df8c83b28fc9c0f75f4c67d0a909",
+      "/assets/index-Cs86ukhD.css": "5fce01b9855a5043a6b0326fc9173a870efd90333b32d1b4320710030a9491da"
+    }
+  },
+  {
+    "dist": "dist-pages",
+    "base": "/portal/",
+    "rootRefs": [
+      "/portal/assets/index-DlnGndVB.js",
+      "/portal/assets/index-B7dhNT5c.css"
+    ],
+    "staticRoutes": [
+      "index.html",
+      "studio/index.html",
+      "projects/webtsglxt/index.html",
+      "projects/readfree/index.html",
+      "projects/nexus/index.html",
+      "projects/newcrisp/index.html",
+      "projects/flowops/index.html",
+      "explore/index.html",
+      "creative/index.html",
+      "systems/index.html",
+      "404.html"
+    ],
+    "noReports": true
+  }
+]

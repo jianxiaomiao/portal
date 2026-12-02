@@ -1,0 +1,105 @@
+{
+  "stats": {
+    "UpdateLayoutTree": {
+      "count": 109,
+      "sumUs": 85696
+    },
+    "Layout": {
+      "count": 7,
+      "sumUs": 5634
+    },
+    "Paint": {
+      "count": 68,
+      "sumUs": 9228
+    },
+    "RasterTask": {
+      "count": 58,
+      "sumUs": 16323
+    }
+  },
+  "reasons": [
+    "{\"compositeFailed\":8192,\"unsupportedProperties\":[\"--restacked\"]}"
+  ],
+  "examples": [
+    {
+      "args": {
+        "data": {
+          "state": "running"
+        }
+      },
+      "cat": "blink.animations,devtools.timeline,benchmark,rail",
+      "id2": {
+        "local": "0x27"
+      },
+      "name": "Animation",
+      "ph": "n",
+      "pid": 32818,
+      "tid": 471052,
+      "ts": 11478998217
+    },
+    {
+      "args": {
+        "data": {
+          "state": "running"
+        }
+      },
+      "cat": "blink.animations,devtools.timeline,benchmark,rail",
+      "id2": {
+        "local": "0x27"
+      },
+      "name": "Animation",
+      "ph": "n",
+      "pid": 32818,
+      "tid": 471052,
+      "ts": 11478998230
+    },
+    {
+      "args": {
+        "data": {
+          "displayName": "stamp-press-3e49d7db",
+          "id": "80",
+          "name": "",
+          "nodeId": 84,
+          "nodeName": "SPAN class='ink'",
+          "state": "running"
+        },
+        "endData": {
+          "state": "idle"
+        }
+      },
+      "cat": "blink.animations,devtools.timeline,benchmark,rail",
+      "id2": {
+        "local": "0x27"
+      },
+      "name": "Animation",
+      "ph": "b",
+      "pid": 32818,
+      "tid": 471052,
+      "ts": 11478999784
+    },
+    {
+      "args": {
+        "data": {
+          "displayName": "preview-postmark-3e49d7db",
+          "id": "81",
+          "name": "",
+          "nodeId": 83,
+          "nodeName": "SPAN class='demo-postmark'",
+          "state": "running"
+        },
+        "endData": {
+          "state": "idle"
+        }
+      },
+      "cat": "blink.animations,devtools.timeline,benchmark,rail",
+      "id2": {
+        "local": "0x28"
+      },
+      "name": "Animation",
+      "ph": "b",
+      "pid": 32818,
+      "tid": 471052,
+      "ts": 11478999807
+    }
+  ]
+}

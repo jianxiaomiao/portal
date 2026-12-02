@@ -1,0 +1,50 @@
+[
+  {
+    "i": 6,
+    "created": 6,
+    "canvasAlive": 0,
+    "liveContexts": 0,
+    "heap": 11330868,
+    "dom": {
+      "documents": 3,
+      "nodes": 1908,
+      "jsEventListeners": 276
+    }
+  },
+  {
+    "i": 12,
+    "created": 12,
+    "canvasAlive": 0,
+    "liveContexts": 0,
+    "heap": 11467592,
+    "dom": {
+      "documents": 3,
+      "nodes": 1908,
+      "jsEventListeners": 276
+    }
+  },
+  {
+    "i": 18,
+    "created": 18,
+    "canvasAlive": 0,
+    "liveContexts": 0,
+    "heap": 11531680,
+    "dom": {
+      "documents": 3,
+      "nodes": 1908,
+      "jsEventListeners": 276
+    }
+  },
+  {
+    "i": 24,
+    "created": 24,
+    "canvasAlive": 0,
+    "liveContexts": 0,
+    "heap": 11600196,
+    "dom": {
+      "documents": 3,
+      "nodes": 1908,
+      "jsEventListeners": 276
+    }
+  }
+]

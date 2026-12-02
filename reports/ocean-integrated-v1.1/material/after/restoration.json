@@ -1,0 +1,286 @@
+{
+  "midway": [
+    {
+      "label": "WebTsglxt · 7 态动态天气沉浸书屋\n↗",
+      "box": [
+        220,
+        437.75,
+        380,
+        42.1875
+      ],
+      "text": [
+        239,
+        245,
+        246
+      ],
+      "bg": [
+        56,
+        92,
+        113
+      ],
+      "contrast": 6.489,
+      "dot": [
+        169,
+        190,
+        197
+      ],
+      "surface": [
+        "rgb(181, 204, 206) 0px 1px 0px 0px inset, rgb(141, 174, 181) 0px 0px 0px 1px inset",
+        "rgb(104, 121, 144) 0px 1px 0px 0px inset, rgb(82, 102, 126) 0px 0px 0px 1px inset",
+        0.3753
+      ],
+      "arrow": 0,
+      "opacity": 1,
+      "contentOpacity": 1,
+      "outline": "rgb(239, 245, 246) none 3px",
+      "keyboard": false
+    },
+    {
+      "label": "ReadFree · 液态玻璃 & 六阶段 Agent\n↗",
+      "box": [
+        420,
+        490.9375,
+        380,
+        42.1875
+      ],
+      "text": [
+        239,
+        245,
+        246
+      ],
+      "bg": [
+        56,
+        92,
+        113
+      ],
+      "contrast": 6.489,
+      "dot": [
+        169,
+        190,
+        197
+      ],
+      "surface": [
+        "rgb(181, 204, 206) 0px 1px 0px 0px inset, rgb(141, 174, 181) 0px 0px 0px 1px inset",
+        "rgb(104, 121, 144) 0px 1px 0px 0px inset, rgb(82, 102, 126) 0px 0px 0px 1px inset",
+        0.3753
+      ],
+      "arrow": 0,
+      "opacity": 1,
+      "contentOpacity": 1,
+      "outline": "rgb(239, 245, 246) none 3px",
+      "keyboard": false
+    },
+    {
+      "label": "Nexus / FlowOps / NewCrisp 全栈矩阵\n↗",
+      "box": [
+        600,
+        544.125,
+        400,
+        42.1875
+      ],
+      "text": [
+        239,
+        245,
+        246
+      ],
+      "bg": [
+        56,
+        92,
+        113
+      ],
+      "contrast": 6.489,
+      "dot": [
+        169,
+        190,
+        197
+      ],
+      "surface": [
+        "rgb(181, 204, 206) 0px 1px 0px 0px inset, rgb(141, 174, 181) 0px 0px 0px 1px inset",
+        "rgb(104, 121, 144) 0px 1px 0px 0px inset, rgb(82, 102, 126) 0px 0px 0px 1px inset",
+        0.3753
+      ],
+      "arrow": 0,
+      "opacity": 1,
+      "contentOpacity": 1,
+      "outline": "rgb(239, 245, 246) none 3px",
+      "keyboard": false
+    },
+    {
+      "label": "Codeville 3D 云海小镇 & 霜镇夜邮局\n↗",
+      "box": [
+        820,
+        597.3125,
+        400,
+        42.1875
+      ],
+      "text": [
+        239,
+        245,
+        246
+      ],
+      "bg": [
+        72,
+        83,
+        113
+      ],
+      "contrast": 6.928,
+      "dot": [
+        188,
+        192,
+        208
+      ],
+      "surface": [
+        "rgb(189, 200, 215) 0px 1px 0px 0px inset, rgb(156, 171, 193) 0px 0px 0px 1px inset",
+        "rgb(119, 124, 148) 0px 1px 0px 0px inset, rgb(96, 100, 126) 0px 0px 0px 1px inset",
+        0.3753
+      ],
+      "arrow": 0,
+      "opacity": 1,
+      "contentOpacity": 1,
+      "outline": "rgb(239, 245, 246) none 3px",
+      "keyboard": false
+    }
+  ],
+  "still": [
+    {
+      "label": "WebTsglxt · 7 态动态天气沉浸书屋\n↗",
+      "box": [
+        220,
+        525.359375,
+        380,
+        42.1875
+      ],
+      "text": [
+        239,
+        245,
+        246
+      ],
+      "bg": [
+        45,
+        71,
+        95
+      ],
+      "contrast": 8.752,
+      "dot": [
+        141,
+        160,
+        177
+      ],
+      "surface": [
+        "rgb(181, 204, 206) 0px 1px 0px 0px inset, rgb(141, 174, 181) 0px 0px 0px 1px inset",
+        "rgb(104, 121, 144) 0px 1px 0px 0px inset, rgb(82, 102, 126) 0px 0px 0px 1px inset",
+        0.82
+      ],
+      "arrow": 0,
+      "opacity": 1,
+      "contentOpacity": 1,
+      "outline": "rgb(239, 245, 246) none 3px",
+      "keyboard": false
+    },
+    {
+      "label": "ReadFree · 液态玻璃 & 六阶段 Agent\n↗",
+      "box": [
+        420,
+        578.546875,
+        380,
+        42.1875
+      ],
+      "text": [
+        239,
+        245,
+        246
+      ],
+      "bg": [
+        45,
+        71,
+        95
+      ],
+      "contrast": 8.752,
+      "dot": [
+        141,
+        160,
+        177
+      ],
+      "surface": [
+        "rgb(181, 204, 206) 0px 1px 0px 0px inset, rgb(141, 174, 181) 0px 0px 0px 1px inset",
+        "rgb(104, 121, 144) 0px 1px 0px 0px inset, rgb(82, 102, 126) 0px 0px 0px 1px inset",
+        0.82
+      ],
+      "arrow": 0,
+      "opacity": 1,
+      "contentOpacity": 1,
+      "outline": "rgb(239, 245, 246) none 3px",
+      "keyboard": false
+    },
+    {
+      "label": "Nexus / FlowOps / NewCrisp 全栈矩阵\n↗",
+      "box": [
+        600,
+        631.734375,
+        400,
+        42.1875
+      ],
+      "text": [
+        239,
+        245,
+        246
+      ],
+      "bg": [
+        45,
+        71,
+        95
+      ],
+      "contrast": 8.752,
+      "dot": [
+        141,
+        160,
+        177
+      ],
+      "surface": [
+        "rgb(181, 204, 206) 0px 1px 0px 0px inset, rgb(141, 174, 181) 0px 0px 0px 1px inset",
+        "rgb(104, 121, 144) 0px 1px 0px 0px inset, rgb(82, 102, 126) 0px 0px 0px 1px inset",
+        0.82
+      ],
+      "arrow": 0,
+      "opacity": 1,
+      "contentOpacity": 1,
+      "outline": "rgb(239, 245, 246) none 3px",
+      "keyboard": false
+    },
+    {
+      "label": "Codeville 3D 云海小镇 & 霜镇夜邮局\n↗",
+      "box": [
+        820,
+        684.921875,
+        400,
+        42.1875
+      ],
+      "text": [
+        239,
+        245,
+        246
+      ],
+      "bg": [
+        59,
+        65,
+        92
+      ],
+      "contrast": 9.092,
+      "dot": [
+        164,
+        166,
+        188
+      ],
+      "surface": [
+        "rgb(189, 200, 215) 0px 1px 0px 0px inset, rgb(156, 171, 193) 0px 0px 0px 1px inset",
+        "rgb(119, 124, 148) 0px 1px 0px 0px inset, rgb(96, 100, 126) 0px 0px 0px 1px inset",
+        0.82
+      ],
+      "arrow": 0,
+      "opacity": 1,
+      "contentOpacity": 1,
+      "outline": "rgb(239, 245, 246) none 3px",
+      "keyboard": false
+    }
+  ]
+}

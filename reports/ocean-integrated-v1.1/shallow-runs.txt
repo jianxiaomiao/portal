@@ -1,0 +1,33 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(b.x[0] > a.x[0] && b.x[1] < a.x[1])
+
+    at file:///Users/xiaomiao/portal-ocean-integrated/tests/portal/shallow-sea.mjs:123:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+
+复测
+fish samples { y: 1745, depth: 0.4262, x: [ 822.0181884765625, 1312.369140625 ] } { y: 1745, depth: 0.4262, x: [ 843.1893310546875, 1285.717529296875 ] } [
+  [ 'traverse-607695e6', 333.3530000004883, 'running', false ],
+  [ 'traverse-607695e6', 333.3530000004883, 'running', false ]
+]
+PASS 1440 {
+  overflow: 0,
+  entryGap: 0,
+  exitGap: 0,
+  schools: 3,
+  bubbles: 7,
+  toolbarHit: true,
+  decorationHit: 'none'
+}

@@ -1,0 +1,12 @@
+{
+  "counts": {
+    "globe": 6,
+    "type": 2
+  },
+  "offscreenDrawDelta": 0,
+  "audioAfterLeave": [
+    "closed",
+    "closed"
+  ],
+  "silentOnReturn": true
+}

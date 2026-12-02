@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright'
 
-const output = 'reports/playground-v2'
+const output = process.env.PLAYGROUND_EVIDENCE || 'reports/playground-v2'
 const profile = await mkdtemp(join(tmpdir(), 'playground-v2-tab-'))
 const executable =
   process.env.CHROME_PATH ||
@@ -50,7 +50,8 @@ try {
     window.labGl = []
     const raf = window.requestAnimationFrame
     window.requestAnimationFrame = function (fn) {
-      if (!new Error().stack.includes('/playground/')) return raf.call(this, fn)
+      // Production bundles do not retain the source directory in callback stacks.
+      // Count all primary-document callbacks in the settled hidden/offscreen intervals.
       return raf.call(this, (t) => {
         window.labFrames++
         fn(t)

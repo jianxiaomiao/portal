@@ -1,0 +1,113 @@
+{
+  "stats": {
+    "UpdateLayoutTree": {
+      "count": 72,
+      "sumUs": 66922
+    },
+    "Layout": {
+      "count": 66,
+      "sumUs": 22360
+    },
+    "Paint": {
+      "count": 93,
+      "sumUs": 18131
+    },
+    "RasterTask": {
+      "count": 459,
+      "sumUs": 261444
+    }
+  },
+  "reasons": [
+    "{\"compositeFailed\":8192,\"unsupportedProperties\":[\"z-index\"]}"
+  ],
+  "examples": [
+    {
+      "args": {
+        "data": {
+          "displayName": "preview-postmark-3e49d7db",
+          "id": "77",
+          "name": "",
+          "nodeId": 83,
+          "nodeName": "SPAN class='demo-postmark'",
+          "state": "running"
+        },
+        "endData": {
+          "state": "idle"
+        }
+      },
+      "cat": "blink.animations,devtools.timeline,benchmark,rail",
+      "id2": {
+        "local": "0x29"
+      },
+      "name": "Animation",
+      "ph": "b",
+      "pid": 32560,
+      "tid": 466930,
+      "ts": 11394830310
+    },
+    {
+      "args": {
+        "data": {
+          "displayName": "stamp-press-3e49d7db",
+          "id": "78",
+          "name": "",
+          "nodeId": 84,
+          "nodeName": "SPAN class='ink'",
+          "state": "running"
+        },
+        "endData": {
+          "state": "idle"
+        }
+      },
+      "cat": "blink.animations,devtools.timeline,benchmark,rail",
+      "id2": {
+        "local": "0x2a"
+      },
+      "name": "Animation",
+      "ph": "b",
+      "pid": 32560,
+      "tid": 466930,
+      "ts": 11394830326
+    },
+    {
+      "args": {
+        "data": {
+          "state": "running"
+        }
+      },
+      "cat": "blink.animations,devtools.timeline,benchmark,rail",
+      "id2": {
+        "local": "0x31"
+      },
+      "name": "Animation",
+      "ph": "n",
+      "pid": 32560,
+      "tid": 466930,
+      "ts": 11394978743
+    },
+    {
+      "args": {
+        "data": {
+          "displayName": "",
+          "id": "79",
+          "name": "",
+          "nodeId": 80,
+          "nodeName": "ARTICLE class='plate front'",
+          "state": "running"
+        },
+        "endData": {
+          "state": "finished"
+        }
+      },
+      "cat": "blink.animations,devtools.timeline,benchmark,rail",
+      "id2": {
+        "local": "0x31"
+      },
+      "name": "Animation",
+      "ph": "b",
+      "pid": 32560,
+      "tid": 466930,
+      "ts": 11394991109
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import {extname,resolve,sep} from 'node:path'
 import {chromium} from 'playwright'
 
 const root = resolve('dist-pages')
+const output = process.env.OCEAN_EVIDENCE || 'reports/ocean-integrated-v1'
 const mime = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.gif':'image/gif','.jpg':'image/jpeg','.json':'application/json'}
 const server = createServer(async (request,response) => {
   const pathname = new URL(request.url,'http://localhost').pathname
@@ -64,6 +65,20 @@ try {
       await seek(selector)
       await page.locator(selector).evaluate(async el=>Promise.all([...el.querySelectorAll('.twilight-water img,.deep-sea img,.abyss-window img,.abyss-stone img')].map(i=>i.decode())))
     }
+    await page.locator('#lab').evaluate(el => {
+      const y = el.getBoundingClientRect().top + (el.offsetHeight - innerHeight) * .42
+      scrollBy({top: y, behavior: 'instant'})
+    })
+    const cards = page.locator('.plate')
+    assert.equal(await cards.count(), 11)
+    const experiments = []
+    for (let i = 0; i < 11; i++) {
+      const card = cards.nth(i)
+      if (i) await card.locator('.plate-cover small').click()
+      await page.waitForFunction(i => document.querySelectorAll('.plate')[i].dataset.running === 'true', i)
+      experiments.push(await card.getAttribute('data-id'))
+    }
+    await page.getByRole('button', {name: '拉丝开关', exact: true}).waitFor()
     const footer=await page.locator('.ed-footer a').evaluateAll(els=>els.map(a=>({href:a.href,target:a.target})))
     const landing=[]
     await page.context().route(/^https:\/\//,route=>route.fulfill({body:'Local link target check'}))
@@ -79,10 +94,10 @@ try {
     assert.ok(requests.every(path=>path.startsWith(base)),requests.filter(p=>!p.startsWith(base)).join(','))
     assert.deepEqual(failures,[])
     assert.deepEqual(errors,[])
-    results.push({url,started,stopped,resumed,sky,decoded,footer,landing,initial,requests,failures,errors})
+    results.push({url,started,stopped,resumed,sky,decoded,experiments,footer,landing,initial,requests,failures,errors})
     await page.close()
   }
-  await writeFile('reports/ocean-integrated-v1/delivery.json',JSON.stringify(results,null,2)+'\n')
+  await writeFile(output+'/delivery.json',JSON.stringify(results,null,2)+'\n')
   console.log('PASS root and Pages subpath, real town sleep/resume, decoded bookshop weather and ocean art')
 } finally {await browser.close();server.close()}
 
