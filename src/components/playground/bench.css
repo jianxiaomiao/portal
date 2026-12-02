@@ -1,0 +1,16 @@
+.apparatus {font:13px/1.45 system-ui,sans-serif;color:#eae0cb}
+.apparatus>svg,.apparatus>canvas,.bench-scene {display:block;width:100%;height:clamp(143px,20vh,194px);background:radial-gradient(ellipse at 45% 40%,#263848,#111a26 73%);border:1px solid #c7b79835;border-radius:5px}
+.grip {touch-action:none;cursor:grab;user-select:none}.grip:active{cursor:grabbing}
+.scale-label,.radio-face span,.receiver small {font:9px ui-monospace,monospace;letter-spacing:.18em;fill:#c3b18d}
+.bench-controls {display:flex;align-items:center;gap:7px;min-height:34px;margin-top:9px}
+.bench-controls output {margin-right:auto;color:#c3bcac;font-size:12px}
+.bench-controls button,.action-key {border:1px solid #d3bd944a;border-radius:5px;background:linear-gradient(#3e433f,#282d30);color:#f6e5c7;padding:5px 11px;font:12px/1.5 inherit}
+.radio-case {border:5px solid #47372d;border-radius:12px;padding:13px 17px;background:repeating-linear-gradient(3deg,#674d3a 0px,#59412f 3px,#674c38 6px);box-shadow:inset 0 0 0 1px #bb9673,0 5px 10px #080b10}
+.radio-face,.receiver {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.radio-face{color:#f1d59d}.radio-face b{font:italic 25px Georgia,serif}.radio-face small{font:10px monospace}
+.radio-scale {height:22px;margin:7px 0 10px;background:repeating-linear-gradient(90deg,transparent 0 6px,#d6c4a5 7px 8px) left bottom/100% 7px no-repeat,#222823;border:3px inset #8c7862;position:relative}
+.radio-scale i {position:absolute;top:0;bottom:0;width:2px;background:#f08d67}
+.receiver>div{flex:1;min-width:0}.receiver svg {background:repeating-linear-gradient(90deg,transparent 0 12px,#a9bc8426 13px),#1f2b27;border:2px inset #938268;width:100%;height:44px}.receiver small{color:#e1cba7;font-size:8px}
+.brass-knob{width:55px;height:55px;flex:none;border-radius:50%;border:4px double #5d4d36;background:conic-gradient(#b69d6e,#e3c58e,#917650,#ddc28d,#a48b61,#b69d6e);box-shadow:0 0 0 2px #342a20}
+.brass-knob i {display:block;width:3px;height:12px;margin:-18px auto 0;background:#413725}
+@media(max-width:900px){.apparatus>svg,.apparatus>canvas,.bench-scene{height:151px}}

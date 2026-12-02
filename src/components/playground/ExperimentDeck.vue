@@ -5,6 +5,7 @@ import { experiments } from './registry'
 import { rankOf, useDeckMotion } from './deckMotion'
 import './legacy.css'
 import './deck.css'
+import './bench.css'
 const root = ref<HTMLElement>(), visible = ref(false)
 const { head, requested, moving, order, shells, select, settle } = useDeckMotion(experiments.length, visible)
 const current = computed(() => experiments[head.value])
