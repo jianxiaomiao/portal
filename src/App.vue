@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import SkyVoyageScene from './components/sky-voyage/SkyVoyageScene.vue'
 import GallerySky from './components/sky-voyage/GallerySky.vue'
 import ProjectSelector from './components/ProjectSelector.vue'
+import TwilightPassage from './components/twilight/TwilightPassage.vue'
 import TidalLetter from './components/coast/TidalLetter.vue'
 import GardenManifesto from './components/GardenManifesto.vue'
 import PagePreloader from './components/PagePreloader.vue'
@@ -295,7 +296,7 @@ onBeforeUnmount(() => {
       </section>
 
       <!-- 04 · Restrained Swiss Gantt Process Timeline -->
-      <section id="process" class="process-band">
+      <TwilightPassage>
         <div class="pb-shell">
           <div v-arrive class="pb-section-head">
             <div>
@@ -353,7 +354,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </div>
-      </section>
+      </TwilightPassage>
 
       <!-- 05 · Editorial Journal + Full-Bleed Darkroom Spotlight Playground -->
       <BlogSection @jump-demo="jumpToDemo" />
@@ -703,12 +704,6 @@ onBeforeUnmount(() => {
 .wipe-overlay.wipe-active .wbar.b3 { animation-delay: 0.1s; }
 
 /* ==================== 04. SWISS GANTT PROCESS ==================== */
-.process-band {
-  background: linear-gradient(to bottom, var(--pb-bg) 70%, #f1eade);
-  padding-block: 64px;
-  overflow: hidden;
-}
-
 .process-year {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12.5px;

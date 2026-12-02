@@ -1,0 +1,154 @@
+:root {
+  /* Chapter seams. The neighboring chapters can supply either value at integration. */
+  --twilight-entry: #488e9e;
+  --twilight-exit: #141a38;
+}
+.twilight {
+  position: relative;
+  min-height: 260svh;
+  background: var(--twilight-exit);
+}
+.twilight-stage {
+  isolation: isolate;
+  transform: translateZ(0);
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  overflow: clip;
+  padding-block: 64px;
+  box-sizing: border-box;
+}
+.twilight-water, .twilight-indigo, .twilight-rays, .twilight-silt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.twilight-water {
+  overflow: hidden;
+  contain: strict;
+  z-index: -1;
+  background: radial-gradient(ellipse at 27% -30%, #b4dcd5, transparent 44%),
+    linear-gradient(167deg, var(--twilight-entry) 4%, #284d67 46%, #21435b 78%, #182e47);
+}
+.twilight-indigo {
+  background: radial-gradient(ellipse at 62% -15%, #344769, transparent 67%),
+    linear-gradient(155deg, #202d50, var(--twilight-exit) 86%);
+  opacity: var(--deep, 0);
+}
+.twilight-rays {
+  background: linear-gradient(64deg, transparent 27%, #caf7e711 30%, #d7ffec29 35%, transparent 35.6%,
+    transparent 39%, #d7ffe91c 39.3%, transparent 41%, transparent 57%, #d5ffec25 58%, #d5ffec08 62%, transparent 63%);
+  mask-image: linear-gradient(#000 3%, #0009 50%, transparent 96%);
+  opacity: var(--sun, 1);
+}
+.twilight-silt {
+  background-image: radial-gradient(1.2px 1.2px at 15% 30%, #d4f6f4aa 80%, transparent),
+    radial-gradient(1px 1px at 79% 68%, #dbffff88 80%, transparent),
+    radial-gradient(1.6px 1.6px at 38% 87%, #cafbff55 80%, transparent);
+  background-size: 227px 249px, 313px 207px, 427px 381px;
+  mask-image: linear-gradient(130deg, #000a, #0003 48%, #0008);
+}
+.twilight-water img { display: block; height: auto; user-select: none; }
+.twilight-whale {
+  position: absolute;
+  left: 0;
+  top: 12%;
+  width: 67vw;
+  transform: translate3d(var(--whale-x, 104vw), 0, 0);
+  opacity: var(--whale, 0);
+}
+.twilight-near, .twilight-far {
+  position: absolute;
+  opacity: var(--wall, 1);
+  mask-image: linear-gradient(#000 85%, transparent);
+}
+.twilight-near {
+  width: min(36vw, 64svh);
+  left: -6%;
+  bottom: -5%;
+  transform: translate3d(var(--near-x, -55%), var(--near-y, 12%), 0);
+}
+.twilight-near > img:first-child, .twilight-jellies img { width: 100%; }
+.twilight-far {
+  right: -3%;
+  bottom: 8%;
+  width: min(26vw, 42svh);
+  transform: translate3d(var(--far-x, 36%), var(--far-y, 6%), 0);
+  filter: saturate(.64) brightness(.82);
+  opacity: calc(.75 * var(--wall, 1));
+}
+.twilight-wreck {
+  position: absolute;
+  width: 52%;
+  left: 27%;
+  bottom: 9%;
+  transform: rotate(-6deg);
+  opacity: var(--wreck, 0);
+}
+.twilight-jellies {
+  position: absolute;
+  width: min(15vw, 24svh);
+  right: 4%;
+  top: 19%;
+  opacity: var(--jellies, 0);
+}
+.twilight-jellies img { animation: twilight-drift 9s ease-in-out infinite alternate paused; }
+.twilight-water[data-drifting="true"] .twilight-jellies img { animation-play-state: running; }
+@keyframes twilight-drift {
+  from { transform: translate3d(0, 4px, 0) rotate(-2deg); }
+  to { transform: translate3d(-7px, -9px, 0) rotate(2deg); }
+}
+
+#process.twilight .pb-shell {
+  position: relative;
+  width: min(1000px, 70%);
+  --pb-muted: #f1fbfa;
+  --pb-ink: #f5f8ed;
+  color: var(--pb-ink);
+}
+#process .pb-kicker, #process .process-year, #process .gantt-cols {
+  text-shadow: 0 1px 3px #173446, 0 0 2px #15334c;
+}
+#process .pb-kicker { font-family: ui-monospace, Menlo, monospace; letter-spacing: .23em; }
+#process .pb-title { font-size: clamp(32px, 3.8vw, 58px); font-weight: 600; text-shadow: 0 2px 14px #183a5066; }
+#process .pb-section-head { margin-bottom: clamp(22px, 3.5vh, 42px); }
+#process .gantt-col::before, #process .gantt-col::after { border-color: #daeff45c; }
+#process .gantt-col.is-active { color: white; }
+#process .gantt-bar { color: #123546; border-radius: 4px; }
+#process .gantt-bar-fill { background: #dfefea; border-radius: inherit; }
+#process .gantt-bar.accent .gantt-bar-fill { background: #b5d7e7; }
+#process .gantt-dot { background: #4f8997; }
+#process .gantt-bar:focus-visible { outline: 3px solid #fff5c9; outline-offset: 3px; }
+#process .gantt-label { white-space: normal; line-height: 1.4; }
+#process .gantt-bar.is-dimmed { opacity: .85; }
+
+/* Keep the painted water, masks and alpha illustrations in reusable compositor layers
+   during the passage. Release the promotion hints once the reader leaves. */
+.twilight[data-in-view] :is(.twilight-indigo, .twilight-rays, .twilight-silt,
+  .twilight-water img, .twilight-near, .twilight-jellies) {
+  will-change: transform, opacity;
+}
+
+@media (max-width: 860px) {
+  #process.twilight .pb-shell { width: min(680px, 85%); }
+  #process .gantt-col { padding: 4px 3px; }
+  #process .gantt-cols { font-size: 11px; }
+  .twilight-near { width: 49vw; left: -7%; bottom: 0; }
+  .twilight-far { width: 32vw; bottom: 9%; right: -9%; }
+  .twilight-jellies { width: 25vw; right: 4%; top: 10%; }
+  .twilight-whale { width: 78vw; top: 17%; }
+}
+@media (max-width: 520px) {
+  #process .gantt-cols { grid-template-columns: repeat(2, 1fr); column-gap: 12px; }
+}
+@media (max-height: 600px) {
+  .twilight-stage { padding-block: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .twilight { min-height: 0; }
+  .twilight-stage { position: relative; }
+  .twilight-jellies img { animation: none; }
+  #process .gantt-bar-fill, #process .gantt-bar-content { transition: none; }
+}
