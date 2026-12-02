@@ -14,3 +14,4 @@
 .brass-knob{width:55px;height:55px;flex:none;border-radius:50%;border:4px double #5d4d36;background:conic-gradient(#b69d6e,#e3c58e,#917650,#ddc28d,#a48b61,#b69d6e);box-shadow:0 0 0 2px #342a20}
 .brass-knob i {display:block;width:3px;height:12px;margin:-18px auto 0;background:#413725}
 @media(max-width:900px){.apparatus>svg,.apparatus>canvas,.bench-scene{height:151px}}
+.globe canvas {object-fit:contain}
