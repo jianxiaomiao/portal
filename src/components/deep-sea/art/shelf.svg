@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+  <defs>
+    <path id="sounding" d="M1150 -90c16 56 53 59 79 92 25 33 8 61 42 81 32 19 71 3 104 38 20 21 16 68 72 72s52 29 64 67"/>
+    <path id="slope" d="M-60 455c67 28 57 91 90 112 51 30 33 77 93 110 47 25 58 69 112 84 54 15 71 89 155 97"/>
+  </defs>
+  <g fill="none" stroke="#b9cbd1" stroke-width="1" opacity=".19">
+    <use href="#sounding"/>
+    <use href="#sounding" transform="translate(19 -3)"/>
+    <use href="#sounding" transform="translate(38 -9)"/>
+    <use href="#sounding" transform="translate(61 -12)"/>
+    <use href="#sounding" transform="translate(88 -16)"/>
+    <use href="#sounding" transform="translate(121 -17)"/>
+  </g>
+  <path fill="#728995" opacity=".16" d="M0 430l39 64 9 48 48 51 31 12 44 69 88 41 70 73 220 112H0z"/>
+  <path fill="#0e2239" opacity=".65" d="M0 482l24 28 12 65 46 48 31 18 21 39 64 37 61 14 76 84 145 85H0z"/>
+  <g fill="none" stroke="#9bb5be" opacity=".16" stroke-width="1">
+    <use href="#slope"/>
+    <use href="#slope" transform="translate(-11 5)"/>
+    <use href="#slope" transform="translate(-24 12)"/>
+    <use href="#slope" transform="translate(-42 22)"/>
+  </g>
+  <path fill="#0c192e" opacity=".69" d="M0 614l24 31 16 54 65 38 48 50 74 19 143 94H0z"/>
+  <path fill="#748391" opacity=".17" d="M1440 484l-40 62-54 22-51 70-31 11-64 72-87 30-43 50-148 99h518z"/>
+  <path fill="#13213a" opacity=".76" d="M1440 510l-38 53-42 18-52 69-48 25-41 67-84 32-52 58-106 68h463z"/>
+  <path fill="#0b1426" opacity=".78" d="M1440 640l-50 38-23 54-56 24-26 41-79 28-73 75h307z"/>
+</svg>

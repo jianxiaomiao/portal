@@ -1,0 +1,84 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "engine": "158.0.8127.89",
+    "mode": "reading",
+    "readingDepth": 0.66,
+    "swimming": [
+      "cloak-drift-210664df",
+      "vertical-drift-210664df",
+      "dragon-pass-210664df"
+    ],
+    "elapsedMs": 180009,
+    "frames": 10692,
+    "fps": 59.4,
+    "p95Ms": 16.8,
+    "worstMs": 150,
+    "over50ms": 27,
+    "layouts": 0,
+    "sceneNodesBefore": 28,
+    "sceneNodesAfter": 28
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "engine": "158.0.8127.89",
+    "mode": "scroll",
+    "readingDepth": 0.66,
+    "swimming": [
+      "cloak-drift-210664df",
+      "vertical-drift-210664df",
+      "dragon-pass-210664df"
+    ],
+    "elapsedMs": 12016,
+    "frames": 718,
+    "fps": 59.75,
+    "p95Ms": 16.7,
+    "worstMs": 33.4,
+    "over50ms": 0,
+    "layouts": 30,
+    "sceneNodesBefore": 28,
+    "sceneNodesAfter": 28
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "engine": "158.0.8127.89",
+    "mode": "reading",
+    "readingDepth": 0.15,
+    "swimming": [
+      "angler-patrol-210664df",
+      "glass-patrol-210664df"
+    ],
+    "elapsedMs": 75014,
+    "frames": 4466,
+    "fps": 59.54,
+    "p95Ms": 16.7,
+    "worstMs": 83.4,
+    "over50ms": 10,
+    "layouts": 0,
+    "sceneNodesBefore": 28,
+    "sceneNodesAfter": 28
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "engine": "158.0.8127.89",
+    "mode": "scroll",
+    "readingDepth": 0.15,
+    "swimming": [
+      "angler-patrol-210664df",
+      "glass-patrol-210664df"
+    ],
+    "elapsedMs": 12016,
+    "frames": 718,
+    "fps": 59.75,
+    "p95Ms": 16.7,
+    "worstMs": 66.6,
+    "over50ms": 1,
+    "layouts": 33,
+    "sceneNodesBefore": 28,
+    "sceneNodesAfter": 28
+  }
+]
