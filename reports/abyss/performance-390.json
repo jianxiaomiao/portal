@@ -1,0 +1,20 @@
+{
+  "width": 390,
+  "height": 844,
+  "dpr": 1,
+  "engine": "158.0.8127.89",
+  "durationMs": 30015.4,
+  "cycles": 3,
+  "frames": 1783,
+  "fps": 59.4,
+  "medianMs": 16.7,
+  "p95Ms": 16.8,
+  "p99Ms": 16.8,
+  "maxMs": 83.3,
+  "over50Ms": 4,
+  "longTasksMs": [],
+  "initialNodes": 211,
+  "finalNodes": 211,
+  "layoutDelta": 1826,
+  "recalcStyleDelta": 5315
+}

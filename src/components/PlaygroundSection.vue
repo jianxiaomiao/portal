@@ -2,6 +2,7 @@
 import { vArrive } from '../arrive'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import NightPost from './NightPost.vue'
+import AbyssChapter from './abyss/AbyssChapter.vue'
 
 type ToyId = 'postcard' | 'jitter' | 'scrub'
 
@@ -13,6 +14,7 @@ const toys: { id: ToyId; num: string; label: string }[] = [
 
 const activeToy = ref<ToyId>('postcard')
 const stageRef = ref<HTMLElement | null>(null)
+const rail = ref<HTMLElement>()
 const slotRefs = ref<Partial<Record<ToyId, HTMLElement | null>>>({})
 const spot = ref({ x: 320, y: 360, ready: false })
 
@@ -71,9 +73,29 @@ function playScrubDemo() {
   scrubRaf = requestAnimationFrame(tick)
 }
 
+function revealSlot(id: ToyId) {
+  const view = rail.value
+  const card = slotRefs.value[id]
+  if (!view || !card || view.scrollWidth <= view.clientWidth) return
+  const left = view.scrollLeft + card.getBoundingClientRect().left - view.getBoundingClientRect().left
+  view.scrollTo({ left: left - 5, behavior: 'instant' })
+}
+
+function syncRail() {
+  const view = rail.value
+  if (!view || view.scrollWidth <= view.clientWidth) return
+  const left = view.getBoundingClientRect().left
+  const nearest = toys.reduce((best, item) => {
+    const distance = (id: ToyId) => Math.abs((slotRefs.value[id]?.getBoundingClientRect().left ?? left) - left)
+    return distance(item.id) < distance(best.id) ? item : best
+  })
+  selectToy(nearest.id)
+}
+
 function selectToy(id: ToyId) {
   const changed = activeToy.value !== id
   activeToy.value = id
+  if (changed) revealSlot(id)
   void nextTick(measureSpotlight)
   if (!changed) return
   clearTimeout(autoPlayTimer)
@@ -240,7 +262,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section id="lab" ref="stageRef" class="darkroom-stage">
+  <AbyssChapter>
+  <div ref="stageRef" class="darkroom-stage">
     <!-- Warm Circular Spotlight Beam (GPU translate3d) -->
     <div class="spotlight-layer" aria-hidden="true">
       <div
@@ -257,7 +280,7 @@ onBeforeUnmount(() => {
       <!-- Top-Left Hero Typography + Top-Right Exhibit Selector -->
       <header v-arrive class="darkroom-head">
         <div class="darkroom-copy">
-          <span class="darkroom-kicker">04 · WHIMSICAL PLAYGROUND</span>
+          <span class="darkroom-kicker">WHIMSICAL PLAYGROUND</span>
           <h2 class="darkroom-title ed-serif">奇思妙想实验室</h2>
           <p class="darkroom-sub">
             收留那些「不一定为了求职，但做出来特别开心」的动效玩具、小镇明信片与微交互实验。
@@ -282,7 +305,7 @@ onBeforeUnmount(() => {
       </header>
 
       <!-- Three Exhibits on the Darkroom Table -->
-      <div class="lab-grid">
+      <div ref="rail" class="lab-grid" @scrollend="syncRail">
         <!-- 01 · Frostwick Night Postcard (Default Lit) -->
         <div
           :ref="(el) => setSlotRef('postcard', el)"
@@ -430,58 +453,39 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
-  </section>
+  </div>
+  </AbyssChapter>
 </template>
 
 <style scoped>
 /* ==================== FULL-BLEED DARKROOM STAGE ==================== */
 .darkroom-stage {
-  position: relative;
-  width: 100%;
-  min-height: min(86svh, 820px);
-  padding-block: clamp(132px, 16vw, 204px) clamp(64px, 7vw, 96px);
-  background-color: #171615;
-  color: #f3ede4;
-  overflow: hidden;
+  position: sticky;
+  top: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
+  min-height: 100svh;
+  padding: clamp(150px, 30svh, 330px) 0 clamp(32px, 5svh, 64px);
+  color: #f3ede4;
+  isolation: isolate;
+  pointer-events: none;
 }
 
-/* Soft dusk-to-darkroom transition band eliminating hard horizontal cut */
-.darkroom-stage::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: clamp(128px, 15vw, 196px);
-  background: linear-gradient(
-    180deg,
-    #f6f0e5 0%,
-    #dfd6c7 14%,
-    #9f9587 34%,
-    #4c4640 58%,
-    #242220 82%,
-    #171615 100%
-  );
-  pointer-events: none;
-  z-index: 0;
-}
+.darkroom-inner { pointer-events: auto; }
 
-/* Subtle darkroom dot grid fading in smoothly below the dusk seam */
-.darkroom-stage::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255, 244, 224, 0.065) 1px, transparent 1px);
-  background-size: 26px 26px;
-  mask-image: linear-gradient(180deg, transparent 0%, transparent 14%, #000 32%, #000 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 14%, #000 32%, #000 100%);
-  pointer-events: none;
-  z-index: 0;
+@media (max-height: 610px) {
+  .darkroom-stage {
+    position: relative;
+    min-height: 0;
+    padding: 0;
+  }
 }
 
 .spotlight-layer {
   position: absolute;
   inset: 0;
+  overflow: clip;
+  opacity: .43;
   pointer-events: none;
   z-index: 1;
 }
@@ -551,6 +555,7 @@ onBeforeUnmount(() => {
 }
 
 .darkroom-copy {
+  text-shadow: 0 1px 5px #090c15, 0 2px 14px #090c15;
   max-width: 600px;
 }
 
@@ -576,7 +581,7 @@ onBeforeUnmount(() => {
   margin: 14px 0 0;
   font-size: clamp(14px, 1.15vw, 15.5px);
   line-height: 1.7;
-  color: rgba(243, 237, 228, 0.62);
+  color: #c4c0bf;
 }
 
 .exhibit-tabs {
@@ -592,8 +597,8 @@ onBeforeUnmount(() => {
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid rgba(255, 240, 214, 0.12);
-  background: rgba(255, 248, 236, 0.04);
-  color: rgba(243, 237, 228, 0.62);
+  background: #1d202a;
+  color: #c4c0bf;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -607,7 +612,7 @@ onBeforeUnmount(() => {
 
 .exhibit-tab.active {
   border-color: rgba(255, 224, 172, 0.44);
-  background: rgba(255, 224, 172, 0.12);
+  background: #34302b;
   color: #fff6e6;
 }
 
@@ -643,7 +648,7 @@ onBeforeUnmount(() => {
   padding: 20px;
   border-radius: 22px;
   border: 1px solid rgba(255, 240, 214, 0.08);
-  background: rgba(31, 29, 27, 0.72);
+  background: #202127;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   cursor: pointer;
@@ -662,7 +667,7 @@ onBeforeUnmount(() => {
 .exhibit-slot.is-lit {
   opacity: 1;
   border-color: rgba(255, 224, 172, 0.3);
-  background: rgba(38, 35, 31, 0.86);
+  background: #272628;
   box-shadow:
     0 24px 56px rgba(0, 0, 0, 0.42),
     inset 0 1px 0 rgba(255, 236, 200, 0.14);
@@ -671,13 +676,13 @@ onBeforeUnmount(() => {
 }
 
 .exhibit-slot.is-dimmed {
-  opacity: 0.44;
+  opacity: 1;
   filter: saturate(0.72);
   transform: translate3d(0, 0, 0) scale3d(0.99, 0.99, 1);
 }
 
 .exhibit-slot.is-dimmed:hover {
-  opacity: 0.74;
+  opacity: 1;
   border-color: rgba(255, 224, 172, 0.2);
 }
 
@@ -1147,12 +1152,38 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 12.5px;
   line-height: 1.55;
-  color: rgba(243, 237, 228, 0.62);
+  color: #c4c0bf;
 }
 
 @media (max-width: 1020px) {
+  .darkroom-stage { padding: 110px 0 clamp(12px, 2.8svh, 30px); }
+  .darkroom-head { gap: 12px; margin-bottom: 10px; }
+  .darkroom-sub { margin-top: 6px; }
+  .darkroom-kicker { margin-bottom: 6px; }
+  .darkroom-inner { max-width: 700px; }
   .lab-grid {
-    grid-template-columns: 1fr;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 94%;
+    gap: 13px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 5px;
+    padding: 7px 5px 9px;
+    scrollbar-width: thin;
+    scrollbar-color: #675e54 transparent;
+  }
+  .exhibit-slot { min-width: 0; scroll-snap-align: start; padding: 15px; }
+  .exhibit-slot.is-lit { transform: none; }
+  .exhibit-tab { font-size: 11.5px; gap: 5px; padding: 6px 9px; }
+  .exhibit-tabs { gap: 5px; }
+  .tab-lamp { width: 4px; height: 4px; }
+  .darkroom-stage:before {
+    content: ''; position: absolute; inset: 36% 0 0;
+    background: linear-gradient(transparent, #090c17db 33%, #090c17e8 82%, transparent);
+    z-index: -1;
   }
 }
 </style>
