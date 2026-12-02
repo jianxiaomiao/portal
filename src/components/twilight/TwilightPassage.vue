@@ -50,14 +50,14 @@ onBeforeUnmount(() => disconnect?.())
         <div class="twilight-indigo" />
         <div class="twilight-rays" />
         <div class="twilight-silt" />
-        <img class="twilight-whale" :src="whale" alt="" :loading="nearby ? 'eager' : 'lazy'" decoding="async" />
-        <img class="twilight-far" :src="farShelf" alt="" :loading="nearby ? 'eager' : 'lazy'" decoding="async" />
+        <img class="twilight-whale" :src="nearby ? whale : undefined" alt="" decoding="async" />
+        <img class="twilight-far" :src="nearby ? farShelf : undefined" alt="" decoding="async" />
         <div class="twilight-near">
-          <img :src="nearShelf" alt="" :loading="nearby ? 'eager' : 'lazy'" decoding="async" />
-          <img class="twilight-wreck" :src="wreck" alt="" :loading="nearby ? 'eager' : 'lazy'" decoding="async" />
+          <img :src="nearby ? nearShelf : undefined" alt="" decoding="async" />
+          <img class="twilight-wreck" :src="nearby ? wreck : undefined" alt="" decoding="async" />
         </div>
         <div class="twilight-jellies">
-          <img :src="jellyfish" alt="" :loading="nearby ? 'eager' : 'lazy'" decoding="async" />
+          <img :src="nearby ? jellyfish : undefined" alt="" decoding="async" />
         </div>
       </div>
       <slot />

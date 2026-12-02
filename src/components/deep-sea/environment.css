@@ -30,7 +30,7 @@
   opacity: calc(.8 - var(--depth) * .66);
   transform: translateY(calc(var(--drift) * -4%));
 }
-.water-column::after {
+.warmed .water-column::after {
   content: '';
   position: absolute;
   inset: 0;

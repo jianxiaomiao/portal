@@ -5,6 +5,7 @@ import { observePassage, settle } from '../../passage'
 
 const garden = ref<HTMLElement>()
 const swimming = ref(false)
+const warmed = ref(false)
 const swimmers = [
   { lane: 'sunlit', asset: 'tropical-fish-school' },
   { lane: 'return', asset: 'tropical-fish-school' },
@@ -30,12 +31,8 @@ onMounted(() => {
   const reefs = el.querySelectorAll<HTMLElement>('.outcrop')
   const jelly = el.querySelector<HTMLElement>('.jelly-depth')!
   let lastDepth = ''
-  let warmed = false
   const stopScroll = observePassage(el, ({ top, height, viewport, reduced }) => {
-    if (!warmed && top < viewport + 600 && top + height > -600) {
-      warmed = true
-      el.querySelectorAll('img').forEach(img => { img.loading = 'eager' })
-    }
+    if (top < viewport + 600 && top + height > -600) warmed.value = true
     const depth = reduced ? .5 : settle((viewport - top) / (viewport + height))
     const value = depth.toFixed(4)
     if (value === lastDepth) return
@@ -62,19 +59,19 @@ onBeforeUnmount(() => stop?.())
     <div class="sunshafts"></div>
     <div class="water-life">
       <div v-for="animal in swimmers" :key="animal.lane" class="cruise" :class="animal.lane">
-        <img :src="asset(animal.asset)" alt="" loading="lazy" decoding="async">
+        <img :src="warmed ? asset(animal.asset) : undefined" alt="" decoding="async">
       </div>
       <div class="jelly-depth">
         <div class="medusae">
-          <img :src="asset('shallow-jellyfish')" alt="" loading="lazy" decoding="async">
+          <img :src="warmed ? asset('shallow-jellyfish') : undefined" alt="" decoding="async">
         </div>
       </div>
     </div>
     <div class="seafloor">
       <div v-for="side in ['west', 'east']" :key="side" class="outcrop" :class="side">
-        <img class="kelp back" :src="frond" alt="" loading="lazy" decoding="async">
-        <img class="reef" :src="asset('coral-reef')" alt="" loading="lazy" decoding="async">
-        <img class="kelp front" :src="frond" alt="" loading="lazy" decoding="async">
+        <img class="kelp back" :src="warmed ? frond : undefined" alt="" decoding="async">
+        <img class="reef" :src="warmed ? asset('coral-reef') : undefined" alt="" decoding="async">
+        <img class="kelp front" :src="warmed ? frond : undefined" alt="" decoding="async">
       </div>
     </div>
     <div class="bubbles"><i v-for="n in 7" :key="n"></i></div>

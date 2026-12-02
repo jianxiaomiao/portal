@@ -50,7 +50,7 @@ onBeforeUnmount(() => dispose?.())
 </script>
 
 <template>
-  <div ref="scene" class="deep-sea" aria-hidden="true">
+  <div ref="scene" class="deep-sea" :class="{ warmed: loadArt }" aria-hidden="true">
     <div class="water-column">
       <div class="water-dark" />
       <div class="shelf" />
