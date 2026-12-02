@@ -176,7 +176,7 @@ onBeforeUnmount(() => cleanup?.())
   .manifesto-inner { min-height: 640px; }
   .manifesto-band { --drift: 54px; }
   .stamp-quay-day { left: 5%; top: 11%; }
-  .stamp-market-dusk { display: none; }
+  .stamp-market-dusk { left: 42%; top: 4%; --size: clamp(78px, 11vw, 100px); }
   .stamp-reverse-night { top: 8%; right: 9%; --size: 128px; }
   .stamp-residential-day { left: 13%; bottom: 9%; }
   .stamp-st-dusk { right: 6%; bottom: 7%; }

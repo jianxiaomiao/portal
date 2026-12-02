@@ -1,0 +1,369 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "engine": "chromium",
+    "version": "158.0.8127.89",
+    "layout": {
+      "overflow": 0,
+      "visibleCards": 5,
+      "textClearance": 44,
+      "seamGap": 0,
+      "observersBeforeUnmount": 2,
+      "nodeCount": 40
+    },
+    "evidence": {
+      "01-first-sand": {
+        "waveX": 1452,
+        "rockRight": 247,
+        "crestOpacity": 1,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 236,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "02-incoming": {
+        "waveX": 754,
+        "rockRight": 254,
+        "crestOpacity": 1,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 236,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "03-impact": {
+        "waveX": 233,
+        "rockRight": 254,
+        "crestOpacity": 1,
+        "foam": 1,
+        "spray": 11,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 236,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "04-receding": {
+        "waveX": 233,
+        "rockRight": 254,
+        "crestOpacity": 0,
+        "foam": 0.0712448,
+        "spray": 0,
+        "bottleClip": "inset(0px 25.87% 0px 0px)",
+        "bottleX": 291,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "05-gifts": {
+        "waveX": 233,
+        "rockRight": 254,
+        "crestOpacity": 0,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "none",
+        "bottleX": 309,
+        "shells": "none",
+        "star": "none",
+        "active": true
+      },
+      "06-shallows": {
+        "waveX": 233,
+        "rockRight": 254,
+        "crestOpacity": 0,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "none",
+        "bottleX": 309,
+        "shells": "none",
+        "star": "none",
+        "active": true
+      }
+    },
+    "errors": [],
+    "observersAfterUnmount": 0
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "engine": "chromium",
+    "version": "158.0.8127.89",
+    "layout": {
+      "overflow": 0,
+      "visibleCards": 5,
+      "textClearance": 101,
+      "seamGap": 0,
+      "observersBeforeUnmount": 2,
+      "nodeCount": 40
+    },
+    "evidence": {
+      "01-first-sand": {
+        "waveX": 387,
+        "rockRight": 81,
+        "crestOpacity": 1,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 71,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "02-incoming": {
+        "waveX": 206,
+        "rockRight": 88,
+        "crestOpacity": 1,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 71,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "03-impact": {
+        "waveX": 67,
+        "rockRight": 88,
+        "crestOpacity": 1,
+        "foam": 1,
+        "spray": 6,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 71,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "04-receding": {
+        "waveX": 67,
+        "rockRight": 88,
+        "crestOpacity": 0,
+        "foam": 0.0708697,
+        "spray": 0,
+        "bottleClip": "inset(0px 23.2% 0px 0px)",
+        "bottleX": 97,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "05-gifts": {
+        "waveX": 67,
+        "rockRight": 88,
+        "crestOpacity": 0,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "none",
+        "bottleX": 107,
+        "shells": "none",
+        "star": "none",
+        "active": true
+      },
+      "06-shallows": {
+        "waveX": 67,
+        "rockRight": 88,
+        "crestOpacity": 0,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "none",
+        "bottleX": 107,
+        "shells": "none",
+        "star": "none",
+        "active": true
+      }
+    },
+    "nativeInput": {
+      "forward": "0.5777",
+      "reverse": "0.3002"
+    },
+    "errors": [],
+    "observersAfterUnmount": 0
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "engine": "chromium",
+    "version": "158.0.8127.89",
+    "layout": {
+      "overflow": 0,
+      "visibleCards": 5,
+      "textClearance": 92,
+      "seamGap": 0,
+      "observersBeforeUnmount": 2,
+      "nodeCount": 40
+    },
+    "evidence": {
+      "01-first-sand": {
+        "waveX": 780,
+        "rockRight": 135,
+        "crestOpacity": 1,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 126,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "02-incoming": {
+        "waveX": 405,
+        "rockRight": 143,
+        "crestOpacity": 1,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 126,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "03-impact": {
+        "waveX": 122,
+        "rockRight": 143,
+        "crestOpacity": 1,
+        "foam": 0.999968,
+        "spray": 11,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 126,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "04-receding": {
+        "waveX": 121,
+        "rockRight": 143,
+        "crestOpacity": 0,
+        "foam": 0.0711346,
+        "spray": 0,
+        "bottleClip": "inset(0px 24.28% 0px 0px)",
+        "bottleX": 159,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "05-gifts": {
+        "waveX": 121,
+        "rockRight": 143,
+        "crestOpacity": 0,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "none",
+        "bottleX": 170,
+        "shells": "none",
+        "star": "none",
+        "active": true
+      },
+      "06-shallows": {
+        "waveX": 121,
+        "rockRight": 143,
+        "crestOpacity": 0,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "none",
+        "bottleX": 170,
+        "shells": "none",
+        "star": "none",
+        "active": true
+      }
+    },
+    "errors": [],
+    "observersAfterUnmount": 0
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "engine": "webkit",
+    "version": "26.6",
+    "layout": {
+      "overflow": 0,
+      "visibleCards": 5,
+      "textClearance": 99,
+      "seamGap": 0,
+      "observersBeforeUnmount": 2,
+      "nodeCount": 40
+    },
+    "evidence": {
+      "01-first-sand": {
+        "waveX": 402,
+        "rockRight": 81,
+        "crestOpacity": 1,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 71,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "02-incoming": {
+        "waveX": 214,
+        "rockRight": 88,
+        "crestOpacity": 1,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 71,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "03-impact": {
+        "waveX": 67,
+        "rockRight": 88,
+        "crestOpacity": 1,
+        "foam": 0.999184,
+        "spray": 6,
+        "bottleClip": "inset(0px 100% 0px 0px)",
+        "bottleX": 71,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "04-receding": {
+        "waveX": 67,
+        "rockRight": 88,
+        "crestOpacity": 0,
+        "foam": 0.08178,
+        "spray": 0,
+        "bottleClip": "inset(0px 25.91% 0px 0px)",
+        "bottleX": 97,
+        "shells": "inset(0px 100% 0px 0px)",
+        "star": "inset(0px 100% 0px 0px)",
+        "active": false
+      },
+      "05-gifts": {
+        "waveX": 67,
+        "rockRight": 88,
+        "crestOpacity": 0,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "none",
+        "bottleX": 107,
+        "shells": "none",
+        "star": "none",
+        "active": true
+      },
+      "06-shallows": {
+        "waveX": 67,
+        "rockRight": 88,
+        "crestOpacity": 0,
+        "foam": 0,
+        "spray": 0,
+        "bottleClip": "none",
+        "bottleX": 107,
+        "shells": "none",
+        "star": "none",
+        "active": true
+      }
+    },
+    "errors": [
+      "WebGL: context lost.",
+      "WebGL: context lost."
+    ],
+    "observersAfterUnmount": 0
+  }
+]

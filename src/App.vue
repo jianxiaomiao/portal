@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import SkyVoyageScene from './components/sky-voyage/SkyVoyageScene.vue'
 import GallerySky from './components/sky-voyage/GallerySky.vue'
 import ProjectSelector from './components/ProjectSelector.vue'
+import TidalLetter from './components/coast/TidalLetter.vue'
 import GardenManifesto from './components/GardenManifesto.vue'
 import PagePreloader from './components/PagePreloader.vue'
 import { PROJECTS, SITE_PROFILE, type ProjectId } from './config/projects'
@@ -36,16 +37,16 @@ onMounted(() => {
   if (props.route === '/') window.addEventListener('pagehide', rememberReadingPosition)
 })
 onBeforeUnmount(() => window.removeEventListener('pagehide', rememberReadingPosition))
-function revealPage() {
-  if (props.route === '/') {
+// Both a successful curtain exit and the town's poster fallback uncover the page.
+watch(entry, current => {
+  if (!current && props.route === '/') {
     const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
     const savedY = history.state?.townScrollY
     if (navigation?.type === 'reload' && Number.isFinite(savedY)) {
       window.scrollTo({ top: savedY, behavior: 'instant' })
     }
   }
-  lifting.value = true
-}
+}, { flush: 'post' })
 const homeCovered = computed(() => props.route === '/' && !!entry.value && !lifting.value)
 function updateEntry(progress: TownLoadProgress | null) {
   if (entry.value) entry.value = progress
@@ -181,7 +182,7 @@ onBeforeUnmount(() => {
     <PagePreloader
       v-if="entry && (route === '/' || route === '/explore/')"
       :load="entry" :curtain="route === '/'"
-      @reveal="revealPage" @finished="entry = null"
+      @reveal="lifting = true" @finished="entry = null"
     />
     <!-- Dedicated /explore/ Full 3D Route -->
     <main v-if="route === '/explore/'" class="ed-explore-wrap">
@@ -265,11 +266,12 @@ onBeforeUnmount(() => {
       <!-- 02 · Warm Sand Parallax Manifesto (Exact Screenshot 2!) -->
       <div id="garden">
         <GardenManifesto />
+        <TidalLetter v-if="route === '/'" />
       </div>
 
       <!-- 03 · Full-Bleed Restrained Brand Theater (5 Projects) -->
       <section id="apps" class="theater-band">
-        <GallerySky />
+        <GallerySky :coastal="route === '/'" />
         <div class="pb-shell">
           <div v-arrive class="pb-section-head">
             <div>
@@ -385,6 +387,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .ed-page {
+  --coast-water: #93c8cc;
+  --shore-surface: #acd7d4;
   --voyage-sky: linear-gradient(180deg, #a7cfe4 0%, #c6e2ed 54%, #dcebe6 82%, var(--pb-bg) 100%);
   min-height: 100vh;
 }
@@ -667,6 +671,9 @@ onBeforeUnmount(() => {
   position: relative;
   background: linear-gradient(var(--pb-bg), transparent clamp(64px, 16svh, 160px)), var(--voyage-sky);
   padding-block: 68px;
+}
+.ed-page[data-route="/"] .theater-band {
+  background: linear-gradient(var(--coast-water), #c7e5e5 44%, var(--pb-bg));
 }
 .theater-band > .pb-shell { position: relative; }
 

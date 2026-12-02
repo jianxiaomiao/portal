@@ -1,0 +1,2 @@
+chromium 158.0.8127.89 { fps: 58.8, p95ms: 16.8, reads: 5 }
+webkit 26.6 { fps: 105.3, p95ms: 24, reads: 5 }
