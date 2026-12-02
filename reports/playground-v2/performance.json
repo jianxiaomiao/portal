@@ -1,0 +1,212 @@
+{
+  "url": "http://127.0.0.1:4197/",
+  "chrome": "158.0.8127.89",
+  "gpu": [
+    {
+      "vendorString": "Google Inc. (NVIDIA)",
+      "deviceString": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Version 26.7.3 (Build 25G342))"
+    }
+  ],
+  "samples": [
+    {
+      "width": 1280,
+      "height": 800,
+      "transitions": 36,
+      "intervals": 1697,
+      "fps": 59.44207812587576,
+      "meanMs": 16.823099587507347,
+      "p95Ms": 16.799999999999272,
+      "maxMs": 83.40000000000146,
+      "longTasksMs": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "transitions": 36,
+      "intervals": 1685,
+      "fps": 58.577249347254764,
+      "meanMs": 17.07147418397626,
+      "p95Ms": 16.79999999998836,
+      "maxMs": 116.70000000000437,
+      "longTasksMs": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "transitions": 36,
+      "intervals": 1688,
+      "fps": 59.126890580574916,
+      "meanMs": 16.91277843601896,
+      "p95Ms": 16.79999999998836,
+      "maxMs": 83.40000000000873,
+      "longTasksMs": []
+    }
+  ],
+  "interactive": [
+    {
+      "id": "4",
+      "intervals": 140,
+      "fps": 57.932632624348464,
+      "meanMs": 17.26142857142851,
+      "p95Ms": 16.80000000000291,
+      "maxMs": 100,
+      "longTasksMs": []
+    },
+    {
+      "id": "5",
+      "intervals": 105,
+      "fps": 45.986072789383726,
+      "meanMs": 21.745714285714314,
+      "p95Ms": 16.70000000001164,
+      "maxMs": 549.8999999999942,
+      "longTasksMs": [
+        569
+      ]
+    },
+    {
+      "id": "6",
+      "intervals": 81,
+      "fps": 60.00293347674738,
+      "meanMs": 16.665851851851954,
+      "p95Ms": 16.70000000001164,
+      "maxMs": 16.80000000000291,
+      "longTasksMs": []
+    },
+    {
+      "id": "7",
+      "intervals": 71,
+      "fps": 60.0016901884566,
+      "meanMs": 16.66619718309843,
+      "p95Ms": 16.80000000000291,
+      "maxMs": 16.80000000000291,
+      "longTasksMs": []
+    },
+    {
+      "id": "8",
+      "intervals": 265,
+      "fps": 58.45760169416752,
+      "meanMs": 17.10641509433961,
+      "p95Ms": 16.80000000000291,
+      "maxMs": 66.69999999999709,
+      "longTasksMs": []
+    },
+    {
+      "id": "9",
+      "intervals": 141,
+      "fps": 60.00423859727957,
+      "meanMs": 16.665489361702146,
+      "p95Ms": 16.70000000001164,
+      "maxMs": 16.80000000000291,
+      "longTasksMs": []
+    },
+    {
+      "id": "10",
+      "intervals": 160,
+      "fps": 53.934996194211834,
+      "meanMs": 18.5408375,
+      "p95Ms": 16.80000000000291,
+      "maxMs": 116.69999999999709,
+      "longTasksMs": [
+        105,
+        118
+      ]
+    },
+    {
+      "id": "11",
+      "intervals": 63,
+      "fps": 60.0018286271577,
+      "meanMs": 16.66615873015886,
+      "p95Ms": 16.79999999998836,
+      "maxMs": 16.80000000000291,
+      "longTasksMs": []
+    }
+  ],
+  "memory": [
+    {
+      "label": "warm-offscreen",
+      "heap": {
+        "usedSize": 11504544,
+        "totalSize": 12181504,
+        "embedderHeapUsedSize": 5728424,
+        "backingStorageSize": 23553236
+      },
+      "dom": {
+        "documents": 4,
+        "nodes": 2189,
+        "jsEventListeners": 299
+      },
+      "gpuRssKiB": [
+        268116
+      ]
+    },
+    {
+      "label": "offscreen-1280",
+      "heap": {
+        "usedSize": 11929780,
+        "totalSize": 12705792,
+        "embedderHeapUsedSize": 5890336,
+        "backingStorageSize": 23553299
+      },
+      "dom": {
+        "documents": 4,
+        "nodes": 2195,
+        "jsEventListeners": 299
+      },
+      "gpuRssKiB": [
+        275348
+      ]
+    },
+    {
+      "label": "offscreen-1440",
+      "heap": {
+        "usedSize": 12058460,
+        "totalSize": 12705792,
+        "embedderHeapUsedSize": 5903336,
+        "backingStorageSize": 23553304
+      },
+      "dom": {
+        "documents": 4,
+        "nodes": 2201,
+        "jsEventListeners": 299
+      },
+      "gpuRssKiB": [
+        288032
+      ]
+    },
+    {
+      "label": "offscreen-1920",
+      "heap": {
+        "usedSize": 12114900,
+        "totalSize": 12967936,
+        "embedderHeapUsedSize": 5968432,
+        "backingStorageSize": 23553304
+      },
+      "dom": {
+        "documents": 4,
+        "nodes": 2207,
+        "jsEventListeners": 299
+      },
+      "gpuRssKiB": [
+        293100
+      ]
+    },
+    {
+      "label": "unmounted",
+      "heap": {
+        "usedSize": 9223308,
+        "totalSize": 10870784,
+        "embedderHeapUsedSize": 3579952,
+        "backingStorageSize": 1178458
+      },
+      "dom": {
+        "documents": 4,
+        "nodes": 2092,
+        "jsEventListeners": 224
+      },
+      "gpuRssKiB": [
+        283388
+      ]
+    }
+  ],
+  "errors": []
+}
