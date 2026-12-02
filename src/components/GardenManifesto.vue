@@ -82,7 +82,7 @@ onBeforeUnmount(() => cleanup?.())
         </div>
       </div>
       <div class="manifesto-copy">
-        <p class="manifesto-kicker">Chapter 02 · Tidal Letters ／ 潮汐来信</p>
+        <p class="manifesto-kicker datum">STATION 02 · 0m · 潮汐来信</p>
         <h2 ref="heading" class="manifesto-heading" :aria-label="lines.join('')">
           <span class="ink-line" aria-hidden="true"><span class="ink-run" :data-text="lines[0]"
             :style="{ '--start': 0, '--length': lines[0].length }">{{ lines[0] }}</span></span>
@@ -147,7 +147,7 @@ onBeforeUnmount(() => cleanup?.())
   border: 1px solid currentColor; padding: 2px;
 }
 .postage-stamp figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; padding: 5px 2px 0; }
-.postage-stamp figcaption span { font: 600 clamp(10px, .84vw, 13px) var(--font-serif); }
+.postage-stamp figcaption span { white-space: nowrap; font: 600 clamp(10px, .84vw, 13px) var(--font-serif); }
 .postage-stamp small { font: 600 clamp(7px, .55vw, 9px) Georgia, serif; letter-spacing: .09em; }
 .stamp-quay-day { left: 3%; top: 45%; --size: clamp(145px, 15vw, 210px); --angle: -9deg; }
 .stamp-market-dusk { left: 21%; top: 8%; --size: clamp(112px, 10.4vw, 153px); --angle: 6deg; --stock: #f5e5cd; --print: #805c42; }

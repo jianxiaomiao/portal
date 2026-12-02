@@ -32,6 +32,8 @@ const model = ref<ModelFormat>('raw')
 
 let owner: ReturnType<typeof mountTown> | undefined
 let mountEl: HTMLElement | undefined
+let releaseTimer: ReturnType<typeof setTimeout> | undefined
+let resumeOnEntry = false
 let visibility: IntersectionObserver | undefined
 let scrollTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -61,7 +63,7 @@ async function startTown() {
     mountEl.className = 'cv-root'
     slotRef.value.append(mountEl)
     owner = loadTown(
-      mountEl, props.compact, model.value, props.autoStart && props.compact,
+      mountEl, props.compact, model.value, false,
       progress => {
         loadStatus.value = progress
         ready.value = progress?.percent === 100
@@ -101,6 +103,21 @@ onMounted(() => {
   if (slotRef.value) {
     visibility = new IntersectionObserver(([entry]) => {
       offscreen.value = !entry.isIntersecting
+      clearTimeout(releaseTimer)
+      if (!props.compact || !props.autoStart) return
+      if (entry.isIntersecting && resumeOnEntry) {
+        resumeOnEntry = false
+        void startTown()
+      } else if (!entry.isIntersecting) {
+        // Brief boundary crossings only pause. A sustained departure returns the GPU to the reader.
+        releaseTimer = setTimeout(() => {
+          if (!running.value) return
+          resumeOnEntry = true
+          const wasPaused = paused.value
+          stopTown()
+          paused.value = wasPaused
+        }, 1400)
+      }
     })
     visibility.observe(slotRef.value)
     window.addEventListener('scroll', markScroll, { passive: true })
@@ -112,6 +129,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearTimeout(releaseTimer)
   clearTimeout(scrollTimer)
   visibility?.disconnect()
   window.removeEventListener('scroll', markScroll)
@@ -127,7 +145,7 @@ onBeforeUnmount(() => {
       <div class="town-meta">
         <span class="town-live-dot" :class="{ on: ready && !paused }" />
         <span class="town-label">CODEVILLE · 3D WORLD</span>
-        <span class="town-sub">云海 · 水系 · 昼夜光照 · 指南针</span>
+        <span class="town-sub">{{ compact ? '建筑模型 · 实时视图' : '云海 · 水系 · 昼夜光照 · 指南针' }}</span>
       </div>
 
       <div class="town-actions">

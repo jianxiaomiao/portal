@@ -400,7 +400,7 @@ async function boot() {
           fail('图形上下文已中断，可重新加载场景。')
         }
       },
-    })
+    }, !props.compact)
   } catch (e) {
     console.warn('Codeville renderer initialization failed', String(e))
     fail(
@@ -730,6 +730,7 @@ onBeforeUnmount(() => {
               </button>
             </div>
             <div class="controls">
+              <button v-if="compact" title="跟随小车" aria-label="跟随小车" @click="town?.observeVehicle()">◎</button>
               <button
                 title="放大"
                 aria-label="放大"

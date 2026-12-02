@@ -1,11 +1,8 @@
 <script setup lang="ts">
-import { observePassage, settle } from './passage'
-import { vArrive } from './arrive'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import SkyVoyageScene from './components/sky-voyage/SkyVoyageScene.vue'
-import GallerySky from './components/sky-voyage/GallerySky.vue'
 import ProjectSelector from './components/ProjectSelector.vue'
-import TwilightPassage from './components/twilight/TwilightPassage.vue'
+import DepthRail from './components/DepthRail.vue'
+import ChartContours from './components/ChartContours.vue'
 import TidalLetter from './components/coast/TidalLetter.vue'
 import GardenManifesto from './components/GardenManifesto.vue'
 import PagePreloader from './components/PagePreloader.vue'
@@ -55,9 +52,6 @@ function updateEntry(progress: TownLoadProgress | null) {
 
 const activeAppId = ref<ProjectId>('nexus')
 const demoRef = ref<{ reset?: () => void } | null>(null)
-const wiping = ref(false)
-let wipeTimer: ReturnType<typeof setTimeout> | undefined
-
 const activeProject = computed(
   () => PROJECTS.find((p) => p.id === activeAppId.value) ?? PROJECTS[0],
 )
@@ -69,17 +63,6 @@ const demoMap = {
   webtsglxt: BookhouseMock,
   readfree: ReadFreeMock,
 } as const
-
-watch(activeAppId, () => {
-  wiping.value = false
-  clearTimeout(wipeTimer)
-  requestAnimationFrame(() => {
-    wiping.value = true
-    wipeTimer = setTimeout(() => {
-      wiping.value = false
-    }, 720)
-  })
-})
 
 function handleResetDemo() {
   demoRef.value?.reset?.()
@@ -95,915 +78,94 @@ function jumpToDemo(id: ProjectId) {
   }
 }
 
-// 03 · The Process Gantt Timeline (Staggered Grow + Hover Focus & Dim + Click Jump)
-const processRef = ref<HTMLElement | null>(null)
-const processVisible = ref(false)
-const hoveredMilestone = ref<number | null>(null)
-let processObserver: IntersectionObserver | undefined
 
-const processColumns = [
-  '01 · 前端启蒙',
-  '02 · 桌面与 AI',
-  '03 · 工程闭环',
-  '04 · 三维世界',
+const milestones = [
+  { phase: '前端启蒙', title: 'WebTsglxt', detail: '七态动态天气沉浸书屋', target: 'webtsglxt' },
+  { phase: '桌面与 AI', title: 'ReadFree', detail: '液态玻璃与六阶段 Agent', target: 'readfree' },
+  { phase: '工程闭环', title: 'Nexus / FlowOps / NewCrisp', detail: '全栈协作矩阵', target: 'nexus' },
+  { phase: '三维世界', title: 'Codeville 3D', detail: '云海小镇与霜镇夜邮局', target: 'world' },
 ] as const
 
-const processMilestones: {
-  col: number
-  label: string
-  width: string
-  left: string
-  accent?: boolean
-  target: ProjectId | 'world'
-}[] = [
-  { col: 0, label: 'WebTsglxt · 7 态动态天气沉浸书屋', width: '38%', left: '0%', target: 'webtsglxt' },
-  { col: 1, label: 'ReadFree · 液态玻璃 & 六阶段 Agent', width: '38%', left: '20%', target: 'readfree' },
-  { col: 2, label: 'Nexus / FlowOps / NewCrisp 全栈矩阵', width: '40%', left: '38%', target: 'nexus' },
-  { col: 3, label: 'Codeville 3D 云海小镇 & 霜镇夜邮局', width: '40%', left: '60%', accent: true, target: 'world' },
-]
-
 function openMilestone(target: ProjectId | 'world') {
-  if (target === 'world') {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    document.getElementById('world')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' })
-    return
-  }
-  jumpToDemo(target)
+  if (target === 'world') document.getElementById('world')?.scrollIntoView()
+  else jumpToDemo(target)
 }
-
-const townWrapRef = ref<HTMLElement | null>(null)
-const skyFrame = ref<HTMLElement | null>(null)
-const navExited = ref(false)
-const navMerged = ref(false)
-let stopHero: (() => void) | undefined
-
-onMounted(() => {
-  if (townWrapRef.value && skyFrame.value) {
-    const frame = skyFrame.value
-    let lastExpand = -1
-    stopHero = observePassage(townWrapRef.value, ({ y, top, viewport, reduced }) => {
-      const expand = reduced ? 1 : settle(y / 144)
-      if (expand !== lastExpand) {
-        frame.style.setProperty('--expand', String(expand))
-        lastExpand = expand
-      }
-      navMerged.value = expand > .72
-      navExited.value = top <= 88 || y > Math.min(340, viewport * .4)
-    })
-  }
-  if (!processRef.value) return
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-    processVisible.value = true
-    return
-  }
-  processObserver = new IntersectionObserver(
-    (entries) => {
-      const entry = entries[0]
-      if (!entry) return
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.22) {
-        processVisible.value = true
-      } else if (!entry.isIntersecting || entry.intersectionRatio < 0.06) {
-        processVisible.value = false
-        hoveredMilestone.value = null
-      }
-    },
-    { threshold: [0, 0.06, 0.22], rootMargin: '-4% 0px -4% 0px' },
-  )
-  processObserver.observe(processRef.value)
-})
-
-onBeforeUnmount(() => {
-  stopHero?.()
-  processObserver?.disconnect()
-})
 </script>
-
 <template>
   <div class="ed-page" :data-route="route">
-    <PagePreloader
-      v-if="entry && (route === '/' || route === '/explore/')"
-      :load="entry" :curtain="route === '/'"
-      @reveal="lifting = true" @finished="entry = null"
-    />
-    <!-- Dedicated /explore/ Full 3D Route -->
-    <main v-if="route === '/explore/'" class="ed-explore-wrap">
-      <div class="pb-shell">
-        <div class="pb-section-head">
-          <div>
-            <span class="pb-kicker">CODEVILLE 3D WORLD</span>
-            <h1 class="pb-title">微缩开发者小镇全屏漫游</h1>
-          </div>
-          <a class="pb-btn" :href="href('/')">← 返回首页</a>
-        </div>
-        <TownStage :auto-start="true" :compact="false" @load-progress="updateEntry" />
+    <PagePreloader v-if="entry && (route === '/' || route === '/explore/')"
+      :load="entry" :curtain="route === '/'" @reveal="lifting = true" @finished="entry = null" />
+    <main v-if="route === '/explore/'" class="ed-explore-wrap pb-shell">
+      <div class="pb-section-head">
+        <h1 class="pb-title">微缩开发者小镇全屏漫游</h1>
+        <a class="pb-btn" :href="href('/')">← 返回首页</a>
       </div>
+      <TownStage :auto-start="true" :compact="false" @load-progress="updateEntry" />
     </main>
-
-    <!-- Main Editorial Gallery Home -->
-    <div v-else :class="{ 'home-covered': homeCovered }" :inert="mounted && route === '/' && !!entry">
-      <!-- 01 · Plan A Gallery Frame Expansion + Editorial Slogan Masthead -->
-      <section
-        id="world"
-        class="sky-hero"
-      >
-        <!-- Frameless Editorial Slogan Masthead (keeps .pb-nav-wrap for ProjectSelector) -->
-        <header
-          class="pb-nav-wrap"
-          :class="{ 'is-merged': navMerged, 'is-exited': navExited }"
-        >
-          <div class="ed-nav">
-            <a class="ed-brand" :href="href('/')">
-              <strong>JXM</strong>
-            </a>
-
-            <p class="ed-slogan">
-              CODEVILLE <span class="ed-slogan-dot" aria-hidden="true">·</span> 像素、光影与可把玩的软件
-            </p>
-
-            <div class="ed-nav-actions">
-              <a
-                class="ed-nav-pill"
-                :href="SITE_PROFILE.careerSite"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                求职站 ↗
-              </a>
-              <a
-                class="ed-nav-pill dark"
-                :href="SITE_PROFILE.githubProfile"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GitHub
-              </a>
-            </div>
-          </div>
+    <main v-else class="expedition" :inert="mounted && route === '/' && !!entry">
+      <DepthRail />
+      <section id="world" class="station base">
+        <header class="masthead">
+          <a class="ed-brand" :href="href('/')">JXM</a>
+          <span class="mast-title">深海科考日志 <i>/</i> <span>Bathymetric Expedition Log</span></span>
+          <nav aria-label="站外链接"><a :href="SITE_PROFILE.careerSite" target="_blank" rel="noopener noreferrer">求职站 ↗</a>
+            <a :href="SITE_PROFILE.githubProfile" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav>
         </header>
-
-        <!-- GPU-Composited Expanding Sky Canvas Frame -->
-        <div ref="skyFrame" class="sky-frame">
-          <SkyVoyageScene v-if="route === '/'" :waiting="homeCovered" />
-
-          <div class="pb-shell sky-hero-body">
-            <!-- Oversized Translucent Serif Watermark -->
-            <div class="sky-watermark ed-serif" aria-hidden="true">CODEVILLE</div>
-
-            <!-- Centered Translucent Glass 3D Town Stage -->
-            <div ref="townWrapRef" class="sky-town-wrap">
-              <span class="town-wake lower" aria-hidden="true"></span>
-              <span class="town-wake upper" aria-hidden="true"></span>
-              <TownStage :auto-start="route === '/'" :covered="homeCovered" :compact="true" @load-progress="updateEntry" />
-            </div>
-
-            <!-- Restrained Editorial Caption Below Town -->
-            <div class="sky-caption pb-animate-in">
-              <a href="#garden" class="sky-scroll ed-serif">Chapter 01 · 云端小镇 ▾</a>
-            </div>
+        <div class="base-plate">
+          <p class="datum">STATION 01 · ALT +120m · CODEVILLE BASE</p>
+          <div class="base-heading"><h1>Codeville<span>.</span></h1><p>云端小镇</p></div>
+          <div class="survey-frame">
+            <i v-for="n in 4" :key="n" class="register" aria-hidden="true">+</i>
+            <TownStage :auto-start="route === '/'" :covered="homeCovered" :compact="true" @load-progress="updateEntry" />
           </div>
+          <div class="base-caption"><a :href="href('explore/')">进入全屏漫游 ↗</a><a href="#garden">下潜至海面 <span>↓</span></a></div>
         </div>
       </section>
-
-      <!-- 02 · Warm Sand Parallax Manifesto (Exact Screenshot 2!) -->
-      <div id="garden">
+      <section id="garden" class="station coast">
         <GardenManifesto />
         <TidalLetter v-if="route === '/'" />
-      </div>
-
-      <!-- 03 · Full-Bleed Restrained Brand Theater (5 Projects) -->
-      <section id="apps" class="theater-band">
-        <GallerySky :coastal="route === '/'" />
-        <div class="pb-shell">
-          <div v-arrive class="pb-section-head">
-            <div>
-              <span class="pb-kicker">{{ route === '/' ? 'Chapter 03 · The Coral Garden ／ 珊瑚花园' : '02 · LIVE SOFTWARE GALLERY' }}</span>
-              <h2 class="pb-title">五大软件「免跳转」原风格试玩展馆</h2>
-            </div>
-          </div>
-
+      </section>
+      <section id="apps" class="station gallery">
+        <ChartContours />
+        <div class="section-page">
+          <header class="section-heading"><p class="datum">STATION 03 · −20m · SOFTWARE GALLERY</p>
+            <h2>浅海展馆</h2><p class="edition-note">五款软件 · 原版风格试玩</p></header>
           <AppWindowFrame :project="activeProject" @reset="handleResetDemo">
-            <template #tabs>
-              <ProjectSelector v-model="activeAppId" />
-            </template>
+            <template #tabs><ProjectSelector v-model="activeAppId" /></template>
             <component :is="demoMap[activeAppId]" ref="demoRef" :key="activeAppId" />
-            <div class="wipe-overlay" :class="{ 'wipe-active': wiping }" aria-hidden="true">
-              <div class="wbar b1" />
-              <div class="wbar b2" />
-              <div class="wbar b3" />
-            </div>
           </AppWindowFrame>
         </div>
       </section>
-
-      <!-- 04 · Restrained Swiss Gantt Process Timeline -->
-      <TwilightPassage>
-        <div class="pb-shell">
-          <div v-arrive class="pb-section-head">
-            <div>
-              <span class="pb-kicker">Chapter 04 · The Continental Shelf ／ 大陆架边缘</span>
-              <h2 class="pb-title">建造历程与技术脉络</h2>
-            </div>
-            <span class="process-year">2025 — 2026</span>
-          </div>
-
-          <div
-            ref="processRef"
-            class="gantt-wrap"
-            :class="{ 'is-visible': processVisible, 'has-hover': hoveredMilestone !== null }"
-            @mouseleave="hoveredMilestone = null"
-          >
-            <div class="gantt-cols">
-              <div
-                v-for="(colLabel, ci) in processColumns"
-                :key="colLabel"
-                class="gantt-col"
-                :class="{ 'is-active': hoveredMilestone === ci }"
-                :style="{ '--col-idx': ci }"
-              >
-                <span>{{ colLabel }}</span>
-              </div>
-            </div>
-            <div class="gantt-bars">
-              <div
-                v-for="(item, idx) in processMilestones"
-                :key="item.label"
-                class="gantt-bar-row"
-                :style="{ '--row-idx': idx, width: item.width, marginLeft: item.left }"
-              >
-                <button
-                  type="button"
-                  class="gantt-bar"
-                  :class="{
-                    accent: item.accent,
-                    'is-focused': hoveredMilestone === idx,
-                    'is-dimmed': hoveredMilestone !== null && hoveredMilestone !== idx,
-                  }"
-                  @mouseenter="hoveredMilestone = idx"
-                  @focus="hoveredMilestone = idx"
-                  @blur="hoveredMilestone = null"
-                  @click="openMilestone(item.target)"
-                >
-                  <span class="gantt-bar-fill" aria-hidden="true" />
-                  <span class="gantt-bar-content">
-                    <span class="gantt-dot" aria-hidden="true" />
-                    <span class="gantt-label">{{ item.label }}</span>
-                    <span class="gantt-arrow" aria-hidden="true">↗</span>
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
+      <section id="process" class="station shelf">
+        <ChartContours />
+        <div class="section-page">
+          <header class="section-heading"><p class="datum">STATION 04 · −200m · CONTINENTAL SHELF</p>
+            <h2>大陆架时间线</h2><p class="edition-note">建造历程 / 2025 — 2026</p></header>
+          <ol class="timeline">
+            <li v-for="(item, i) in milestones" :key="item.title">
+              <button type="button" class="gantt-bar" @click="openMilestone(item.target)">
+                <span class="phase"><small>0{{ i + 1 }}</small> {{ item.phase }}</span>
+                <strong>{{ item.title }}</strong><span class="milestone-detail">{{ item.detail }}</span>
+                <span class="link-arrow" aria-hidden="true">↗</span>
+              </button>
+            </li>
+          </ol>
         </div>
-      </TwilightPassage>
-
-      <!-- 05 · Editorial Journal + Full-Bleed Darkroom Spotlight Playground -->
+      </section>
       <BlogSection @jump-demo="jumpToDemo" />
-
       <PlaygroundSection />
-
-      <!-- Restrained Darkroom Footer -->
-      <footer class="ed-footer">
-        <div class="pb-shell ed-footer-inner">
-          <div>
-            <strong class="ed-serif">{{ SITE_PROFILE.brand }} · Creative Code Gallery</strong>
-            <p>
-              求职履历请访问
-              <a :href="SITE_PROFILE.careerSite" target="_blank" rel="noopener noreferrer" class="ed-u-link">
-                myxiaomiao.com ↗
-              </a>
-              · 开源主页
-              <a :href="SITE_PROFILE.githubProfile" target="_blank" rel="noopener noreferrer" class="ed-u-link">
-                GitHub ↗
-              </a>
-            </p>
-          </div>
-          <div class="ed-stack-tags">
-            <span v-for="s in SITE_PROFILE.coreStack" :key="s" class="ed-stack-tag">{{ s }}</span>
-          </div>
+      <footer id="benchmark" class="station ed-footer">
+        <ChartContours />
+        <div class="benchmark">
+          <p class="datum">−4000m · ABYSSAL BENCHMARK</p>
+          <h2>−4,000<span>m</span></h2>
+          <a class="ascend" href="#world">↑ 返回海面</a>
         </div>
+        <div class="colophon"><div><strong>{{ SITE_PROFILE.brand }} / Codeville</strong>
+          <a :href="SITE_PROFILE.careerSite" target="_blank" rel="noopener noreferrer">求职站 ↗</a>
+          <a :href="SITE_PROFILE.githubProfile" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+          <small>{{ SITE_PROFILE.coreStack.join(' · ') }}</small></div>
       </footer>
-    </div>
+    </main>
   </div>
 </template>
-
-<style scoped>
-.ed-page {
-  --coast-water: #95c8cc;
-  --twilight-entry: #427a91;
-  --twilight-exit: #213c59;
-  --deep-water: #192d49;
-  --abyss-entry: #0b1220;
-  --ocean-footer: #080b12;
-  --chapter-tracking: .14em;
-  --shore-surface: #acd7d4;
-  --voyage-sky: linear-gradient(180deg, #a7cfe4 0%, #c6e2ed 54%, #dcebe6 82%, var(--pb-bg) 100%);
-  min-height: 100vh;
-}
-
-.ed-explore-wrap {
-  padding-block: 36px 64px;
-}
-
-/* ==================== 01. PLAN A GALLERY FRAME EXPANSION + SLOGAN MASTHEAD ==================== */
-.sky-hero {
-  --nav-h: 68px;
-  --frame-inset: 24px;
-  position: relative;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  background: linear-gradient(180deg, #fdfcf9 0%, #fdfcf9 74%, #f6f0e5 100%);
-  color: #182026;
-  overflow: hidden;
-}
-
-:global(html:has(.preloader.curtain)) { overflow-anchor: none; }
-/* Use native instantaneous history restoration. Anchor navigation retains its smooth scroll. */
-:global(html:has(.voyage):not(:has(:target))) { scroll-behavior: auto; }
-
-.sky-frame {
-  position: relative;
-  flex: 1;
-  padding-top: var(--nav-h);
-  padding-bottom: 48px;
-  background: var(--voyage-sky);
-  clip-path: inset(
-    calc((1 - var(--expand, 0)) * var(--nav-h))
-    calc((1 - var(--expand, 0)) * var(--frame-inset))
-    calc((1 - var(--expand, 0)) * 12px)
-    calc((1 - var(--expand, 0)) * var(--frame-inset))
-    round calc((1 - var(--expand, 0)) * 24px)
-  );
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
-.sky-frame::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: clamp(56px, 8vw, 128px);
-  z-index: 5;
-  pointer-events: none;
-  background: linear-gradient(transparent, #f6f0e5);
-}
-
-#world + #garden :deep(.manifesto-band) { border-top: 0; }
-
-.pb-nav-wrap {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--nav-h, 68px);
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  background: transparent;
-  transition:
-    transform 0.42s var(--ease-settle),
-    opacity 0.32s var(--ease-settle);
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-}
-
-.pb-nav-wrap.is-exited {
-  transform: translate3d(0, -100%, 0);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.ed-nav {
-  width: 100%;
-  max-width: 1440px;
-  margin-inline: auto;
-  padding-inline: clamp(20px, 3vw, 36px);
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 16px;
-}
-
-.ed-brand {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-}
-
-.ed-brand strong {
-  font-size: 16px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  color: #182026;
-  transition: color 0.28s var(--ease-settle);
-}
-
-.ed-slogan {
-  margin: 0;
-  justify-self: center;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  color: rgba(24, 32, 38, 0.78);
-  white-space: nowrap;
-  transition: color 0.28s var(--ease-settle);
-}
-
-.ed-slogan-dot {
-  margin-inline: 4px;
-  opacity: 0.45;
-}
-
-.pb-nav-wrap.is-merged .ed-brand strong,
-.pb-nav-wrap.is-merged .ed-slogan {
-  color: #142632;
-}
-
-.ed-nav-actions {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ed-nav-pill {
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(24, 32, 38, 0.16);
-  background: rgba(255, 255, 255, 0.88);
-  color: #182026;
-  font-size: 12px;
-  font-weight: 600;
-  transition: background-color 0.2s var(--ease-settle), border-color 0.2s var(--ease-settle), transform 0.2s var(--ease-settle);
-}
-
-.ed-nav-pill:hover {
-  background: #ffffff;
-  border-color: rgba(24, 32, 38, 0.3);
-  transform: translate3d(0, -1px, 0);
-}
-
-.ed-nav-pill.dark {
-  background: #182026;
-  border-color: #182026;
-  color: #ffffff;
-}
-
-.ed-nav-pill.dark:hover {
-  background: #273742;
-  border-color: #273742;
-}
-
-.sky-hero-body {
-  position: relative;
-  padding-top: clamp(24px, 3vw, 48px);
-}
-
-.sky-watermark {
-  text-align: center;
-  font-size: clamp(46px, 9.5vw, 118px);
-  letter-spacing: 0.18em;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.52);
-  user-select: none;
-  pointer-events: none;
-  margin-bottom: -24px;
-}
-
-.sky-town-wrap {
-  position: relative;
-  z-index: 2;
-  max-width: 960px;
-  margin-inline: auto;
-  --tide-period: 8s;
-  --tide-ease: var(--ease-tide);
-  --lift: -6px;
-  --dip: 4px;
-}
-
-.sky-town-wrap > :deep(.town-glass-frame) {
-  position: relative;
-}
-
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .ed-page[data-route="/"] .sky-hero-body { animation: lift-home var(--curtain-time) var(--ease-settle); }
-  .ed-page .home-covered .sky-watermark, .ed-page .home-covered .sky-town-wrap,
-  .ed-page[data-route="/"] .home-covered .sky-hero-body { animation-play-state: paused; }
-  @keyframes lift-home { from { translate: 0 clamp(12px, 2vw, 26px); } to { translate: 0 0; } }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sky-watermark, .sky-town-wrap { animation: voyage-subject 540ms var(--ease-settle); }
-  @keyframes voyage-subject { from { opacity: 0; } to { opacity: 1; } }
-}
-.town-wake {
-  position: absolute;
-  width: clamp(100px, 16vw, 200px);
-  aspect-ratio: 3.2;
-  pointer-events: none;
-  color: rgba(247, 253, 255, .92);
-}
-.town-wake.lower { left: 3%; bottom: 1%; transform: translate(-50%, 50%) rotate(-7deg); }
-.town-wake.upper { right: 3%; top: 1%; transform: translate(50%, -50%) rotate(-7deg); }
-.town-wake::before, .town-wake::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-  box-shadow: 0 1px 2px rgba(56, 122, 147, .25);
-}
-.town-wake::after { inset: 12%; }
-
-
-@media (prefers-reduced-motion: no-preference) {
-  .sky-town-wrap > :deep(.town-glass-frame) {
-    animation: town-bob var(--tide-period) var(--tide-ease) infinite;
-  }
-  .town-wake::before, .town-wake::after {
-    animation: town-ring var(--tide-period) var(--tide-ease) infinite;
-  }
-  .town-wake::after { animation-delay: .6s; }
-  .town-wake.upper::before { animation-delay: .3s; }
-  .town-wake.upper::after { animation-delay: .9s; }
-  .sky-town-wrap > :deep(.town-glass-frame.paused),
-  .sky-town-wrap:has(.town-glass-frame.paused) .town-wake::before,
-  .sky-town-wrap:has(.town-glass-frame.paused) .town-wake::after {
-    animation-play-state: paused;
-  }
-  @keyframes town-bob {
-    0%, 100% { transform: translateY(var(--dip)); }
-    50% { transform: translateY(var(--lift)); }
-  }
-  @keyframes town-ring {
-    0% { opacity: .7; transform: scale(.8); }
-    45% { opacity: 0; transform: scale(1.38); }
-    51% { opacity: 0; transform: scale(.53); }
-    82% { opacity: .4; }
-    100% { opacity: .7; transform: scale(.8); }
-  }
-}
-@media (max-width: 700px) {
-  .sky-hero-body { padding-top: 44px; }
-  .sky-hero .sky-caption { margin-top: 78px; }
-  .sky-hero { padding-bottom: 20px; }
-  .sky-hero .sky-watermark { margin-bottom: -6px; font-size: clamp(40px, 10.6vw, 74px); letter-spacing: .12em; }
-  .sky-town-wrap { --lift: -3px; --dip: 2px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .town-wake { opacity: .4; }
-}
-
-.sky-caption {
-  position: relative;
-  z-index: 6;
-  max-width: 960px;
-  margin: 20px auto 0;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 16px;
-  font-size: 13.5px;
-  color: rgba(27, 52, 66, 0.8);
-}
-
-.sky-scroll {
-  font-size: 12.5px;
-  letter-spacing: 0.16em;
-  color: rgba(27, 52, 66, 0.65);
-  white-space: nowrap;
-}
-
-/* ==================== 03. RESTRAINED BRAND THEATER ==================== */
-.theater-band {
-  position: relative;
-  background: linear-gradient(var(--pb-bg), transparent clamp(64px, 16svh, 160px)), var(--voyage-sky);
-  padding-block: 68px;
-}
-.ed-page[data-route="/"] .theater-band {
-  padding-block: clamp(76px, 7vw, 108px) clamp(124px, 12vw, 190px);
-  background: var(--coast-water);
-}
-@media (max-width: 480px) {
-  .ed-page[data-route="/"] .theater-band .pb-kicker { font-size: 11px; letter-spacing: .1em; }
-}
-.theater-band > .pb-shell { position: relative; }
-
-.wipe-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 90;
-  isolation: isolate;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-}
-
-.wbar {
-  flex: 1;
-  transform: scale3d(0, 1, 1);
-  backface-visibility: hidden;
-}
-.wbar.b1 { background: #d4e6ef; }
-.wbar.b2 { background: #e3ece6; }
-.wbar.b3 { background: #efe7da; }
-
-.wipe-overlay.wipe-active .wbar {
-  animation: edWipeBar 0.68s var(--ease-tide) forwards;
-}
-.wipe-overlay.wipe-active .wbar.b2 { animation-delay: 0.05s; }
-.wipe-overlay.wipe-active .wbar.b3 { animation-delay: 0.1s; }
-
-/* ==================== 04. SWISS GANTT PROCESS ==================== */
-.process-year {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12.5px;
-  color: var(--pb-muted);
-}
-
-.gantt-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.gantt-cols {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  color: var(--pb-muted);
-}
-
-.gantt-col {
-  position: relative;
-  padding: 6px 12px 12px;
-  transition: color 0.28s var(--ease-settle);
-}
-
-/* Vertical dashed guide lines: scroll-in draws top->bottom, scroll-out retracts upward */
-.gantt-col::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: -220px;
-  width: 0;
-  border-left: 1px dashed rgba(35, 33, 32, 0.16);
-  transform-origin: top center;
-  transform: scale3d(1, 0, 1);
-  backface-visibility: hidden;
-  transition:
-    transform 0.38s var(--ease-settle) 140ms,
-    border-color 0.28s var(--ease-settle);
-  pointer-events: none;
-}
-
-.gantt-col:last-child::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: -220px;
-  width: 0;
-  border-right: 1px dashed rgba(35, 33, 32, 0.16);
-  transform-origin: top center;
-  transform: scale3d(1, 0, 1);
-  backface-visibility: hidden;
-  transition: transform 0.38s var(--ease-settle) 140ms;
-  pointer-events: none;
-}
-
-.gantt-wrap.is-visible .gantt-col::before {
-  transform: scale3d(1, 1, 1);
-  transition:
-    transform 0.55s var(--ease-settle) calc(var(--col-idx) * 55ms),
-    border-color 0.28s var(--ease-settle);
-}
-
-.gantt-wrap.is-visible .gantt-col:last-child::after {
-  transform: scale3d(1, 1, 1);
-  transition: transform 0.55s var(--ease-settle) 220ms;
-}
-
-.gantt-col.is-active {
-  color: #1b3442;
-  font-weight: 700;
-}
-
-.gantt-col.is-active::before {
-  border-left-color: rgba(27, 52, 66, 0.45);
-}
-
-.gantt-bars {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-
-.gantt-bar-row {
-  position: relative;
-}
-
-.gantt-bar {
-  position: relative;
-  width: 100%;
-  padding: 12px 16px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #f6f0e5;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  text-align: left;
-  cursor: pointer;
-  overflow: hidden;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  transition:
-    transform 0.32s var(--ease-settle),
-    opacity 0.32s var(--ease-settle),
-    box-shadow 0.32s var(--ease-settle);
-}
-
-.gantt-bar-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: 8px;
-  background: #232120;
-  transform-origin: left center;
-  transform: scale3d(0, 1, 1);
-  backface-visibility: hidden;
-  transition:
-    transform 0.46s var(--ease-settle) calc(60ms + (3 - var(--row-idx)) * 55ms),
-    background-color 0.25s var(--ease-settle);
-}
-
-.gantt-bar.accent .gantt-bar-fill {
-  background: #4c7c91;
-}
-
-.gantt-wrap.is-visible .gantt-bar-fill {
-  transform: scale3d(1, 1, 1);
-  transition:
-    transform 0.72s var(--ease-settle) calc(160ms + var(--row-idx) * 90ms),
-    background-color 0.25s var(--ease-settle);
-}
-
-.gantt-bar-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  opacity: 0;
-  transform: translate3d(-8px, 0, 0);
-  backface-visibility: hidden;
-  transition:
-    opacity 0.22s var(--ease-settle) calc((3 - var(--row-idx)) * 45ms),
-    transform 0.24s var(--ease-settle) calc((3 - var(--row-idx)) * 45ms);
-}
-
-.gantt-wrap.is-visible .gantt-bar-content {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition:
-    opacity 0.42s var(--ease-settle) calc(380ms + var(--row-idx) * 90ms),
-    transform 0.42s var(--ease-settle) calc(380ms + var(--row-idx) * 90ms);
-}
-
-.gantt-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(246, 240, 229, 0.45);
-  flex-shrink: 0;
-  transition: transform 0.25s var(--ease-settle), background-color 0.25s var(--ease-settle);
-}
-
-.gantt-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.gantt-arrow {
-  opacity: 0;
-  transform: translate3d(-4px, 2px, 0);
-  font-size: 12px;
-  transition: opacity 0.24s var(--ease-settle), transform 0.28s var(--ease-settle);
-}
-
-/* Hover Focus & Sibling Dim */
-.gantt-bar.is-focused {
-  transform: translate3d(0, -2px, 0);
-  box-shadow: 0 12px 28px rgba(27, 52, 66, 0.16);
-}
-
-.gantt-bar.is-focused .gantt-dot {
-  background: #a7cfe4;
-  transform: scale3d(1.35, 1.35, 1);
-}
-
-.gantt-bar.is-focused .gantt-arrow {
-  opacity: 0.9;
-  transform: translate3d(0, 0, 0);
-}
-
-.gantt-bar.is-dimmed {
-  opacity: 0.42;
-}
-
-@media (max-width: 860px) {
-  .gantt-bar-row {
-    width: 100% !important;
-    margin-left: 0 !important;
-  }
-  .gantt-col::before,
-  .gantt-col:last-child::after {
-    display: none;
-  }
-}
-
-/* ==================== 05. DARK ROUNDED NIGHT POST & LAB ==================== */
-/* ==================== DARKROOM FOOTER ==================== */
-.ed-footer {
-  background: var(--ocean-footer);
-  padding-block: 36px 44px;
-}
-
-.ed-footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-}
-
-.ed-footer-inner strong {
-  font-size: 16px;
-  color: #f3ede4;
-}
-
-.ed-footer-inner p {
-  margin: 6px 0 0;
-  font-size: 13px;
-  color: rgba(243, 237, 228, 0.54);
-}
-
-.ed-u-link {
-  color: #f3ede4;
-  font-weight: 600;
-  border-bottom: 1px solid rgba(255, 224, 172, 0.35);
-  transition: color 0.2s var(--ease-settle), border-color 0.2s var(--ease-settle);
-}
-
-.ed-u-link:hover {
-  color: #ffd79a;
-  border-color: rgba(255, 215, 154, 0.72);
-}
-
-.ed-stack-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  max-width: 520px;
-}
-
-.ed-stack-tag {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(255, 248, 236, 0.05);
-  border: 1px solid rgba(255, 240, 214, 0.11);
-  font-size: 11.5px;
-  color: rgba(243, 237, 228, 0.66);
-}
-
-@media (max-width: 860px) {
-  .sky-hero {
-    --nav-h: 60px;
-    --frame-inset: 12px;
-  }
-  .ed-nav {
-    grid-template-columns: auto 1fr;
-  }
-  .ed-slogan {
-    display: none;
-  }
-  .gantt-bar {
-    width: 100% !important;
-    margin-left: 0 !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sky-frame {
-    clip-path: none;
-  }
-}
-</style>

@@ -1,110 +1,63 @@
 <script setup lang="ts">
-import { computed, provide, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref } from 'vue'
 import ExperimentCard from './ExperimentCard.vue'
-import { experiments } from './registry'
-import { rankOf, useDeckMotion } from './deckMotion'
 import { collection } from './collection'
+import { experiments } from './registry'
 import './legacy.css'
-import './deck.css'
 import './bench.css'
+
 provide(collection, ref('0/18'))
-const root = ref<HTMLElement>(),
-  visible = ref(false)
-const { head, requested, destination, moving, order, table, shells, select, settle } =
-  useDeckMotion(experiments.length, visible)
+const head = ref(0)
 const current = computed(() => experiments[head.value])
+const stage = ref<HTMLElement>()
+const visible = ref(false)
 const number = (i: number) => String(i + 1).padStart(2, '0')
-function key(e: KeyboardEvent) {
-  if (
-    (e.target as Element).closest('.instrument') ||
-    e.altKey ||
-    e.metaKey ||
-    e.ctrlKey
-  )
-    return
-  const delta = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
-  if (delta) {
-    e.preventDefault()
-    void select(requested.value + delta)
-  }
-}
-const viewport = ref<HTMLElement>()
-watch(head, () => {
-  if (viewport.value) viewport.value.scrollLeft = 0
-})
-function choose(index: number) {
-  root.value?.focus({ preventScroll: true })
-  void select(index)
+function step(delta: number) {
+  head.value = (head.value + delta + experiments.length) % experiments.length
 }
 let cleanup: (() => void) | undefined
 onMounted(() => {
   let onScreen = false
-  const update = () => {
-    visible.value = onScreen && !document.hidden
+  const update = () => { visible.value = onScreen && !document.hidden }
+  const observer = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; update() })
+  observer.observe(stage.value!)
+  function onKey(e: KeyboardEvent) {
+    if (!visible.value || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return
+    const target = e.target as Element
+    if (target.closest('input,select,textarea,[contenteditable=true],.instrument,dialog')) return
+    if (target !== document.body && !target.closest('#lab')) return
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault()
+      step(e.key === 'ArrowRight' ? 1 : -1)
+    }
   }
-  const observer = new IntersectionObserver(([e]) => {
-    onScreen = e.isIntersecting
-    update()
-  })
-  observer.observe(viewport.value!)
+  document.addEventListener('keydown', onKey)
   document.addEventListener('visibilitychange', update)
   cleanup = () => {
     observer.disconnect()
+    document.removeEventListener('keydown', onKey)
     document.removeEventListener('visibilitychange', update)
   }
-})
-watch(visible, (v) => {
-  if (!v) settle()
 })
 onBeforeUnmount(() => cleanup?.())
 </script>
 <template>
-  <div class="darkroom-stage">
-    <section
-      ref="root"
-      class="deck-layout"
-      aria-label="奇思妙想实验室轮播"
-      tabindex="0"
-      @keydown="key"
-      :data-order="order.join(',')"
-      :data-moving="moving"
-    >
-      <div class="deck-copy">
-        <small class="deck-kicker"><i /> WHIMSICAL PLAYGROUND</small>
-        <h2>奇思妙想实验室</h2>
-        <p>
-          收留那些「不一定为了求职，但做出来特别开心」的动效玩具、小镇明信片与微交互实验。
-        </p>
+  <div class="specimen-room">
+    <div ref="stage" class="specimen-stage">
+      <div class="specimen-heading" aria-live="polite">
+        <p class="datum">{{ current.edition }}</p><h3>{{ current.title }}</h3>
       </div>
-      <div class="deck-viewport" ref="viewport">
-        <div
-          ref="table"
-          class="deck-table lab-grid"
-          :style="{ '--gaps': Math.max(1, experiments.length - 1) }"
-        >
-          <ExperimentCard
-            v-for="(item, i) in experiments"
-            :key="item.id"
-            :ref="
-              (el) => {
-                if (el)
-                  shells.set(i, (el as InstanceType<typeof ExperimentCard>).$el)
-              }
-            "
-            :item="item"
-            :number="number(i)"
-            :rank="rankOf(i, head, experiments.length)"
-            :destination-rank="rankOf(i, destination, experiments.length)"
-            :active="head === i && visible && !moving"
-            :arriving="moving && destination === i"
-            :departing="moving && head === i"
-            @select="choose(i)"
-          />
-          <p class="deck-caption" aria-live="polite">
-            {{ current.description }}
-          </p>
-        </div>
-      </div>
-    </section>
+      <ExperimentCard v-for="(item, i) in experiments" :key="item.id" v-show="i === head"
+        :item="item" :selected="i === head" :active="i === head && visible" />
+      <p class="specimen-caption">{{ current.description }}</p>
+    </div>
+    <nav class="specimen-index" aria-label="科考标本目录">
+      <span class="datum">{{ number(head) }} / {{ experiments.length }}</span>
+      <label><span>标本目录</span><select v-model.number="head" aria-label="科考标本目录">
+        <option v-for="(item,i) in experiments" :key="item.id" :value="i">{{ number(i) }} · {{ item.title }}</option>
+      </select></label>
+      <button type="button" aria-label="上一件标本" @click="step(-1)">←</button>
+      <button type="button" aria-label="下一件标本" @click="step(1)">→</button>
+    </nav>
   </div>
 </template>

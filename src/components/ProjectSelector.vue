@@ -158,7 +158,7 @@ onBeforeUnmount(hide)
                 :aria-describedby="shown?.id === item.id ? 'project-tooltip' : undefined"
                 @focus="keyboardFocus(item, $event)" @blur="shown && leave()"
                 @click="hide(); emit('update:modelValue', item.id)">
-          <span class="app-color-dot" :style="{ background: item.chipColor }" />
+          <span class="app-color-dot" aria-hidden="true" />
           <strong>{{ item.name }}</strong>
         </button>
         <button type="button" class="info-trigger"

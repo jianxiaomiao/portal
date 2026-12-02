@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import DeepSeaScene from './deep-sea/DeepSeaScene.vue'
+import ChartContours from './ChartContours.vue'
 import { vArrive } from '../arrive'
 import { computed, ref, type ObjectDirective } from 'vue'
 import { BLOG_POSTS } from '../data/blog'
@@ -67,14 +67,14 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
 </script>
 
 <template>
-  <section id="blog" class="pb-section">
-    <DeepSeaScene />
-    <div v-arrive class="pb-section-head pb-shell">
+  <section id="blog" class="station midnight">
+    <ChartContours />
+    <div v-arrive class="section-heading section-page">
       <div>
-        <span class="pb-kicker">Chapter 05 · Beneath the Glow ／ 微光之下</span>
-        <h2 class="pb-title">个人博客与开发手记</h2>
+        <span class="datum">STATION 05 · −1200m · FIELD JOURNAL</span>
+        <h2>微光之下</h2>
         <p class="pb-sub">
-          以杂志目录的方式整理设计笔记与工程复盘，每篇文章均可一键直达对应软件试玩展馆。
+          个人博客与开发手记
         </p>
       </div>
 
@@ -122,7 +122,7 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
               <div class="folder-grid">
                 <!-- Left Editorial Archive Rail -->
                 <aside class="folder-meta-rail" aria-label="文章档案信息">
-                  <div class="rail-issue">NO. {{ formatIndex(index) }}</div>
+                  <div class="rail-issue">NO. {{ formatIndex(BLOG_POSTS.indexOf(post)) }}</div>
                   <dl class="rail-meta">
                     <div>
                       <dt>分类</dt>
@@ -205,8 +205,7 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
   margin-bottom: clamp(56px, 10svh, 108px);
 }
 #blog .pb-kicker { color: #c9d8cd; }
-#blog .blog-tag-btn:not(.active) { color: #233342; background: #d5dfe3; }
-#blog .blog-tag-btn.active { background: #182435; border-color: #9fabb7; }
+
 
 @media (max-width: 700px) {
   #blog .pb-section-head { margin-bottom: 112px; }

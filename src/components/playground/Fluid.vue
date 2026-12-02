@@ -162,28 +162,28 @@ useSelectionDemo(() => {
           />
         </filter>
         <radialGradient id="liquid-honey" cx=".34" cy=".19" r=".82">
-          <stop stop-color="#ffefc6" />
-          <stop offset=".27" stop-color="#eaca86" />
-          <stop offset=".73" stop-color="#b87c43" />
-          <stop offset="1" stop-color="#f2c589" />
+          <stop stop-color="#c6c7bb" />
+          <stop offset=".27" stop-color="#aeafa4" />
+          <stop offset=".73" stop-color="#7d807b" />
+          <stop offset="1" stop-color="#b4b6ac" />
         </radialGradient>
         <radialGradient id="liquid-rose" cx=".36" cy=".21" r=".89">
-          <stop stop-color="#fff1ed" />
-          <stop offset=".3" stop-color="#e6a4ae" />
-          <stop offset=".7" stop-color="#a55673" />
-          <stop offset="1" stop-color="#f4b6bb" />
+          <stop stop-color="#bfc3c4" />
+          <stop offset=".3" stop-color="#a7adae" />
+          <stop offset=".7" stop-color="#767d80" />
+          <stop offset="1" stop-color="#b5baba" />
         </radialGradient>
         <linearGradient id="liquid-jade" x2="0%" y2="100%">
-          <stop stop-color="#def5df" />
-          <stop offset=".35" stop-color="#95cbb8" />
-          <stop offset=".8" stop-color="#548b86" />
-          <stop offset="1" stop-color="#b7dfcd" />
+          <stop stop-color="#c6cfca" />
+          <stop offset=".35" stop-color="#a1b1aa" />
+          <stop offset=".8" stop-color="#718780" />
+          <stop offset="1" stop-color="#aebfb7" />
         </linearGradient>
         <radialGradient id="liquid-violet" cx=".32" cy=".17" r=".86">
-          <stop stop-color="#f4e6ff" />
-          <stop offset=".37" stop-color="#c1aedf" />
-          <stop offset=".81" stop-color="#8774a8" />
-          <stop offset="1" stop-color="#c6b5d7" />
+          <stop stop-color="#c6c8c9" />
+          <stop offset=".37" stop-color="#aab0b3" />
+          <stop offset=".81" stop-color="#7f878b" />
+          <stop offset="1" stop-color="#b5bbbd" />
         </radialGradient>
       </defs>
     </svg>
@@ -203,7 +203,7 @@ useSelectionDemo(() => {
           <svg viewBox="0 0 122 48" aria-hidden="true">
             <rect x="7" y="11" width="108" height="26" rx="13" class="trough" />
             <path d="M19 25h84" class="rule" stroke-dasharray="1 4" />
-            <g filter="url(#ink-merge)" fill="#d7a261">
+            <g filter="url(#ink-merge)" fill="#989b92">
               <circle :cx="on ? 99 : 23" cy="24" r="8.5" />
               <circle :cx="lever.x" cy="24" r="14" />
               <ellipse
@@ -228,7 +228,7 @@ useSelectionDemo(() => {
               <circle
                 r="13.3"
                 fill="url(#liquid-honey)"
-                stroke="#f5dda6"
+                stroke="#c2c4b8"
                 stroke-width=".75"
               />
               <path d="M-9-4q2-6 9-6" class="glint" />
@@ -265,8 +265,8 @@ useSelectionDemo(() => {
             >
               <path
                 d="M0 13C-6 9-16 2-15-6c1-8 11-10 15-3 6-7 15-5 15 2 1 8-8 15-15 20Z"
-                :fill="liked ? 'url(#liquid-rose)' : 'rgba(215, 163, 178, 0.14)'"
-                :stroke="liked ? '#f6cdd6' : '#c88fa2'"
+                :fill="liked ? 'url(#liquid-rose)' : 'rgba(167, 174, 173, 0.14)'"
+                :stroke="liked ? '#bbc1c1' : '#929d9e'"
                 :stroke-width="liked ? '.8' : '1.15'"
               />
               <path v-if="liked" d="M-11-5q1-4 6-4" class="glint" />
@@ -298,7 +298,7 @@ useSelectionDemo(() => {
                 stroke-dasharray="2 3"
               />
             </g>
-            <g filter="url(#ink-merge)" fill="#82bfae">
+            <g filter="url(#ink-merge)" fill="#91a49d">
               <circle cx="28" cy="24" r="5.5" />
               <circle cx="94" cy="24" r="5.5" />
               <ellipse
@@ -328,11 +328,11 @@ useSelectionDemo(() => {
                 height="21"
                 rx="10.5"
                 fill="url(#liquid-jade)"
-                stroke="#cfeade"
+                stroke="#bdcbc6"
                 stroke-width=".75"
               />
               <path d="M-12-3q2-5 8-5h7" class="glint" />
-              <path d="M4-4v8m3-8v8" stroke="#527f77" stroke-width=".7" />
+              <path d="M4-4v8m3-8v8" stroke="#52635f" stroke-width=".7" />
             </g>
           </svg>
         </button>
@@ -344,7 +344,7 @@ useSelectionDemo(() => {
         <div class="fusion">
           <svg viewBox="0 0 122 48" aria-hidden="true">
             <rect x="5" y="10" width="112" height="28" rx="14" class="trough" />
-            <g filter="url(#ink-merge)" fill="#a893c7">
+            <g filter="url(#ink-merge)" fill="#9bA4a8">
               <circle
                 v-for="i in 3"
                 :key="i"
@@ -399,43 +399,17 @@ useSelectionDemo(() => {
 }
 .liquid-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
-  padding: 5px;
-  border: 1px solid rgba(216, 190, 140, 0.24);
-  border-radius: 10px;
-  background: rgba(216, 190, 140, 0.14);
-  box-shadow:
-    0 10px 22px rgba(4, 9, 20, 0.56),
-    inset 0 0 0 4px #0e1625;
-  overflow: hidden;
+  border: 1px solid #555c5e;
+  background: #41494c;
 }
 .cell {
-  --tone: #e0b97f;
-  --glow: 8%;
+  --tone: #b6c0bd;
   position: relative;
   min-width: 0;
-  padding: 12px 13px 9px;
-  background:
-    radial-gradient(
-      ellipse at 50% 84%,
-      color-mix(in srgb, var(--tone) var(--glow), transparent),
-      transparent 70%
-    ),
-    linear-gradient(145deg, #1b273b, #111928 84%);
-  transition: filter 180ms ease;
-}
-.cell.engaged {
-  --glow: 19%;
-}
-.cell.rose {
-  --tone: #e2a7b8;
-}
-.cell.jade {
-  --tone: #9fd4c4;
-}
-.cell.violet {
-  --tone: #c4b5e3;
+  padding: 14px;
+  background: #212a2d;
 }
 .cell-label {
   display: flex;
@@ -486,9 +460,9 @@ useSelectionDemo(() => {
   stroke-width: 0.8;
 }
 .glint {
-  stroke: #fff9e8;
+  stroke: #cdd2ce;
   stroke-width: 1.5;
-  opacity: 0.81;
+  opacity: 0.36;
   fill: none;
   stroke-linecap: round;
 }
@@ -497,7 +471,7 @@ useSelectionDemo(() => {
 }
 .rose-ripple {
   fill: none;
-  stroke: #f5c2ce;
+  stroke: #b8c1c1;
   stroke-width: 1.2;
   transform-box: fill-box;
   transform-origin: center;
@@ -513,11 +487,7 @@ useSelectionDemo(() => {
     opacity: 0;
   }
 }
-.cell:focus-within,
-.cell:hover {
-  --glow: 16%;
-  filter: brightness(1.07);
-}
+.cell:focus-within { background: #293235; }
 .cell.engaged:focus-within,
 .cell.engaged:hover {
   --glow: 24%;
@@ -541,11 +511,11 @@ useSelectionDemo(() => {
     600 13px Georgia,
     'Songti SC',
     serif;
-  color: #f6efff;
+  color: #e9e9e3;
   text-shadow: 0 1px 2px #10121d;
 }
 .fusion button[aria-pressed='true'] {
-  color: #30243d;
+  color: #253033;
   text-shadow: none;
 }
 @media (max-width: 900px) {

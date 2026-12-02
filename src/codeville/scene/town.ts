@@ -126,6 +126,7 @@ export class Town {
   constructor(
     readonly canvas: HTMLCanvasElement,
     private events: Events,
+    private showCloudSea = true,
   ) {
     this.renderer = new WebGLRenderer({
       canvas,
@@ -160,6 +161,10 @@ export class Town {
       { signal: this.stop.signal },
     )
     this.resizeToCanvas()
+  }
+  private renderScene(camera: CameraRig['camera']) {
+    if (this.clouds) this.clouds.render(this.renderer, this.scene, camera)
+    else this.renderer.render(this.scene, camera)
   }
   private resizeToCanvas() {
     if (this.closed) return
@@ -246,15 +251,17 @@ export class Town {
       pm.dispose()
     }
     const cloudStart = performance.now()
-    this.clouds = new CloudSea(this.atmosphere.theme, this.sun.position, meshes, this.renderer)
-    this.scene.add(this.clouds.group)
+    if (this.showCloudSea) {
+      this.clouds = new CloudSea(this.atmosphere.theme, this.sun.position, meshes, this.renderer)
+      this.scene.add(this.clouds.group)
+    }
     this.rig = new CameraRig(this.canvas, data.layout)
     this.studio = new Studio(data.layout, data.registry)
     this.resizeToCanvas()
     this.stats.timing.cloudInitMs = performance.now() - cloudStart
     const first = performance.now()
     this.shadow.render(this.renderer, this.scene, this.floor)
-    this.clouds!.render(this.renderer, this.scene, this.rig.camera)
+    this.renderScene(this.rig.camera)
     const entry = performance
       .getEntriesByName(new URL(assets + this.modelFile, location.href).href)
       .at(-1) as PerformanceResourceTiming | undefined
@@ -378,7 +385,7 @@ export class Town {
     this.chat?.faceCamera()
     if (this.studio.step(Math.min(0.15, dt / 1000))) this.shadow.dirty = true
     this.shadow.render(this.renderer, this.scene, this.floor)
-    this.clouds!.render(this.renderer, this.scene, this.rig.camera)
+    this.renderScene(this.rig.camera)
     this.stats.record(dt, now, this.shadow.calls, this.shadow.triangles)
     if (this.studio.inside && this.rig.view !== 'globe')
       this.events.pins(

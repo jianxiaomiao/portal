@@ -2,6 +2,7 @@ import { createSSRApp } from 'vue'
 import App from './App.vue'
 import './styles/playful-bento.css'
 import './styles/blog-motion.css'
+import './styles/expedition.css'
 
 const host = document.getElementById('portal-app')
 const route =

@@ -7,35 +7,13 @@ export async function ready(page) {
   await page
     .locator('.preloader')
     .waitFor({ state: 'detached', timeout: 90000 })
-  await page.locator('#lab').evaluate((el) =>
-    scrollTo({
-      top:
-        scrollY +
-        el.getBoundingClientRect().top +
-        (el.offsetHeight - innerHeight) * 0.42,
-      behavior: 'instant',
-    }),
-  )
-  await page.waitForSelector('.plate[data-running="true"]')
+  await page.locator('#lab').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
+  await page.locator('.instrument[data-running="true"]').waitFor()
 }
 export async function select(page, n) {
-  await page.waitForSelector('.deck-layout[data-moving="false"]')
-  const target = page.locator('.plate').nth(n - 1)
-  if ((await target.getAttribute('data-rank')) !== '0')
-    await target.locator('.plate-cover small').click()
-  await page.waitForFunction(
-    (n) =>
-      document
-        .querySelector('.plate.front[data-running="true"] .plate-edition')
-        ?.textContent.trim()
-        .startsWith(String(n).padStart(2, '0')),
-    n,
-  )
-  const order = await page.locator('.deck-layout').getAttribute('data-order')
-  assert.deepEqual(
-    order.split(',').map(Number),
-    Array.from({ length: 11 }, (_, i) => (n - 1 + i) % 11),
-  )
+  await page.locator('.specimen-index select').selectOption(String(n - 1))
+  await page.waitForFunction(index => document.querySelectorAll('.instrument')[index]?.dataset.running === 'true', n - 1)
+  assert.equal(await page.locator('.instrument:visible').count(), 1)
 }
 export async function drag(page, locator, dx, dy, steps = 10) {
   const b = await locator.boundingBox()

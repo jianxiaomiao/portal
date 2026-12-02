@@ -16,11 +16,6 @@ const expanded = ref(false)
 <template>
   <div class="win-shell" :class="{ 'is-expanded': expanded }">
     <div class="win-bar">
-      <div class="win-left">
-        <span class="wdot r" />
-        <span class="wdot y" />
-        <span class="wdot g" />
-      </div>
       <slot name="tabs" />
 
       <div class="win-right">
