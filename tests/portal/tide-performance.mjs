@@ -5,6 +5,9 @@ import { chromium, devices, webkit } from 'playwright'
 
 const candidate = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:4187/'
 const baseline = process.env.PORTAL_BASELINE_URL || 'http://127.0.0.1:4188/'
+const breakerOnly = process.env.TIDE_PHASE === 'breaker'
+const from = breakerOnly ? .15 : 0
+const to = breakerOnly ? .68 : 1
 const results = []
 const isWebKit = process.env.TIDE_ENGINE === 'webkit'
 const browser = isWebKit ? await webkit.launch() : await chromium.launch({ channel: 'chrome' })
@@ -27,8 +30,8 @@ try {
           return r.top + scrollY + .62 * r.height - .89 * document.documentElement.clientHeight - gardenY
         }, garden)
       }
-      const start = garden + offset
-      const travel = .71 * height
+      const start = garden + offset + from * .71 * height
+      const travel = (to - from) * .71 * height
       await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), start)
       await page.waitForTimeout(500)
       if (build === 'chapter02') await page.waitForFunction(() => [...document.querySelectorAll('.tide-scene img')].every(im => im.complete && im.naturalWidth))
@@ -58,7 +61,7 @@ try {
       assert.equal(nodesAfter, nodesBefore)
       const samples = runs.flat().sort((a, b) => a - b)
       const total = samples.reduce((a, b) => a + b, 0)
-      const measurements = { build, width, height, deviceScaleFactor: isWebKit ? 3 : 1, engine: browser.version(), frames: samples.length,
+      const measurements = { build, from, to, width, height, deviceScaleFactor: isWebKit ? 3 : 1, engine: browser.version(), frames: samples.length,
         fps: +(samples.length * 1000 / total).toFixed(2), p95ms: +samples[Math.ceil(samples.length * .95) - 1].toFixed(2),
         over25ms: samples.filter(t => t > 25).length, over50ms: samples.filter(t => t > 50).length,
         layoutDelta, nodesBefore, nodesAfter, travel, runs }
