@@ -1,0 +1,62 @@
+[
+  {
+    "width": 320,
+    "height": 568,
+    "initialAnchorTop": 88.046875,
+    "progress": "0.59317",
+    "overflow": 0,
+    "stageHeight": 669,
+    "viewport": 568,
+    "cardWidths": [
+      252,
+      252,
+      252
+    ],
+    "footerLinks": 2
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "initialAnchorTop": 87.546875,
+    "progress": "0.59292",
+    "overflow": 0,
+    "stageHeight": 1024,
+    "viewport": 1024,
+    "cardWidths": [
+      647,
+      647,
+      647
+    ],
+    "footerLinks": 2
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "initialAnchorTop": 88.21875,
+    "progress": "0.59279",
+    "overflow": 0,
+    "stageHeight": 794,
+    "viewport": 768,
+    "cardWidths": [
+      346,
+      278,
+      278
+    ],
+    "footerLinks": 2
+  },
+  {
+    "width": 1600,
+    "height": 900,
+    "initialAnchorTop": 88.28125,
+    "progress": "0.59286",
+    "overflow": 0,
+    "stageHeight": 900,
+    "viewport": 900,
+    "cardWidths": [
+      448,
+      361,
+      361
+    ],
+    "footerLinks": 2
+  }
+]

@@ -1,0 +1,161 @@
+{
+  "engine": "webkit",
+  "version": "26.6",
+  "width": 375,
+  "height": 812,
+  "evidence": {
+    "01-dark": {
+      "phase": "1",
+      "lamp": 0,
+      "body": 0,
+      "jelly": 0,
+      "jellyY": 284.1982421875,
+      "whale": 0,
+      "whaleX": 378.75,
+      "whaleWidth": 791.25,
+      "gate": 0,
+      "seals": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "02-lantern": {
+      "phase": "2",
+      "lamp": 1,
+      "body": 0,
+      "jelly": 0,
+      "jellyY": 284.1982421875,
+      "whale": 0,
+      "whaleX": 378.75,
+      "whaleWidth": 791.25,
+      "gate": 0,
+      "seals": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "02-bearer": {
+      "phase": "2",
+      "lamp": 1,
+      "body": 1,
+      "jelly": 0,
+      "jellyY": 284.1982421875,
+      "whale": 0,
+      "whaleX": 378.75,
+      "whaleWidth": 791.25,
+      "gate": 0,
+      "seals": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "03-jelly": {
+      "phase": "3",
+      "lamp": 0,
+      "body": 0,
+      "jelly": 1,
+      "jellyY": 152.33154296875,
+      "whale": 0,
+      "whaleX": 378.75,
+      "whaleWidth": 791.25,
+      "gate": 0,
+      "seals": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "04-whale": {
+      "phase": "4",
+      "lamp": 0,
+      "body": 0,
+      "jelly": 0.015949,
+      "jellyY": 24.35791015625,
+      "whale": 1,
+      "whaleX": -123.89550018310547,
+      "whaleWidth": 791.25,
+      "gate": 0,
+      "seals": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "04-tail": {
+      "phase": "4",
+      "lamp": 0,
+      "body": 0,
+      "jelly": 0,
+      "jellyY": 24.3583984375,
+      "whale": 1,
+      "whaleX": -432.45098876953125,
+      "whaleWidth": 791.25,
+      "gate": 0,
+      "seals": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "05-gate": {
+      "phase": "5",
+      "lamp": 0,
+      "body": 0,
+      "jelly": 0,
+      "jellyY": 24.3583984375,
+      "whale": 0,
+      "whaleX": -791.25,
+      "whaleWidth": 791.25,
+      "gate": 1,
+      "seals": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "midGate": {
+    "phase": "5",
+    "lamp": 0,
+    "body": 0,
+    "jelly": 0,
+    "jellyY": 24.3583984375,
+    "whale": 0,
+    "whaleX": -791.25,
+    "whaleWidth": 791.25,
+    "gate": 0.893786,
+    "seals": [
+      1,
+      1,
+      0.483857,
+      0,
+      0
+    ]
+  },
+  "nativeScroll": {},
+  "seam": 0,
+  "overflow": 0,
+  "observersBefore": 4,
+  "observersAfter": 0,
+  "errors": [
+    "WebGL: context lost.",
+    "WebGL: context lost."
+  ]
+}
