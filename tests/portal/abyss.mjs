@@ -67,7 +67,7 @@ async function interactions(page, width) {
   await lab.locator('.jitter-camera.phase-cursor').waitFor()
   await tabs.nth(2).focus()
   await page.keyboard.press('Enter')
-  await page.waitForFunction(() => document.querySelector('.scrub-pct').textContent === '100%' && document.querySelector('.like-btn').getAttribute('aria-pressed') === 'true')
+  await page.waitForFunction(() => document.querySelector('.scrub-pct')?.textContent === '100%' && document.querySelector('.like-btn').getAttribute('aria-pressed') === 'true')
   const slider = lab.locator('.scrub-slider input')
   await slider.focus()
   await page.keyboard.press('Home')

@@ -38,7 +38,12 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s var(--ease-settle), border-color 0.2s var(--ease-settle), color 0.2s var(--ease-settle), transform 0.2s var(--ease-settle), opacity 0.2s var(--ease-settle);
+  transition:
+    background-color 0.2s var(--ease-settle),
+    border-color 0.2s var(--ease-settle),
+    color 0.2s var(--ease-settle),
+    transform 0.2s var(--ease-settle),
+    opacity 0.2s var(--ease-settle);
 }
 
 .mini-pill-btn:hover:not(:disabled) {
@@ -108,7 +113,10 @@
   border: 1px solid rgba(255, 240, 214, 0.12);
   background: #242220;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-  transition: border-color 0.35s var(--ease-settle), box-shadow 0.35s var(--ease-settle), background-color 0.35s var(--ease-settle);
+  transition:
+    border-color 0.35s var(--ease-settle),
+    box-shadow 0.35s var(--ease-settle),
+    background-color 0.35s var(--ease-settle);
 }
 
 .jitter-mock.phase-live {
@@ -137,7 +145,9 @@
   height: 7px;
   border-radius: 50%;
   background: rgba(243, 237, 228, 0.35);
-  transition: background-color 0.3s var(--ease-settle), box-shadow 0.3s var(--ease-settle);
+  transition:
+    background-color 0.3s var(--ease-settle),
+    box-shadow 0.3s var(--ease-settle);
 }
 
 .jm-dot.live {
@@ -152,7 +162,10 @@
   color: #171615;
   font-size: 10.5px;
   font-weight: 700;
-  transition: transform 0.22s var(--ease-settle), background-color 0.32s var(--ease-settle), color 0.32s var(--ease-settle);
+  transition:
+    transform 0.22s var(--ease-settle),
+    background-color 0.32s var(--ease-settle),
+    color 0.32s var(--ease-settle);
 }
 
 .jm-tag.pressed {
@@ -178,7 +191,9 @@
   border-radius: inherit;
   background: linear-gradient(90deg, #818cf8, #a5b4fc);
   transform-origin: left center;
-  transition: transform 0.62s var(--ease-settle), background 0.3s var(--ease-settle);
+  transition:
+    transform 0.62s var(--ease-settle),
+    background 0.3s var(--ease-settle);
 }
 
 .jm-fill.live {
@@ -201,7 +216,9 @@
   pointer-events: none;
   opacity: 0;
   transform: translate3d(52px, 42px, 0) scale3d(0.9, 0.9, 1);
-  transition: transform 0.44s var(--ease-settle), opacity 0.24s var(--ease-settle);
+  transition:
+    transform 0.44s var(--ease-settle),
+    opacity 0.24s var(--ease-settle);
 }
 
 .jitter-cursor.phase-cursor {
@@ -237,8 +254,14 @@
 }
 
 @keyframes cursor-ping {
-  0% { opacity: 0.9; transform: scale3d(0.4, 0.4, 1); }
-  100% { opacity: 0; transform: scale3d(2.2, 2.2, 1); }
+  0% {
+    opacity: 0.9;
+    transform: scale3d(0.4, 0.4, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale3d(2.2, 2.2, 1);
+  }
 }
 
 .jitter-timeline {
@@ -277,10 +300,18 @@
 }
 
 @keyframes heart-pop {
-  0% { transform: scale3d(0.7, 0.7, 1); }
-  45% { transform: scale3d(1.38, 1.38, 1); }
-  75% { transform: scale3d(0.92, 0.92, 1); }
-  100% { transform: scale3d(1, 1, 1); }
+  0% {
+    transform: scale3d(0.7, 0.7, 1);
+  }
+  45% {
+    transform: scale3d(1.38, 1.38, 1);
+  }
+  75% {
+    transform: scale3d(0.92, 0.92, 1);
+  }
+  100% {
+    transform: scale3d(1, 1, 1);
+  }
 }
 
 .spark-burst {
@@ -302,15 +333,23 @@
   animation: spark-fly 560ms var(--ease-settle) forwards;
 }
 
-.spark:nth-child(2n) { background: #fcd34d; width: 4px; height: 4px; }
-.spark:nth-child(3n) { background: #93c5fd; }
+.spark:nth-child(2n) {
+  background: #fcd34d;
+  width: 4px;
+  height: 4px;
+}
+.spark:nth-child(3n) {
+  background: #93c5fd;
+}
 
 @keyframes spark-fly {
   0% {
     opacity: 1;
     transform: rotate(var(--deg)) translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
-  70% { opacity: 1; }
+  70% {
+    opacity: 1;
+  }
   100% {
     opacity: 0;
     transform: rotate(var(--deg)) translate3d(24px, 0, 0) scale3d(0.2, 0.2, 1);
@@ -380,7 +419,12 @@
   height: 30px;
   margin-left: -15px;
   margin-top: -15px;
-  background: radial-gradient(circle, #fff8dc 0%, #ffd27d 68%, rgba(255, 196, 110, 0) 100%);
+  background: radial-gradient(
+    circle,
+    #fff8dc 0%,
+    #ffd27d 68%,
+    rgba(255, 196, 110, 0) 100%
+  );
   box-shadow: 0 0 22px rgba(255, 224, 150, 0.85);
 }
 
@@ -466,4 +510,3 @@
   line-height: 1.55;
   color: #c4c0bf;
 }
-

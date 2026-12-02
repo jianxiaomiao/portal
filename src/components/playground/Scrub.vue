@@ -40,7 +40,9 @@ function playScrubDemo() {
 
 // 3. Scroll-Scrub Day-to-Night Sky Light Frame Toy
 const scrub = ref(34)
-const frameLabel = computed(() => String(Math.round(scrub.value * 0.6)).padStart(2, '0'))
+const frameLabel = computed(() =>
+  String(Math.round(scrub.value * 0.6)).padStart(2, '0'),
+)
 
 const skyPhaseLabel = computed(() => {
   if (scrub.value < 35) return 'DAYLIGHT'
@@ -96,6 +98,7 @@ const liked = ref(false)
 const burstKey = ref(0)
 const bursting = ref(false)
 const heartPopping = ref(false)
+let burstFrame = 0
 let burstTimer: ReturnType<typeof setTimeout> | undefined
 
 function triggerLikeBurst() {
@@ -106,7 +109,8 @@ function triggerLikeBurst() {
   burstKey.value += 1
   bursting.value = true
   heartPopping.value = false
-  requestAnimationFrame(() => {
+  cancelAnimationFrame(burstFrame)
+  burstFrame = requestAnimationFrame(() => {
     heartPopping.value = true
   })
   clearTimeout(burstTimer)
@@ -129,67 +133,86 @@ function toggleLike() {
 
 const sparkAngles = [0, 45, 90, 135, 180, 225, 270, 315]
 
-
-watch(() => props.active, (active, _, cleanup) => {
-  if (!active) return
-  const timer = setTimeout(playScrubDemo, 280)
-  cleanup(() => { clearTimeout(timer); stopScrubAutoPlay(); clearTimeout(burstTimer); bursting.value = false; heartPopping.value = false })
-}, { immediate: true })
+watch(
+  () => props.active,
+  (active, _, cleanup) => {
+    if (!active) return
+    const timer = setTimeout(playScrubDemo, 280)
+    cleanup(() => {
+      clearTimeout(timer)
+      stopScrubAutoPlay()
+      clearTimeout(burstTimer)
+      cancelAnimationFrame(burstFrame)
+      bursting.value = false
+      heartPopping.value = false
+    })
+  },
+  { immediate: true },
+)
 </script>
 <template>
-<div class="toy-card">
-            <div class="lab-head">
-              <span class="lab-tag">03 · 昼夜光影帧驱动</span>
-              <button
-                type="button"
-                class="mini-pill-btn like-btn"
-                :class="{ liked }"
-                :aria-pressed="liked"
-                @click.stop="toggleLike()"
-              >
-                <span class="like-heart" :class="{ pop: heartPopping }">
-                  {{ liked ? '♥' : '♡' }}
-                </span>
-                <span class="like-count">{{ likes }}</span>
-                <span v-if="bursting" :key="burstKey" class="spark-burst" aria-hidden="true">
-                  <span
-                    v-for="(deg, i) in sparkAngles"
-                    :key="deg"
-                    class="spark"
-                    :style="{ '--deg': deg + 'deg', '--i': i }"
-                  />
-                </span>
-              </button>
-            </div>
+  <div class="toy-card">
+    <div class="lab-head">
+      <span class="lab-tag">03 · 昼夜光影帧驱动</span>
+      <button
+        type="button"
+        class="mini-pill-btn like-btn"
+        :class="{ liked }"
+        :aria-pressed="liked"
+        @click.stop="toggleLike()"
+      >
+        <span class="like-heart" :class="{ pop: heartPopping }">
+          {{ liked ? '♥' : '♡' }}
+        </span>
+        <span class="like-count">{{ likes }}</span>
+        <span
+          v-if="bursting"
+          :key="burstKey"
+          class="spark-burst"
+          aria-hidden="true"
+        >
+          <span
+            v-for="(deg, i) in sparkAngles"
+            :key="deg"
+            class="spark"
+            :style="{ '--deg': deg + 'deg', '--i': i }"
+          />
+        </span>
+      </button>
+    </div>
 
-            <div class="scrub-stage">
-              <div class="sky-frame-card" :style="scrubCardStyle">
-                <div class="sky-layer day" />
-                <div class="sky-layer dusk" :style="{ opacity: duskOpacity }" />
-                <div class="sky-layer night" :style="{ opacity: nightOpacity }" />
-                <div class="sky-stars" :style="{ opacity: nightOpacity }" aria-hidden="true" />
-                <div class="celestial sun" :style="sunStyle" aria-hidden="true" />
-                <div class="celestial moon" :style="moonStyle" aria-hidden="true" />
-                <div class="sky-hud">
-                  <span class="sky-phase">{{ skyPhaseLabel }}</span>
-                  <strong>Frame {{ frameLabel }}/60</strong>
-                </div>
-              </div>
-            </div>
+    <div class="scrub-stage">
+      <div class="sky-frame-card" :style="scrubCardStyle">
+        <div class="sky-layer day" />
+        <div class="sky-layer dusk" :style="{ opacity: duskOpacity }" />
+        <div class="sky-layer night" :style="{ opacity: nightOpacity }" />
+        <div
+          class="sky-stars"
+          :style="{ opacity: nightOpacity }"
+          aria-hidden="true"
+        />
+        <div class="celestial sun" :style="sunStyle" aria-hidden="true" />
+        <div class="celestial moon" :style="moonStyle" aria-hidden="true" />
+        <div class="sky-hud">
+          <span class="sky-phase">{{ skyPhaseLabel }}</span>
+          <strong>Frame {{ frameLabel }}/60</strong>
+        </div>
+      </div>
+    </div>
 
-            <label class="scrub-slider">
-              <span class="scrub-slider-head">
-                <span>拖动滑块模拟 Scroll-Scrub 昼夜关键帧</span>
-                <span class="scrub-pct">{{ scrub }}%</span>
-              </span>
-              <input
-                v-model.number="scrub"
-                type="range"
-                min="0"
-                max="100"
-                @pointerdown="stopScrubAutoPlay"
-                @input="stopScrubAutoPlay"
-              />
-            </label>
-          </div>
+    <label class="scrub-slider">
+      <span class="scrub-slider-head">
+        <span>拖动滑块模拟 Scroll-Scrub 昼夜关键帧</span>
+        <span class="scrub-pct">{{ scrub }}%</span>
+      </span>
+      <input
+        v-model.number="scrub"
+        type="range"
+        min="0"
+        max="100"
+        @pointerdown="stopScrubAutoPlay"
+        @input="stopScrubAutoPlay"
+      />
+    </label>
+  </div>
 </template>
