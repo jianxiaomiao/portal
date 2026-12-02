@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { useSelectionDemo } from "./playground/selectionDemo"
+import { computed, inject, onScopeDispose, ref, watchEffect } from 'vue'
+import { collection } from './playground/collection'
 import { href } from '../catalog'
 
 type Point = { x: number; y: number }
@@ -30,6 +32,9 @@ let remaining = deck.slice(1)
 const seenKeys = ref<string[]>([deck[0].key])
 const seenCount = computed(() => seenKeys.value.length)
 
+const progress = inject(collection, null)
+watchEffect(() => { if (progress) progress.value = seenCount.value + '/' + deck.length })
+
 const paper = ref<HTMLButtonElement>()
 const aim = ref<Point | null>(null)
 const marks = ref<Mark[]>([])
@@ -39,6 +44,12 @@ const stamping = ref(false)
 let serial = 0
 let swapTimer: ReturnType<typeof setTimeout> | undefined
 let stampTimer: ReturnType<typeof setTimeout> | undefined
+
+let stampFrame = 0, swapFrame = 0
+onScopeDispose(() => {
+  clearTimeout(stampTimer); clearTimeout(swapTimer)
+  cancelAnimationFrame(stampFrame); cancelAnimationFrame(swapFrame)
+})
 
 function point(event: MouseEvent): Point {
   const box = paper.value!.getBoundingClientRect()
@@ -58,7 +69,8 @@ function stamp(event: MouseEvent) {
   })
   stamping.value = false
   clearTimeout(stampTimer)
-  requestAnimationFrame(() => {
+  cancelAnimationFrame(stampFrame)
+  stampFrame = requestAnimationFrame(() => {
     stamping.value = true
     stampTimer = setTimeout(() => {
       stamping.value = false
@@ -82,11 +94,16 @@ function drawPostcard() {
     }
     marks.value = []
     aim.value = null
-    requestAnimationFrame(() => {
+    swapFrame = requestAnimationFrame(() => {
       swapping.value = false
     })
   }, 190)
 }
+const postalPreview=ref(false)
+useSelectionDemo(() => {
+  postalPreview.value=true
+  return {finish:()=>{postalPreview.value=false}}
+},1550)
 </script>
 
 <template>
@@ -131,6 +148,7 @@ function drawPostcard() {
               :style="{left: mark.x + '%', top: mark.y + '%', '--tilt': mark.angle + 'deg'}">
           <span class="ink"><b>霜镇夜邮局</b><strong>{{ mark.date }}</strong><small>FROSTWICK</small></span>
         </span>
+        <span v-if="postalPreview" class="demo-postmark" aria-hidden="true"><span class="ink"><b>霜镇夜邮局</b><small>FROSTWICK</small></span></span>
         <span v-if="aim" aria-hidden="true" class="aim" :class="{ pressing }"
               :style="{ left: aim.x + '%', top: aim.y + '%' }"></span>
       </button>
@@ -142,6 +160,9 @@ function drawPostcard() {
 </template>
 
 <style scoped>
+.demo-postmark{position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:80px;height:80px;border-radius:50%;left:66%;top:59%;--tilt:-11deg;animation:preview-postmark 1.55s both}
+@keyframes preview-postmark{0%{opacity:0;scale:1.45}24%,76%{opacity:1;scale:1}100%{opacity:0;scale:1}}
+
 .night-post {
   display: flex;
   flex-direction: column;

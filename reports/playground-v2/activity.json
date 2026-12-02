@@ -1,0 +1,13 @@
+{
+  "audio": [
+    "closed"
+  ],
+  "gl": [
+    true
+  ],
+  "running": 0,
+  "hiddenFrames": 7,
+  "offscreenFrames": 15,
+  "hiddenFrameDelta": 0,
+  "offscreenFrameDelta": 0
+}

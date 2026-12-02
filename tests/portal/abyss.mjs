@@ -47,8 +47,7 @@ async function swipe(page, x1, y1, x2, y2) {
 }
 async function interactions(page, width) {
   const lab = page.locator('#lab')
-  const tabs = lab.locator('.exhibit-tab')
-  await tabs.nth(0).click()
+  const covers = lab.locator('.plate-cover')
   await lab.locator('.postcard').focus()
   await page.keyboard.press('Enter')
   assert.equal(await lab.locator('.mark').count(), 1)
@@ -56,18 +55,18 @@ async function interactions(page, width) {
   await page.waitForFunction(() => document.querySelector('.deck-count').textContent === '2/18')
   assert.equal(await lab.locator('.mark').count(), 0)
   if (width === 390 && page.context().browser().browserType() === chromium) {
-    const box = await lab.locator('.lab-grid').boundingBox()
+    const box = await lab.locator('.deck-viewport').boundingBox()
     await swipe(page, box.x + box.width * .82, box.y + 48, box.x + 23, box.y + 48)
-    await page.waitForFunction(() => document.querySelectorAll('.exhibit-tab')[1].getAttribute('aria-pressed') === 'true')
+    await page.waitForFunction(() => document.querySelector('.deck-viewport').scrollLeft > 0)
   }
-  await tabs.nth(1).click()
+  await covers.nth(1).locator('small').click()
   await lab.locator('.jitter-camera.phase-live').waitFor()
   await lab.locator('.jitter-camera.phase-idle').waitFor()
   await lab.locator('.mini-pill-btn.accent').click()
   await lab.locator('.jitter-camera.phase-cursor').waitFor()
-  await tabs.nth(2).focus()
+  await covers.nth(2).focus()
   await page.keyboard.press('Enter')
-  await page.waitForFunction(() => document.querySelector('.scrub-pct').textContent === '100%' && document.querySelector('.like-btn').getAttribute('aria-pressed') === 'true')
+  await page.waitForFunction(() => document.querySelector('.scrub-pct')?.textContent === '100%' && document.querySelector('.like-btn').getAttribute('aria-pressed') === 'true')
   const slider = lab.locator('.scrub-slider input')
   await slider.focus()
   await page.keyboard.press('Home')
@@ -78,7 +77,7 @@ async function interactions(page, width) {
   assert.equal(await like.getAttribute('aria-pressed'), 'false')
   await like.click()
   assert.equal(await like.getAttribute('aria-pressed'), 'true')
-  await tabs.nth(0).click()
+  await covers.nth(0).locator('small').click()
 }
 async function check(browser, width, height) {
   const engine = browser.browserType().name()
