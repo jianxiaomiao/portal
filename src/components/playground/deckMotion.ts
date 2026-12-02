@@ -4,11 +4,9 @@ export const rankOf = (index: number, head: number, size: number) =>
   (index - head + size) % size
 
 export function pose(rank: number) {
-  return `translate3d(calc(var(--spread) * ${rank}), ${-rank * 21}px, 0) scale(${1 - rank * 0.043}) rotate(${rank * 1.35}deg)`
+  return `translate3d(calc(var(--spread) * ${rank}), calc(var(--rise) * ${-rank}), 0) scale(${1 - Math.min(rank * 0.015, 0.22)}) rotate(${Math.min(rank * 0.32, 4)}deg)`
 }
 
-// FLIP keyed shells between their two logical slots. Vacated slots become
-// available in a staggered sequence, so even a long index jump only paints five plates.
 export function useDeckMotion(size: number, visible: Ref<boolean>) {
   const head = ref(0),
     requested = ref(0),
@@ -35,63 +33,41 @@ export function useDeckMotion(size: number, visible: Ref<boolean>) {
         visible.value &&
         !matchMedia('(prefers-reduced-motion: reduce)').matches
       ) {
-        // Pair every departing shell with an entering one. Stagger the handoffs
-        // from back to front so even disjoint windows never empty the table.
-        const departing = order.value
-          .slice(0, 5)
-          .filter((i) => rankOf(i, to, size) >= 5)
-          .reverse()
-        const arriving = Array.from(
-          { length: Math.min(5, size) },
-          (_, r) => (to + r) % size,
-        ).filter((i) => rankOf(i, from, size) >= 5)
-        const handoff = new Map<number, number>()
-        departing.forEach((id, j) => {
-          const cut =
-            departing.length === 1
-              ? 0.52
-              : 0.27 + (0.42 * j) / (departing.length - 1)
-          handoff.set(id, cut)
-          handoff.set(arriving[j], cut)
-        })
         for (const [i, el] of shells) {
-          const a = rankOf(i, from, size),
-            b = rankOf(i, to, size)
-          if (a >= 5 && b >= 5) continue
-          const incoming = a >= 5,
-            leaving = b >= 5
-          const left = {
-            transform: pose(incoming ? 4 : a),
-            opacity: incoming ? 0 : 1,
+          const before = rankOf(i, from, size),
+            after = rankOf(i, to, size)
+          const first = {
+            transform: pose(before),
+            opacity: 1,
+            zIndex: size - before,
           }
-          const right = {
-            transform: pose(leaving ? 4 : b),
-            opacity: leaving ? 0 : 1,
+          const last = {
+            transform: pose(after),
+            opacity: 1,
+            zIndex: size - after,
           }
-          const cut = handoff.get(i) ?? 0.5
-          const frames: Keyframe[] = leaving
-            ? [
-                left,
-                {
-                  offset: cut * 0.58,
-                  transform:
-                    a === 0
-                      ? 'translate3d(-8%, 4%, 0) scale(.91) rotate(-5deg)'
-                      : pose(a + 0.3),
-                  opacity: 0.65,
-                },
-                { ...right, offset: cut },
-                right,
-              ]
-            : incoming
-              ? [left, { ...left, offset: cut }, right]
-              : [left, right]
-          el.style.visibility = 'visible'
-          el.style.zIndex = String(
-            20 -
-              (leaving ? a : incoming ? b : Math.min(a, b)) * 2 -
-              (leaving ? 0 : 1),
-          )
+          // Cards passing the head travel behind the row; change their stacking
+          // order at zero opacity. All advancing cards stay visible throughout.
+          const frames: Keyframe[] =
+            after > before
+              ? [
+                  first,
+                  {
+                    offset: 0.29,
+                    transform:
+                      pose(before) + ' translate(-5%, 5%) rotate(-3deg)',
+                    opacity: 0,
+                    zIndex: size - before,
+                  },
+                  {
+                    offset: 0.3,
+                    transform: pose(after) + ' translate(4%, -3%)',
+                    opacity: 0,
+                    zIndex: size - after,
+                  },
+                  last,
+                ]
+              : [first, last]
           animations.push(
             el.animate(frames, {
               duration: 730,
@@ -107,10 +83,6 @@ export function useDeckMotion(size: number, visible: Ref<boolean>) {
       await nextTick()
       animations.forEach((a) => a.cancel())
       animations = []
-      shells.forEach((el) => {
-        el.style.removeProperty('visibility')
-        el.style.removeProperty('z-index')
-      })
       moving.value = false
     }
   }

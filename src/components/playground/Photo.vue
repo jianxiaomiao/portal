@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { useSelectionDemo } from './selectionDemo'
+import { computed, ref, watch } from 'vue'
 import { href } from '../../catalog'
 import { clamp, useDrag, useFrames } from './interaction'
 const props = defineProps<{ active: boolean }>()
@@ -70,6 +71,32 @@ watch(
     if (v && roll.value) wake()
   },
 )
+const preview = ref<number | null>(null)
+useSelectionDemo(() => {
+  if (roll.value && feed.value < 1) return {}
+  const fresh = !roll.value
+  if (fresh) snap()
+  preview.value = 0
+  return {
+    frame(t) {
+      preview.value = t
+    },
+    finish() {
+      if (fresh) develop.value = displayDevelop.value
+      preview.value = null
+      feed.value = 1
+      wake()
+    },
+  }
+}, 2400)
+const displayFeed = computed(() =>
+  preview.value === null ? feed.value : Math.min(1, preview.value * 2.3),
+)
+const displayDevelop = computed(() =>
+  preview.value === null
+    ? develop.value
+    : clamp((preview.value - 0.27) * 1.6, 0, 1),
+)
 </script>
 <template>
   <div class="apparatus photo" :data-feed="feed" :data-developed="develop">
@@ -90,7 +117,7 @@ watch(
               'translate(' +
               offset +
               'px,' +
-              (feed - 1) * 100 +
+              (displayFeed - 1) * 100 +
               '%) rotate(' +
               tilt +
               'deg)',
@@ -103,12 +130,12 @@ watch(
             draggable="false"
             alt="正在显影的小镇照片"
             :style="{
-              opacity: develop ** 0.75,
+              opacity: displayDevelop ** 0.75,
               filter:
                 'saturate(' +
-                develop * 0.9 +
+                displayDevelop * 0.9 +
                 ') contrast(' +
-                (0.6 + develop * 0.4) +
+                (0.6 + displayDevelop * 0.4) +
                 ')',
             }"
           /><small>Frostwick · {{ String(roll).padStart(2, '0') }}</small>
@@ -126,7 +153,12 @@ watch(
               ? '显影 ' + Math.round(develop * 100) + '%'
               : '显影完成'
       }}</output
-      ><button :disabled="roll > 0 && feed < 1" @click="snap">按下快门</button>
+      ><button
+        :disabled="roll > 0 && feed < 1 && preview === null"
+        @click="snap"
+      >
+        按下快门
+      </button>
     </div>
   </div>
 </template>

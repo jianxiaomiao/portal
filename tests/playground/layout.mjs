@@ -5,7 +5,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await ready(page)
   const painted = await page.evaluate(async () => {
-    const nav = document.querySelectorAll('.exhibit-tab')
+    const nav = document.querySelectorAll('.plate-cover')
     nav[5].click()
     const counts = []
     do {
@@ -20,13 +20,13 @@ try {
     return counts
   })
   assert.ok(
-    Math.min(...painted) >= 1 && Math.max(...painted) <= 5,
+    Math.min(...painted) >= 1 && Math.max(...painted) === 11,
     JSON.stringify(painted),
   )
   await select(page, 1)
   const paper = await page.locator('.postcard').boundingBox()
   await page
-    .locator('.exhibit-tab')
+    .locator('.plate-cover')
     .nth(3)
     .evaluate((el) => el.click())
   await page.mouse.click(
@@ -43,6 +43,70 @@ try {
     [1920, 1080],
   ]) {
     await page.setViewportSize({ width, height })
+    await page.locator('#lab').evaluate((el) =>
+      scrollTo({
+        top:
+          scrollY +
+          el.getBoundingClientRect().top +
+          (el.offsetHeight - innerHeight) * 0.42,
+        behavior: 'instant',
+      }),
+    )
+    await page.waitForFunction(
+      () =>
+        Math.abs(
+          Number(document.querySelector('#lab').dataset.progress) - 0.42,
+        ) < 0.004,
+    )
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    )
+    const geometry = await page.evaluate(() => {
+      const rect = (s) => document.querySelector(s).getBoundingClientRect()
+      const title = rect('.deck-copy h2'),
+        chapter = rect('.abyss-chapter h2'),
+        front = rect('.plate.front')
+      const cards = [...document.querySelectorAll('.plate')].sort(
+        (a, b) => Number(a.dataset.rank) - Number(b.dataset.rank),
+      )
+      const edges = cards.map((c) => c.getBoundingClientRect())
+      return {
+        aligned: Math.abs(title.left - chapter.left) < 2,
+        higher: title.bottom < front.top,
+        fits: edges.every(
+          (r) =>
+            r.left >= 0 &&
+            r.right <= innerWidth &&
+            r.top >= 0 &&
+            r.bottom <= innerHeight,
+        ),
+        row: edges.every(
+          (r, i) =>
+            !i ||
+            (r.right > edges[i - 1].right + 20 && r.top < edges[i - 1].top),
+        ),
+      }
+    })
+    assert.ok(
+      Object.values(geometry).every(Boolean),
+      JSON.stringify({
+        width,
+        geometry,
+        positions: await page
+          .locator(
+            '.deck-copy h2, .abyss-chapter h2, .plate.front, .plate[data-rank="10"]',
+          )
+          .evaluateAll((els) =>
+            els.map((el) => [
+              el.className,
+              el.getBoundingClientRect().toJSON(),
+            ]),
+          ),
+      }),
+    )
     for (let n = 1; n <= 11; n++) {
       await select(page, n)
       const card = page.locator('.plate.front')

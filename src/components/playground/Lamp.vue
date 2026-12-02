@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSelectionDemo } from './selectionDemo'
 import { computed, ref, watch } from 'vue'
 import { clamp, svgPoint, useDrag, useFrames } from './interaction'
 const props = defineProps<{ active: boolean }>()
@@ -115,6 +116,30 @@ function toggle() {
   lit.value = !lit.value
   wake()
 }
+useSelectionDemo(() => {
+  const initial = lit.value
+  return {
+    frame(t) {
+      if (t < 0.42) {
+        held.value = true
+        stretch = 36 * Math.sin((t / 0.84) * Math.PI)
+        grip.x = 266 + 12 * t
+        grip.y = 108 + stretch
+      } else {
+        held.value = false
+        stretch = 0
+        lit.value = !initial
+      }
+      wake()
+    },
+    finish() {
+      held.value = false
+      stretch = 0
+      lit.value = initial
+      wake()
+    },
+  }
+})
 </script>
 <template>
   <div class="apparatus lamp" :data-lit="lit">

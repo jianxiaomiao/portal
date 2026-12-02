@@ -7,24 +7,22 @@ export async function ready(page) {
   await page
     .locator('.preloader')
     .waitFor({ state: 'detached', timeout: 90000 })
-  await page
-    .locator('#lab')
-    .evaluate((el) =>
-      scrollTo({
-        top:
-          scrollY +
-          el.getBoundingClientRect().top +
-          (el.offsetHeight - innerHeight) * 0.42,
-        behavior: 'instant',
-      }),
-    )
+  await page.locator('#lab').evaluate((el) =>
+    scrollTo({
+      top:
+        scrollY +
+        el.getBoundingClientRect().top +
+        (el.offsetHeight - innerHeight) * 0.42,
+      behavior: 'instant',
+    }),
+  )
   await page.waitForSelector('.plate[data-running="true"]')
 }
 export async function select(page, n) {
-  await page
-    .locator('.exhibit-tab')
-    .nth(n - 1)
-    .click()
+  await page.waitForSelector('.deck-layout[data-moving="false"]')
+  const target = page.locator('.plate').nth(n - 1)
+  if ((await target.getAttribute('data-rank')) !== '0')
+    await target.locator('.plate-cover small').click()
   await page.waitForFunction(
     (n) =>
       document

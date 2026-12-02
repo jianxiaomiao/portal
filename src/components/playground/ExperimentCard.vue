@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { provide, ref, watch } from 'vue'
 import type { Experiment } from './registry'
+import { selectionDemo } from './selectionDemo'
 import { pose } from './deckMotion'
 const props = defineProps<{
   item: Experiment
@@ -12,6 +13,24 @@ const props = defineProps<{
 }>()
 defineEmits<{ select: [] }>()
 const visited = ref(false)
+const demo = ref(false)
+provide(selectionDemo, demo)
+let played = false
+watch(
+  [() => props.active, () => props.rank],
+  ([active, rank]) => {
+    if (rank !== 0) played = false
+    if (!active) demo.value = false
+    else if (!played) {
+      played = true
+      demo.value = true
+    }
+  },
+  { immediate: true },
+)
+function takeOver() {
+  demo.value = false
+}
 watch(
   () => props.active || props.arriving,
   (active) => {
@@ -27,10 +46,9 @@ watch(
     :data-id="item.id"
     :data-rank="rank"
     :data-running="active"
-    :aria-hidden="rank >= 5"
     :style="{
-      transform: pose(Math.min(rank, 4)),
-      '--layer': Math.min(rank, 5),
+      transform: pose(rank),
+      '--layer': rank,
       '--ink': item.ink,
     }"
   >
@@ -38,14 +56,26 @@ watch(
       <span class="plate-edition">{{ number }} <i /> {{ item.edition }}</span>
       <h3>{{ item.title }}</h3>
     </header>
-    <div v-show="rank === 0 || arriving" class="instrument" :inert="!active">
+    <div
+      v-show="rank === 0 || arriving"
+      class="instrument"
+      @pointerdown.capture="takeOver"
+      @keydown.capture="takeOver"
+      @click.capture="takeOver"
+      @pointermove.capture="
+        item.id === 'type' &&
+        ($event.movementX || $event.movementY) &&
+        takeOver()
+      "
+      :inert="!active"
+    >
       <component v-if="visited" :is="item.component" :active="active" />
     </div>
     <button
       v-show="rank !== 0 || departing"
       type="button"
       class="plate-cover"
-      :tabindex="rank < 5 ? 0 : -1"
+      :tabindex="departing ? -1 : 0"
       :aria-label="'选择' + item.title"
       @click="$emit('select')"
     >

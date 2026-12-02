@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSelectionDemo } from './selectionDemo'
 import { onMounted, ref, watch } from 'vue'
 import { media } from '../../catalog'
 import { clamp, useDrag, useFrames } from './interaction'
@@ -168,6 +169,10 @@ watch(
     if (v) wake()
   },
 )
+useSelectionDemo(() => {
+  shake(64)
+  return {}
+})
 </script>
 <template>
   <div class="apparatus globe" :data-shakes="shakes">

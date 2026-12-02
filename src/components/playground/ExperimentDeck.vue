@@ -28,25 +28,13 @@ function key(e: KeyboardEvent) {
     void select(requested.value + delta)
   }
 }
-let touchStart: { x: number; y: number } | undefined
-let suppressTapUntil = 0
-function touchDown(e: TouchEvent) {
-  touchStart = undefined
-  if (e.touches.length !== 1 || (e.target as Element).closest('.instrument'))
-    return
-  touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY }
-}
-function touchUp(e: TouchEvent) {
-  if (!touchStart) return
-  const dx = e.changedTouches[0].clientX - touchStart.x
-  const dy = e.changedTouches[0].clientY - touchStart.y
-  touchStart = undefined
-  if (Math.abs(dx) < 42 || Math.abs(dx) < 1.5 * Math.abs(dy)) return
-  suppressTapUntil = performance.now() + 300
-  void select(requested.value + (dx < 0 ? 1 : -1))
-}
-function filterTap(e: MouseEvent) {
-  if (performance.now() < suppressTapUntil) e.stopPropagation()
+const viewport = ref<HTMLElement>()
+watch(head, () => {
+  if (viewport.value) viewport.value.scrollLeft = 0
+})
+function choose(index: number) {
+  root.value?.focus({ preventScroll: true })
+  void select(index)
 }
 let cleanup: (() => void) | undefined
 onMounted(() => {
@@ -58,7 +46,7 @@ onMounted(() => {
     onScreen = e.isIntersecting
     update()
   })
-  observer.observe(root.value!)
+  observer.observe(viewport.value!)
   document.addEventListener('visibilitychange', update)
   cleanup = () => {
     observer.disconnect()
@@ -76,6 +64,7 @@ onBeforeUnmount(() => cleanup?.())
       ref="root"
       class="deck-layout"
       aria-label="奇思妙想实验室轮播"
+      tabindex="0"
       @keydown="key"
       :data-order="order.join(',')"
       :data-moving="moving"
@@ -86,51 +75,33 @@ onBeforeUnmount(() => cleanup?.())
         <p>
           收留那些「不一定为了求职，但做出来特别开心」的动效玩具、小镇明信片与微交互实验。
         </p>
-        <nav class="exhibit-tabs" aria-label="实验索引">
-          <button
+      </div>
+      <div class="deck-viewport" ref="viewport">
+        <div
+          class="deck-table lab-grid"
+          :style="{ '--gaps': Math.max(1, experiments.length - 1) }"
+        >
+          <ExperimentCard
             v-for="(item, i) in experiments"
             :key="item.id"
-            class="exhibit-tab"
-            :aria-pressed="requested === i"
-            :aria-label="number(i) + ' ' + item.title"
-            :title="item.title"
-            @click="select(i)"
-          >
-            {{ number(i) }}
-          </button>
-        </nav>
-        <div class="deck-switch">
-          <button aria-label="上一张" @click="select(requested - 1)">←</button
-          ><span aria-live="polite"
-            >{{ number(head) }} / {{ experiments.length }}</span
-          ><button aria-label="下一张" @click="select(requested + 1)">→</button>
+            :ref="
+              (el) => {
+                if (el)
+                  shells.set(i, (el as InstanceType<typeof ExperimentCard>).$el)
+              }
+            "
+            :item="item"
+            :number="number(i)"
+            :rank="rankOf(i, head, experiments.length)"
+            :active="head === i && visible && !moving"
+            :arriving="moving && destination === i"
+            :departing="moving && head === i"
+            @select="choose(i)"
+          />
+          <p class="deck-caption" aria-live="polite">
+            {{ current.description }}
+          </p>
         </div>
-      </div>
-      <div
-        class="deck-table lab-grid"
-        @touchstart.passive="touchDown"
-        @touchend.passive="touchUp"
-        @touchcancel="touchStart = undefined"
-        @click.capture="filterTap"
-      >
-        <ExperimentCard
-          v-for="(item, i) in experiments"
-          :key="item.id"
-          :ref="
-            (el) => {
-              if (el)
-                shells.set(i, (el as InstanceType<typeof ExperimentCard>).$el)
-            }
-          "
-          :item="item"
-          :number="number(i)"
-          :rank="rankOf(i, head, experiments.length)"
-          :active="head === i && visible && !moving"
-          :arriving="moving && destination === i"
-          :departing="moving && head === i"
-          @select="select(i)"
-        />
-        <p class="deck-caption">{{ current.description }}</p>
       </div>
     </section>
   </div>

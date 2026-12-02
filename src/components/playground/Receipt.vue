@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSelectionDemo } from './selectionDemo'
 import { inject, ref, watch } from 'vue'
 import { collection } from './collection'
 import { clamp, useFrames, useDrag } from './interaction'
@@ -75,6 +76,24 @@ watch(
     if (v && state.value === 'printing') wake()
   },
 )
+const previewFeed = ref<number | null>(null)
+useSelectionDemo(() => {
+  if (state.value === 'printing') return {}
+  if (state.value === 'idle') print()
+  previewFeed.value = 0
+  return {
+    frame(t) {
+      previewFeed.value = Math.min(1, t * 1.55)
+    },
+    finish() {
+      previewFeed.value = null
+      if (state.value === 'printing') {
+        state.value = 'ready'
+        feed.value = 1
+      }
+    },
+  }
+})
 </script>
 <template>
   <div class="apparatus receipt" :data-state="state">
@@ -91,10 +110,10 @@ watch(
           v-on="drag"
           :style="{
             transform:
-              state === 'torn'
+              state === 'torn' && previewFeed === null
                 ? undefined
                 : 'translateY(' +
-                  ((feed - 1) * 103 + pull * 0.17) +
+                  (((previewFeed ?? feed) - 1) * 103 + pull * 0.17) +
                   '%) rotate(' +
                   bend +
                   'deg) scaleY(' +
@@ -121,7 +140,12 @@ watch(
         }[state]
       }}</output
       ><button v-if="state === 'ready'" @click="tear">撕下</button
-      ><button @click="print" :disabled="state === 'printing'">打印小票</button>
+      ><button
+        @click="print"
+        :disabled="state === 'printing' && previewFeed === null"
+      >
+        打印小票
+      </button>
     </div>
   </div>
 </template>

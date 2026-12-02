@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSelectionDemo } from './selectionDemo'
 import { onMounted, ref, watch } from 'vue'
 import { clamp, useFrames } from './interaction'
 const props = defineProps<{ active: boolean }>()
@@ -182,6 +183,13 @@ watch(
     else magnet = null
   },
 )
+useSelectionDemo(() => ({
+  frame(t) {
+    magnet = { x: 75 + t * 280, y: 90 + 25 * Math.sin(t * 2 * Math.PI) }
+    wake()
+  },
+  finish: leave,
+}))
 </script>
 <template>
   <div class="apparatus types" :data-state="state" :data-scatters="hits">

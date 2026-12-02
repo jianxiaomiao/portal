@@ -50,7 +50,7 @@ try {
   await page.locator('.plate[data-rank="3"] .plate-cover small').click()
   await page.waitForSelector('.plate[data-id="lamp"][data-running="true"]')
   await page.waitForTimeout(400)
-  await page.getByRole('button', { name: '下一张', exact: true }).click()
+  await select(page,5)
   await page.waitForSelector('.radio')
   for (const n of [11, 1]) {
     await page.waitForTimeout(650)

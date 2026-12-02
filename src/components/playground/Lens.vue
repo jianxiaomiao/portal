@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSelectionDemo } from './selectionDemo'
 import { ref, watch } from 'vue'
 import { href } from '../../catalog'
 import { clamp, useDrag, useFrames } from './interaction'
@@ -107,6 +108,18 @@ watch(
   },
   { immediate: true, flush: 'post' },
 )
+useSelectionDemo(() => {
+  const x = cx.value,
+    y = cy.value
+  return {
+    frame(t) {
+      shift(x + 98 * Math.sin(t * 2 * Math.PI), y - 27 * Math.sin(t * Math.PI))
+    },
+    finish() {
+      shift(x, y)
+    },
+  }
+})
 </script>
 <template>
   <div class="apparatus">

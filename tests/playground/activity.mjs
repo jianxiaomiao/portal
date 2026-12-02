@@ -77,7 +77,7 @@ try {
   await page
     .locator('#lab')
     .evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
-  await page.locator('.exhibit-tab').nth(4).click()
+  await page.locator('.plate').nth(4).locator('.plate-cover small').click()
   await page.getByRole('button', { name: '开启声音' }).click()
   await page.waitForFunction(() =>
     window.labAudio.some((ctx) => ctx.state === 'running'),
@@ -104,7 +104,7 @@ try {
       .getAttribute('aria-pressed'),
     'false',
   )
-  await page.locator('.exhibit-tab').nth(5).click()
+  await page.locator('.plate').nth(5).locator('.plate-cover small').click()
   await page.waitForSelector('.lens-surface[data-mode="WebGL"]')
   await page
     .locator('#blog')

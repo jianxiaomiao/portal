@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
+import { selectionDemo } from './selectionDemo'
 const props = defineProps<{ active: boolean }>()
 let scrubRaf = 0
 
@@ -133,19 +134,30 @@ function toggleLike() {
 
 const sparkAngles = [0, 45, 90, 135, 180, 225, 270, 315]
 
+function stopPlayback() {
+  stopScrubAutoPlay()
+  clearTimeout(burstTimer)
+  cancelAnimationFrame(burstFrame)
+  bursting.value = false
+  heartPopping.value = false
+}
+const demo = inject(selectionDemo)!
 watch(
-  () => props.active,
-  (active, _, cleanup) => {
-    if (!active) return
+  demo,
+  (enabled, _, cleanup) => {
+    if (!enabled) return
     const timer = setTimeout(playScrubDemo, 280)
     cleanup(() => {
       clearTimeout(timer)
-      stopScrubAutoPlay()
-      clearTimeout(burstTimer)
-      cancelAnimationFrame(burstFrame)
-      bursting.value = false
-      heartPopping.value = false
+      stopPlayback()
     })
+  },
+  { immediate: true, flush: 'sync' },
+)
+watch(
+  () => props.active,
+  (active, _, cleanup) => {
+    if (active) cleanup(stopPlayback)
   },
   { immediate: true },
 )

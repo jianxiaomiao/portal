@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSelectionDemo } from './selectionDemo'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { clamp, useDrag, useFrames } from './interaction'
 const props = defineProps<{ active: boolean }>()
@@ -155,6 +156,18 @@ watch(
   },
 )
 onScopeDispose(closeAudio)
+useSelectionDemo(() => {
+  const initial = dial.value
+  const distance = initial < 50 ? 32 : -32
+  return {
+    frame(t) {
+      dial.value = initial + distance * Math.sin(Math.PI * t) ** 2
+    },
+    finish() {
+      dial.value = initial
+    },
+  }
+})
 </script>
 <template>
   <div class="apparatus radio" :data-band="band">

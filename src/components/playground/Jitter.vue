@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
+import { selectionDemo } from './selectionDemo'
 const props = defineProps<{ active: boolean }>()
 // 2. Jitter.video Camera Reveal Sequence
 type JitterPhase = 'idle' | 'cursor' | 'press' | 'focus' | 'live'
@@ -51,16 +52,27 @@ const jitterTrackIndex = computed(() => {
   return 0
 })
 
+function stopPlayback() {
+  clearJitterTimers()
+  jitterStep.value = 'idle'
+}
+const demo = inject(selectionDemo)!
+watch(
+  demo,
+  (enabled, _, cleanup) => {
+    if (!enabled) return
+    const timer = setTimeout(playJitter, 280)
+    cleanup(() => {
+      clearTimeout(timer)
+      stopPlayback()
+    })
+  },
+  { immediate: true, flush: 'sync' },
+)
 watch(
   () => props.active,
   (active, _, cleanup) => {
-    if (!active) return
-    const timer = setTimeout(playJitter, 340)
-    cleanup(() => {
-      clearTimeout(timer)
-      clearJitterTimers()
-      jitterStep.value = 'idle'
-    })
+    if (active) cleanup(stopPlayback)
   },
   { immediate: true },
 )

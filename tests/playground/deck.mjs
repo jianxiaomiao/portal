@@ -6,14 +6,17 @@ try {
   for (const n of [4, 2, 11, 6, 1]) await select(page, n)
   await page.locator('.plate[data-rank="2"] .plate-cover small').click()
   await page.waitForSelector('.plate[data-id="scrub"][data-running="true"]')
-  await page.getByRole('button', { name: '下一张', exact: true }).focus()
+  await page.locator('.deck-layout').focus()
   await page.keyboard.press('ArrowRight')
   await page.waitForSelector('.plate[data-id="lamp"][data-running="true"]')
-  await page.locator('.deck-switch button:last-child').evaluate((el) => {
-    for (let i = 0; i < 109; i++) el.click()
+  await page.locator('.deck-layout').evaluate((el) => {
+    for (let i = 0; i < 109; i++)
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+      )
   })
   await page.waitForSelector('.plate[data-id="scrub"][data-running="true"]')
-  assert.equal(await page.locator('.plate:visible').count(), 5)
+  assert.equal(await page.locator('.plate:visible').count(), 11)
   await select(page, 1)
   for (const [width, height] of [
     [1280, 800],
@@ -29,7 +32,7 @@ try {
     assert.ok(rect.x >= 0 && rect.y >= 0 && rect.y + rect.height <= height)
   }
   console.log(
-    'PASS ordered jumps, rear selection, keyboard, burst of 109, five painted shells, three desktop layouts',
+    'PASS ordered jumps, rear selection, keyboard, burst of 109, eleven painted shells, three desktop layouts',
   )
 } finally {
   await browser.close()
