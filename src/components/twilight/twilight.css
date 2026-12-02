@@ -1,8 +1,3 @@
-:root {
-  /* Chapter seams. The neighboring chapters can supply either value at integration. */
-  --twilight-entry: #488e9e;
-  --twilight-exit: #141a38;
-}
 .twilight {
   position: relative;
   min-height: 260svh;
@@ -29,18 +24,17 @@
   overflow: hidden;
   contain: strict;
   z-index: -1;
-  background: radial-gradient(ellipse at 27% -30%, #b4dcd5, transparent 44%),
-    linear-gradient(167deg, var(--twilight-entry) 4%, #284d67 46%, #21435b 78%, #182e47);
+  background: linear-gradient(var(--twilight-entry) 2%, #345d73 40%, #284d67 68%, var(--twilight-exit));
 }
 .twilight-indigo {
   background: radial-gradient(ellipse at 62% -15%, #344769, transparent 67%),
-    linear-gradient(155deg, #202d50, var(--twilight-exit) 86%);
+    linear-gradient(#203650, var(--twilight-exit) 80%);
   opacity: var(--deep, 0);
 }
 .twilight-rays {
   background: linear-gradient(64deg, transparent 27%, #caf7e711 30%, #d7ffec29 35%, transparent 35.6%,
     transparent 39%, #d7ffe91c 39.3%, transparent 41%, transparent 57%, #d5ffec25 58%, #d5ffec08 62%, transparent 63%);
-  mask-image: linear-gradient(#000 3%, #0009 50%, transparent 96%);
+  mask-image: linear-gradient(transparent, #000 16%, #0009 50%, transparent 96%);
   opacity: var(--sun, 1);
 }
 .twilight-silt {
@@ -111,7 +105,7 @@
 #process .pb-kicker, #process .process-year, #process .gantt-cols {
   text-shadow: 0 1px 3px #173446, 0 0 2px #15334c;
 }
-#process .pb-kicker { font-family: ui-monospace, Menlo, monospace; letter-spacing: .23em; }
+#process .pb-kicker { font-family: ui-monospace, Menlo, monospace; letter-spacing: var(--chapter-tracking); }
 #process .pb-title { font-size: clamp(32px, 3.8vw, 58px); font-weight: 600; text-shadow: 0 2px 14px #183a5066; }
 #process .pb-section-head { margin-bottom: clamp(22px, 3.5vh, 42px); }
 #process .gantt-col::before, #process .gantt-col::after { border-color: #daeff45c; }

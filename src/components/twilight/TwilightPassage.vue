@@ -17,14 +17,17 @@ onMounted(() => {
   const anchor = section.value!
   const water = scenery.value!
   let previous = ''
-  disconnect = observePassage(anchor, ({ top, height, viewport, reduced }) => {
+  let mayDrift = false
+  const sync = () => { water.dataset.drifting = String(mayDrift && !document.hidden) }
+  document.addEventListener('visibilitychange', sync)
+  const stop = observePassage(anchor, ({ top, height, viewport, reduced }) => {
     // Off-canvas layers must decode before they enter horizontally.
     if (top < viewport * 1.8 && top + height > -viewport) nearby.value = true
     anchor.toggleAttribute('data-in-view', top < viewport && top + height > 0)
     const p = clamp01(-top / Math.max(1, height - viewport))
     const pose = reduced ? 'still' : p.toFixed(4)
-    water.dataset.drifting = String(!reduced && !document.hidden && top < viewport &&
-      top + height > 0 && p > .73 && p < 1)
+    mayDrift = !reduced && top < viewport && top + height > 0 && p > .73 && p < 1
+    sync()
     if (pose === previous) return
     previous = pose
     water.dataset.depth = pose
@@ -32,6 +35,10 @@ onMounted(() => {
       water.style.setProperty(property, value)
     }
   })
+  disconnect = () => {
+    stop()
+    document.removeEventListener('visibilitychange', sync)
+  }
 })
 onBeforeUnmount(() => disconnect?.())
 </script>

@@ -7,7 +7,7 @@
   overflow-anchor: none;
   pointer-events: none;
   background: radial-gradient(ellipse 83% 37% at 78% 38%, #d6f4dd48, transparent),
-    linear-gradient(var(--coast-water), #b4deda 16%, #9ecfd0 43%, #6cacb2 76%, #55999e 89%, #a5c9bd 96%, var(--pb-bg));
+    linear-gradient(var(--coast-water), #a4d3d1 16%, #87bcc2 43%, #6099a7 75%, var(--twilight-entry));
 }
 .swimming { --motion-state: running; }
 .coral-garden img { display: block; width: 100%; height: auto; user-select: none; }

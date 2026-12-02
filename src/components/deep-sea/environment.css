@@ -15,12 +15,12 @@
   overflow: hidden;
   isolation: isolate;
   contain: paint;
-  background: linear-gradient(150deg, #344969, #213853 46%, #14213a);
+  background: linear-gradient(var(--twilight-exit), var(--deep-water) 50%, #14213a);
 }
 .water-dark {
   position: absolute;
   inset: 0;
-  background: linear-gradient(160deg, #080e19, #030610 65%, #03060b);
+  background: linear-gradient(#101a2a, var(--abyss-entry) 85%);
   opacity: var(--depth);
 }
 .shelf {
@@ -35,7 +35,7 @@
   position: absolute;
   inset: 0;
   background: url('./art/paper.png') repeat;
-  opacity: .36;
+  opacity: calc(.30 - var(--depth) * .24);
   pointer-events: none;
 }
 .marine-snow {

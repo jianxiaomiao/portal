@@ -1,5 +1,5 @@
 .abyss {
-  --night: #080c18;
+  --night: var(--abyss-entry);
   --gutter: max(calc((100vw - 1220px) / 2), clamp(20px, 3.5vw, 48px));
   display: grid;
   position: relative;
@@ -19,11 +19,11 @@
   background:
     radial-gradient(ellipse at 75% 29%, #21233c99, transparent 47%),
     radial-gradient(ellipse at 12% 25%, #1c30454d, transparent 44%),
-    linear-gradient(160deg, #0d1424, #090d19 62%, #080b14);
+    linear-gradient(var(--night), #090d19 62%, var(--ocean-footer));
 }
 .abyss-window::before {
   content: ''; position: absolute; inset: 0;
-  background: linear-gradient(165deg, #293e53, transparent 76%); opacity: var(--distant, .34);
+  background: radial-gradient(ellipse at 30% 48%, #293e53, transparent 65%); opacity: var(--distant, .34);
 }
 .abyss-chart { position: absolute; inset: 0; width: 100%; height: 100%; color: #6a718b63; }
 .abyss-falloff { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #090c1680 73%, #080b15b0); }
@@ -78,7 +78,7 @@
 }
 .abyss-eyebrow {
   display: flex; align-items: center; gap: .7em;
-  color: #ccbfa9; font: 10px/1.5 ui-monospace, Menlo, monospace; letter-spacing: .16em;
+  color: #ccbfa9; font: 10px/1.5 ui-monospace, Menlo, monospace; letter-spacing: var(--chapter-tracking);
 }
 .abyss-eyebrow i {
   width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid #d2b988;
@@ -99,7 +99,7 @@
 .abyss-labtrack { z-index: 2; position: relative; min-height: 334svh; margin-bottom: 66svh; pointer-events: none; }
 .abyss-finale {
   z-index: 1; position: relative; align-self: end; height: 66svh; display: grid; place-items: center;
-  background: linear-gradient(0deg, #171615, transparent 21%);
+  background: linear-gradient(0deg, var(--ocean-footer), transparent 21%);
 }
 .abyss-threshold {
   position: relative; width: min(66vw, 77svh, 780px); opacity: var(--gate, 0);

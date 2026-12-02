@@ -122,7 +122,8 @@ function restoreFocus() {
 .wet-sand { position: absolute; top: 58%; left: 6%; width: 87%; height: 30%; opacity: 0;
   background: radial-gradient(ellipse closest-side at 28% 48%,#bba88585,transparent), radial-gradient(ellipse closest-side at 66% 67%,#a9c1b47a,transparent); }
 .tide-mark { position: absolute; left: calc(var(--contact) - 5%); top: 34%; width: clamp(110px, 18vw, 250px); }
-.coast-rock { position: absolute; right: calc(100% - var(--contact) - 15px); bottom: calc(100% - var(--floor) - 15px); width: 20%; }
+.shells, .starfish { filter: drop-shadow(0 1px 1px #694e392e); }
+.coast-rock { filter: drop-shadow(1px 3px 2px #594a3938); position: absolute; right: calc(100% - var(--contact) - 15px); bottom: calc(100% - var(--floor) - 15px); width: 20%; }
 .breaker { position: absolute; left: 0; top: var(--floor); width: var(--wave-width, 40%); transform: translateX(110vw); }
 .swell { position: absolute; width: 175%; aspect-ratio: 660 / 108; top: 0; left: 0; transform-origin: left 60%;
   background: linear-gradient(180deg, #63aaaf 19%, #89c1c0 44%, var(--shore-surface) 77%, transparent 99%);
@@ -149,7 +150,7 @@ function restoreFocus() {
 .shells { width: 7%; top: calc(var(--floor) - 5px); left: 32%; transform: rotate(-8deg); }
 .starfish { width: 3.5%; top: calc(var(--floor) + 18px); left: 47%; transform: rotate(16deg); }
 .bottle { top: calc(var(--floor) - 12px); left: 0; border: 0; padding: 0; background: transparent; transform-origin: 30% 80%; min-height: 44px; }
-.bottle img { width: 100%; filter: drop-shadow(0 2px 1px #65513932); }
+.bottle img { width: 100%; filter: drop-shadow(0 2px 1px #65513948); }
 .bottle:enabled { cursor: pointer; pointer-events: auto; }
 .bottle::after { content: ''; opacity: 0; position: absolute; right: 12%; top: 12%; width: 6px; height: 6px; background: #fff2c6; border-radius: 50%; box-shadow: 0 0 0 3px #dfb4634d,0 0 9px #f3cf8e; }
 .bottle:enabled::after { opacity: 1; }

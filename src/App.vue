@@ -258,7 +258,7 @@ onBeforeUnmount(() => {
 
             <!-- Restrained Editorial Caption Below Town -->
             <div class="sky-caption pb-animate-in">
-              <a href="#garden" class="sky-scroll ed-serif">scroll ▾</a>
+              <a href="#garden" class="sky-scroll ed-serif">Chapter 01 · 云端小镇 ▾</a>
             </div>
           </div>
         </div>
@@ -300,7 +300,7 @@ onBeforeUnmount(() => {
         <div class="pb-shell">
           <div v-arrive class="pb-section-head">
             <div>
-              <span class="pb-kicker">03 · THE PROCESS</span>
+              <span class="pb-kicker">Chapter 04 · The Continental Shelf ／ 大陆架边缘</span>
               <h2 class="pb-title">建造历程与技术脉络</h2>
             </div>
             <span class="process-year">2025 — 2026</span>
@@ -388,7 +388,13 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .ed-page {
-  --coast-water: #93c8cc;
+  --coast-water: #95c8cc;
+  --twilight-entry: #427a91;
+  --twilight-exit: #213c59;
+  --deep-water: #192d49;
+  --abyss-entry: #0b1220;
+  --ocean-footer: #080b12;
+  --chapter-tracking: .14em;
   --shore-surface: #acd7d4;
   --voyage-sky: linear-gradient(180deg, #a7cfe4 0%, #c6e2ed 54%, #dcebe6 82%, var(--pb-bg) 100%);
   min-height: 100vh;
@@ -927,8 +933,7 @@ onBeforeUnmount(() => {
 /* ==================== 05. DARK ROUNDED NIGHT POST & LAB ==================== */
 /* ==================== DARKROOM FOOTER ==================== */
 .ed-footer {
-  background: #171615;
-  border-top: 1px solid rgba(255, 240, 214, 0.09);
+  background: var(--ocean-footer);
   padding-block: 36px 44px;
 }
 

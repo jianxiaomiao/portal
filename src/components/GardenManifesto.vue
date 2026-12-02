@@ -82,7 +82,7 @@ onBeforeUnmount(() => cleanup?.())
         </div>
       </div>
       <div class="manifesto-copy">
-        <p class="manifesto-kicker">ABOUT THIS GARDEN</p>
+        <p class="manifesto-kicker">Chapter 02 · Tidal Letters ／ 潮汐来信</p>
         <h2 ref="heading" class="manifesto-heading" :aria-label="lines.join('')">
           <span class="ink-line" aria-hidden="true"><span class="ink-run" :data-text="lines[0]"
             :style="{ '--start': 0, '--length': lines[0].length }">{{ lines[0] }}</span></span>
@@ -110,7 +110,7 @@ onBeforeUnmount(() => cleanup?.())
   min-height: clamp(590px, 80svh, 810px); display: grid; place-items: center;
 }
 .manifesto-copy { position: relative; z-index: 1; text-align: center; padding-inline: 18px; }
-.manifesto-kicker { margin: 0 0 20px; font: 12px var(--font-serif); letter-spacing: .24em; color: #827464; }
+.manifesto-kicker { margin: 0 0 20px; font: 12px var(--font-serif); letter-spacing: var(--chapter-tracking); color: #827464; }
 .manifesto-heading { margin: 0; font: 500 clamp(27px, 2.8vw, 42px)/1.52 var(--font-serif); }
 .ink-line { display: block; }
 .ink-run { display: inline-block; position: relative; white-space: nowrap; }

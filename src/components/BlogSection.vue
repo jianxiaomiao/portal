@@ -71,7 +71,7 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
     <DeepSeaScene />
     <div v-arrive class="pb-section-head pb-shell">
       <div>
-        <span class="pb-kicker">05 · 微光之下</span>
+        <span class="pb-kicker">Chapter 05 · Beneath the Glow ／ 微光之下</span>
         <h2 class="pb-title">个人博客与开发手记</h2>
         <p class="pb-sub">
           以杂志目录的方式整理设计笔记与工程复盘，每篇文章均可一键直达对应软件试玩展馆。
@@ -193,7 +193,7 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
 #blog {
   position: relative;
   isolation: isolate;
-  background: #060b14;
+  background: var(--abyss-entry);
   /* Keep a descent range even for one short folder on a tall display. */
   min-height: 125svh;
   padding-block: clamp(64px, 10svh, 108px) clamp(100px, 22svh, 240px);
