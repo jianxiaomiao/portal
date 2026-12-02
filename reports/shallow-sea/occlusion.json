@@ -1,0 +1,67 @@
+{
+  "endpoints": [
+    {
+      "actor": "sunlit cruise",
+      "startOutside": true,
+      "endOutside": true
+    },
+    {
+      "actor": "return cruise",
+      "startOutside": true,
+      "endOutside": true
+    },
+    {
+      "actor": "distant cruise",
+      "startOutside": true,
+      "endOutside": true
+    },
+    {
+      "actor": "ray cruise",
+      "startOutside": true,
+      "endOutside": true
+    },
+    {
+      "actor": "turtle cruise",
+      "startOutside": true,
+      "endOutside": true
+    },
+    {
+      "actor": "bubble",
+      "startOutside": true,
+      "endOutside": true
+    },
+    {
+      "actor": "bubble",
+      "startOutside": true,
+      "endOutside": true
+    },
+    {
+      "actor": "bubble",
+      "startOutside": true,
+      "endOutside": true
+    },
+    {
+      "actor": "bubble",
+      "startOutside": true,
+      "endOutside": true
+    },
+    {
+      "actor": "bubble",
+      "startOutside": true,
+      "endOutside": true
+    },
+    {
+      "actor": "bubble",
+      "startOutside": true,
+      "endOutside": true
+    },
+    {
+      "actor": "bubble",
+      "startOutside": true,
+      "endOutside": true
+    }
+  ],
+  "fishCompletelyBehindPanel": true,
+  "bodyPngWithFish": "00871659542cbf51ce6b628254958be83b3356f9704b819d8bf41e4f46b65f50",
+  "bodyPngWithoutFish": "00871659542cbf51ce6b628254958be83b3356f9704b819d8bf41e4f46b65f50"
+}

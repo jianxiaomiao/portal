@@ -1,0 +1,122 @@
+.coral-garden {
+  --motion-state: paused;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Native scroll restoration should anchor to the gallery, never a moving sprite. */
+  overflow-anchor: none;
+  pointer-events: none;
+  background: radial-gradient(ellipse 83% 37% at 78% 38%, #d6f4dd48, transparent),
+    linear-gradient(var(--coast-water), #b4deda 16%, #9ecfd0 43%, #6cacb2 76%, #55999e 89%, #a5c9bd 96%, var(--pb-bg));
+}
+.swimming { --motion-state: running; }
+.coral-garden img { display: block; width: 100%; height: auto; user-select: none; }
+.water-column, .sunshafts, .water-life, .seafloor, .bubbles { position: absolute; inset: 0; }
+.water-column {
+  --immersion: .5;
+  inset: auto -4% 9% auto;
+  width: min(37%, 310px); height: min(30%, 250px);
+  background: radial-gradient(ellipse closest-side, #32848d6b, transparent);
+  will-change: opacity;
+  opacity: calc(.32 + .68 * var(--immersion));
+}
+.sunshafts {
+  background: linear-gradient(108deg, transparent 10%, #fff9d81d 15%, transparent 21% 25%, #f7ffe71a 27%, transparent 29% 49%, #fffce32b 53%, transparent 60% 68%, #fffee21c 70%, transparent 73%);
+  mask-image: linear-gradient(transparent, #000 12%, #0009 58%, transparent 91%);
+}
+.water-life { container-type: size; }
+.cruise, .jelly-depth { position: absolute; }
+.cruise {
+  --drift: 3px;
+  left: 0;
+  transform: translateX(var(--rest));
+  animation: traverse var(--period) linear var(--phase) infinite;
+}
+.sunlit { top: 1.2%; width: clamp(91px, 10.5vw, 156px); --period: 23s; --phase: -14s; --rest: 74vw; }
+.return { top: 43%; width: clamp(120px, 15vw, 224px); --period: 19s; --phase: -1.6s; --rest: -2vw; animation-direction: reverse; }
+.return img, .distant img { scale: -1 1; }
+.distant { top: 78%; width: clamp(108px, 11vw, 185px); --period: 34s; --phase: -27s; --rest: 85vw; opacity: .24; filter: brightness(.42) saturate(.45); animation-direction: reverse; }
+.ray { top: 24%; width: clamp(99px, 12vw, 182px); --period: 39s; --phase: -17s; --rest: 78vw; opacity: .78; animation-name: cross-light; }
+.turtle { bottom: 3.8%; width: clamp(87px, 10vw, 148px); --period: 46s; --phase: -24s; --rest: 61vw; }
+.turtle img { animation: glide 7.8s ease-in-out -2s infinite alternate; }
+.jelly-depth { top: 39%; right: -1.5%; width: clamp(90px, 10vw, 156px); }
+.medusae { opacity: .9; animation: float 24s ease-in-out -8s infinite; }
+.medusae img { transform-origin: 51% 37%; animation: pulse 5.7s ease-in-out -1.6s infinite alternate; }
+
+.outcrop { position: absolute; bottom: 3.4%; width: clamp(158px, 23vw, 362px); }
+.outcrop.west { left: -2.8%; }
+.outcrop.east { right: -3.8%; width: clamp(134px, 17vw, 272px); scale: -1 1; bottom: 5%; }
+.outcrop::before {
+  content: ""; position: absolute; inset: 83% -8% -3%;
+  background: radial-gradient(ellipse closest-side, #396c7366, transparent);
+}
+.reef { position: relative; }
+.outcrop .kelp { position: absolute; transform-origin: 48% 97%; animation: bend 5.8s ease-in-out -1.3s infinite; }
+.outcrop .back { width: 66%; left: -7%; bottom: 29%; }
+.outcrop .front { width: 38%; left: 77%; bottom: 4%; animation-duration: 4.8s; animation-delay: -3s; }
+.east .back { animation-duration: 6.4s; animation-delay: -4s; }
+.east .front { animation-duration: 5.2s; animation-delay: -.6s; }
+
+.bubbles i {
+  position: absolute; left: var(--x); top: 100%; width: var(--size, 7px); aspect-ratio: 1;
+  border: 1px solid #f0fffb9c; border-radius: 50%; box-shadow: inset 1px 1px 1px #fbfffdb0;
+  animation: rise var(--period) linear var(--phase) infinite;
+}
+.bubbles i:nth-child(1) { --x: 4%; --period: 16s; --phase: -9s; }
+.bubbles i:nth-child(2) { --x: 6%; --period: 21s; --phase: -2s; --size: 11px; }
+.bubbles i:nth-child(3) { --x: 11%; --period: 18s; --phase: -10s; --size: 4px; }
+.bubbles i:nth-child(4) { --x: 80%; --period: 22s; --phase: -17s; }
+.bubbles i:nth-child(5) { --x: 92%; --period: 15s; --phase: -6s; --size: 5px; }
+.bubbles i:nth-child(6) { --x: 96%; --period: 23s; --phase: -12s; --size: 10px; }
+.bubbles i:nth-child(7) { --x: 97%; --period: 19s; --phase: -10s; --size: 4px; }
+.bubbles { container-type: size; }
+
+/* The entire sprite clears both clipped edges before its timeline repeats. */
+@keyframes traverse {
+  from { transform: translate3d(calc(-100% - 16px), var(--drift), 0); }
+  to { transform: translate3d(calc(100vw + 16px), 0, 0); }
+}
+@keyframes cross-light {
+  from { transform: translate3d(calc(100vw + 16px), 0, 0); }
+  to { transform: translate3d(50vw, calc(-24cqh - 100% - 16px), 0); }
+}
+@keyframes glide {
+  from { transform: translateY(6px) rotate(-3deg); }
+  to { transform: translateY(-8px) rotate(2deg); }
+}
+@keyframes float {
+  0%, 100% { transform: translate(0, 30%); }
+  50% { transform: translate(-7%, -44%); }
+}
+@keyframes surface-float {
+  0%, 100% { transform: translate(0, 12%); }
+  50% { transform: translate(-7%, -23%); }
+}
+@keyframes pulse {
+  from { transform: scale(.98, 1.025) skewX(-1deg); }
+  to { transform: scale(1.025, .98) skewX(1deg); }
+}
+@keyframes bend {
+  0%, 100% { transform: skewX(-3deg) rotate(1deg) scaleY(.987); }
+  50% { transform: skewX(3deg) rotate(-1.5deg); }
+}
+@keyframes rise {
+  from { transform: translate3d(0, 14px, 0); }
+  to { transform: translate3d(8px, calc(-100cqh - 18px), 0); }
+}
+.coral-garden .cruise, .coral-garden .turtle img, .coral-garden .medusae,
+.coral-garden .medusae img, .coral-garden .kelp, .coral-garden .bubbles i { animation-play-state: var(--motion-state); }
+
+@media (max-width: 800px) {
+  .distant, .bubbles i:nth-child(even), .outcrop .front { display: none; }
+  .outcrop.west { left: -5%; }
+  .outcrop.east { right: -6%; }
+  .jelly-depth { top: 1.9%; right: 4%; width: clamp(55px, 8vw, 72px); }
+  .medusae { animation-name: surface-float; }
+  .ray { top: 24%; --drift: 9vh; animation-name: traverse; animation-direction: reverse; }
+  .return { top: auto; bottom: 7%; width: clamp(81px, 13vw, 130px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coral-garden :is(.cruise, .medusae, img, .bubbles i) { animation-name: none; }
+  .bubbles i { top: calc(var(--x) * .85); }
+}

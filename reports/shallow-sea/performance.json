@@ -1,0 +1,341 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1,
+    "engine": "chromium",
+    "version": "158.0.8127.89",
+    "before": {
+      "nodes": 33,
+      "documentElements": 841,
+      "running": 19,
+      "seaRequests": 6,
+      "processes": [
+        {
+          "type": "browser",
+          "pid": 12058,
+          "cpuSeconds": 2.098995,
+          "rssMiB": 150.7
+        },
+        {
+          "type": "renderer",
+          "pid": 12070,
+          "cpuSeconds": 0,
+          "rssMiB": 27.9
+        },
+        {
+          "type": "renderer",
+          "pid": 12071,
+          "cpuSeconds": 0,
+          "rssMiB": 291.7
+        },
+        {
+          "type": "renderer",
+          "pid": 12069,
+          "cpuSeconds": 0,
+          "rssMiB": 69.9
+        },
+        {
+          "type": "GPU",
+          "pid": 12064,
+          "cpuSeconds": 0,
+          "rssMiB": 230.1
+        }
+      ],
+      "JSEventListeners": 207,
+      "LayoutCount": 0,
+      "TaskDuration": 0.050149,
+      "JSHeapUsedSize": 10839792
+    },
+    "resting": {
+      "frames": 3601,
+      "elapsedMs": 60014,
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.8,
+      "over33ms": 0
+    },
+    "after": {
+      "nodes": 33,
+      "documentElements": 841,
+      "running": 19,
+      "seaRequests": 6,
+      "processes": [
+        {
+          "type": "browser",
+          "pid": 12058,
+          "cpuSeconds": 2.292885,
+          "rssMiB": 154.5
+        },
+        {
+          "type": "renderer",
+          "pid": 12070,
+          "cpuSeconds": 0,
+          "rssMiB": 28.1
+        },
+        {
+          "type": "renderer",
+          "pid": 12071,
+          "cpuSeconds": 0,
+          "rssMiB": 288.2
+        },
+        {
+          "type": "renderer",
+          "pid": 12069,
+          "cpuSeconds": 0,
+          "rssMiB": 70.9
+        },
+        {
+          "type": "GPU",
+          "pid": 12064,
+          "cpuSeconds": 0,
+          "rssMiB": 216.3
+        }
+      ],
+      "JSEventListeners": 207,
+      "LayoutCount": 0,
+      "TaskDuration": 3.225393,
+      "JSHeapUsedSize": 10840228
+    },
+    "scrolling": {
+      "frames": 721,
+      "elapsedMs": 12016,
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.8,
+      "over33ms": 0
+    },
+    "offscreen": {
+      "nodes": 33,
+      "documentElements": 841,
+      "running": 0,
+      "seaRequests": 6,
+      "processes": [
+        {
+          "type": "browser",
+          "pid": 12058,
+          "cpuSeconds": 2.387033,
+          "rssMiB": 154.9
+        },
+        {
+          "type": "renderer",
+          "pid": 12070,
+          "cpuSeconds": 0,
+          "rssMiB": 28.1
+        },
+        {
+          "type": "renderer",
+          "pid": 12071,
+          "cpuSeconds": 0,
+          "rssMiB": 291
+        },
+        {
+          "type": "renderer",
+          "pid": 12069,
+          "cpuSeconds": 0,
+          "rssMiB": 70.9
+        },
+        {
+          "type": "GPU",
+          "pid": 12064,
+          "cpuSeconds": 0,
+          "rssMiB": 227.1
+        }
+      ],
+      "JSEventListeners": 207,
+      "LayoutCount": 3,
+      "TaskDuration": 5.077305,
+      "JSHeapUsedSize": 10880764
+    }
+  },
+  {
+    "width": 375,
+    "height": 812,
+    "dpr": 2,
+    "engine": "chromium",
+    "version": "158.0.8127.89",
+    "before": {
+      "nodes": 33,
+      "documentElements": 841,
+      "running": 13,
+      "seaRequests": 6,
+      "processes": [
+        {
+          "type": "browser",
+          "pid": 12305,
+          "cpuSeconds": 2.312461,
+          "rssMiB": 150.6
+        },
+        {
+          "type": "renderer",
+          "pid": 12319,
+          "cpuSeconds": 0,
+          "rssMiB": 27.9
+        },
+        {
+          "type": "renderer",
+          "pid": 12320,
+          "cpuSeconds": 0,
+          "rssMiB": 282.9
+        },
+        {
+          "type": "renderer",
+          "pid": 12318,
+          "cpuSeconds": 0,
+          "rssMiB": 70.5
+        },
+        {
+          "type": "GPU",
+          "pid": 12311,
+          "cpuSeconds": 0,
+          "rssMiB": 197.4
+        }
+      ],
+      "JSEventListeners": 207,
+      "LayoutCount": 0,
+      "TaskDuration": 0.046441,
+      "JSHeapUsedSize": 10771408
+    },
+    "resting": {
+      "frames": 3601,
+      "elapsedMs": 60014,
+      "fps": 60,
+      "p95ms": 16.7,
+      "maxMs": 16.8,
+      "over33ms": 0
+    },
+    "after": {
+      "nodes": 33,
+      "documentElements": 841,
+      "running": 13,
+      "seaRequests": 6,
+      "processes": [
+        {
+          "type": "browser",
+          "pid": 12305,
+          "cpuSeconds": 2.502674,
+          "rssMiB": 154.6
+        },
+        {
+          "type": "renderer",
+          "pid": 12319,
+          "cpuSeconds": 0,
+          "rssMiB": 28
+        },
+        {
+          "type": "renderer",
+          "pid": 12320,
+          "cpuSeconds": 0,
+          "rssMiB": 284.2
+        },
+        {
+          "type": "renderer",
+          "pid": 12318,
+          "cpuSeconds": 0,
+          "rssMiB": 71.3
+        },
+        {
+          "type": "GPU",
+          "pid": 12311,
+          "cpuSeconds": 0,
+          "rssMiB": 196.4
+        }
+      ],
+      "JSEventListeners": 207,
+      "LayoutCount": 0,
+      "TaskDuration": 3.179518,
+      "JSHeapUsedSize": 10771984
+    },
+    "scrolling": {
+      "frames": 720,
+      "elapsedMs": 12016,
+      "fps": 59.92,
+      "p95ms": 16.7,
+      "maxMs": 33.4,
+      "over33ms": 0
+    },
+    "offscreen": {
+      "nodes": 33,
+      "documentElements": 841,
+      "running": 0,
+      "seaRequests": 6,
+      "processes": [
+        {
+          "type": "browser",
+          "pid": 12305,
+          "cpuSeconds": 2.572151,
+          "rssMiB": 154.9
+        },
+        {
+          "type": "renderer",
+          "pid": 12319,
+          "cpuSeconds": 0,
+          "rssMiB": 28
+        },
+        {
+          "type": "renderer",
+          "pid": 12320,
+          "cpuSeconds": 0,
+          "rssMiB": 285.3
+        },
+        {
+          "type": "renderer",
+          "pid": 12318,
+          "cpuSeconds": 0,
+          "rssMiB": 71.3
+        },
+        {
+          "type": "GPU",
+          "pid": 12311,
+          "cpuSeconds": 0,
+          "rssMiB": 196.3
+        }
+      ],
+      "JSEventListeners": 207,
+      "LayoutCount": 1,
+      "TaskDuration": 4.710973,
+      "JSHeapUsedSize": 10828516
+    }
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "dpr": 3,
+    "engine": "webkit",
+    "version": "26.6",
+    "before": {
+      "nodes": 33,
+      "documentElements": 826,
+      "running": 13,
+      "seaRequests": 6
+    },
+    "resting": {
+      "frames": 9622,
+      "elapsedMs": 60002,
+      "fps": 160.36,
+      "p95ms": 7,
+      "maxMs": 83,
+      "over33ms": 23
+    },
+    "after": {
+      "nodes": 33,
+      "documentElements": 826,
+      "running": 13,
+      "seaRequests": 6
+    },
+    "scrolling": {
+      "frames": 1652,
+      "elapsedMs": 12001,
+      "fps": 137.66,
+      "p95ms": 9,
+      "maxMs": 110,
+      "over33ms": 9
+    },
+    "offscreen": {
+      "nodes": 33,
+      "documentElements": 826,
+      "running": 0,
+      "seaRequests": 6
+    }
+  }
+]
