@@ -251,7 +251,7 @@ onBeforeUnmount(() => {
             <div ref="townWrapRef" class="sky-town-wrap">
               <span class="town-wake lower" aria-hidden="true"></span>
               <span class="town-wake upper" aria-hidden="true"></span>
-              <TownStage :auto-start="route === '/'" :covered="route === '/' && !!entry" :compact="true" @load-progress="updateEntry" />
+              <TownStage :auto-start="route === '/'" :covered="homeCovered" :compact="true" @load-progress="updateEntry" />
             </div>
 
             <!-- Restrained Editorial Caption Below Town -->
