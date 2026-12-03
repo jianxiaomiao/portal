@@ -1,3 +1,4 @@
+import { registerSeat, registerCloseup } from './register.js';
 import * as T from 'three';
 import {dispose} from './assets.js';
 import {ease,clamp,foldAngle} from './paper.js';
@@ -7,7 +8,7 @@ import {PostalCable} from './post-cable.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const letterRest=V(.01,.055,.15),replyRest=V(.43,.75,.061);
 const slot=V(-1.68,1.31,1.29),windowSeat=V(3.87,1.33,-.98);
-const table=V(-3.11,1.21,.66),postmark=V(2.91,.47,2.88);
+const table=V(-3.11,1.21,.66),postmark=registerSeat(1,.47);
 const wide=[0,0,0,1,0,0],desk=[-2.27,-.18,.32,1.54,-.06,-.04];
 export const postActs=[
  '在一条没有名字的街道上，有间永不关门的邮局。',
@@ -192,7 +193,7 @@ export class PostPassage{
  takeover(){this.manual=true;}
  panorama(){this.manual=true;this.pose=[...wide];}
  skip(){this.age=Math.max(this.age,5);}
- inspectMark(){this.manual=true;if(!this.reduced)this.pose=[3.32,-.87,2.36,2.47,-.035,.24];}
+ inspectMark(){this.manual=true;if(!this.reduced)this.pose=registerCloseup(2.47,.05);}
  receive(sound){this.answered=true;this.session.earn('post-office','letter');sound.answer();}
  finish(sound){this.finished=true;if(!this.alreadyInBook)sound.collect();}
  tick(dt,c,sound){

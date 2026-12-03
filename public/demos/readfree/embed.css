@@ -1,0 +1,45 @@
+.pane-switch { display:none; }
+.chat-panel { container-type:inline-size; }
+.welcome-screen { height:auto; min-height:100%; }
+.welcome-inner { box-sizing:border-box; width:100%; }
+@container (max-width:690px) {
+  .chat-actions-bar { flex-direction:column; align-items:stretch; gap:5px; }
+  .chat-actions-left,.chat-actions-right { gap:5px; flex-wrap:nowrap; white-space:nowrap; overflow-x:auto; scrollbar-width:thin; }
+  .chat-actions-bar .el-radio-group { flex-wrap:nowrap; }
+  .chat-actions-right > * { flex:none; }
+  .chat-input-area { padding:6px 8px!important; }
+  .chat-textarea textarea { min-height:44px!important; height:54px; }
+  .welcome-inner { padding:14px; gap:14px; }
+  .welcome-logo { width:40px; height:40px; }
+}
+@media(max-width:1100px) and (min-width:681px) {
+  .app-container > .el-splitter > .file-tree-container { flex-basis:160px!important; min-width:0; }
+}
+@media(max-width:680px) {
+  .pane-switch { display:flex; height:34px; align-items:center; gap:6px; padding:0 8px; background:var(--el-bg-color); }
+  .pane-switch button { background:transparent; color:var(--el-text-color-primary); border:0; border-radius:5px; padding:4px 12px; cursor:pointer; }
+  .pane-switch [aria-pressed=true] { background:var(--el-fill-color); font-weight:650; }
+  #app .app-container { width:100%; height:calc(100dvh - 34px); padding:4px; }
+  .app-container > .el-splitter { display:block; }
+  .app-container > .el-splitter > .el-splitter-panel { width:100%; height:100%; }
+  .app-container > .el-splitter > .el-splitter-bar,
+  html:not([data-panel=files]) .app-container > .el-splitter > .file-tree-container,
+  html[data-panel=files] .app-container > .el-splitter > .el-splitter-panel:not(.file-tree-container) { display:none; }
+}
+
+/* Reserve distinct tracks for the welcome cards and the composer. */
+.chat-splitter-flex:has(.welcome-screen) { display:grid; grid-template-rows:minmax(0,1fr) clamp(142px,27vh,174px); }
+.chat-splitter-flex:has(.welcome-screen) > .el-splitter-bar { display:none; }
+.chat-splitter-flex:has(.welcome-screen) > .el-splitter-panel { min-height:0; }
+.chat-input-area { box-sizing:border-box; }
+@container (max-width:690px) {
+  .welcome-inner { gap:10px; padding:12px 8px; }
+  .welcome-brand { gap:4px; }
+  .welcome-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .shortcut-card { min-width:0; padding:8px 6px; gap:4px; align-items:flex-start; }
+  .shortcut-icon { font-size:16px; }
+  .shortcut-body { min-width:0; }
+  .shortcut-label { font-size:12px; }
+  .shortcut-desc { font-size:11px; }
+  .welcome-brand .welcome-logo { width:32px; height:32px; }
+}

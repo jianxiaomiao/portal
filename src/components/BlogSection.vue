@@ -1,9 +1,24 @@
 <script setup lang="ts">
 import { vArrive } from '../arrive'
-import { computed, ref, type ObjectDirective } from 'vue'
+import { computed, ref, onMounted, watch, nextTick, type ObjectDirective } from 'vue'
 import { BLOG_POSTS } from '../data/blog'
 import type { ProjectId } from '../config/projects'
 
+const props = defineProps<{ targetSlug?: string }>()
+const stack = ref<HTMLElement>()
+async function locateArticle() {
+  if (!props.targetSlug) return
+  activeTag.value = '全部'
+  await nextTick()
+  const article = stack.value?.querySelector<HTMLElement>(`[data-slug="${props.targetSlug}"]`)
+  const body = article?.closest<HTMLElement>('.ot-drawer-body')
+  if (body && article) {
+    body.scrollTop += article.getBoundingClientRect().top - body.getBoundingClientRect().top
+    article.querySelector<HTMLElement>('h3')?.focus({ preventScroll:true })
+  }
+}
+onMounted(locateArticle)
+watch(() => props.targetSlug, locateArticle)
 const emit = defineEmits<{
   jumpDemo: [id: ProjectId]
 }>()
@@ -69,7 +84,7 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
   <section id="blog" class="pb-section">
     <div v-arrive class="pb-section-head pb-shell">
       <div>
-        <span class="pb-kicker">04 · JOURNAL &amp; NOTES</span>
+        <span class="pb-kicker">02 · JOURNAL &amp; NOTES</span>
         <h2 class="pb-title">个人博客与开发手记</h2>
         <p class="pb-sub">
           以杂志目录的方式整理设计笔记与工程复盘，每篇文章均可一键直达对应软件试玩展馆。
@@ -91,12 +106,12 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
       </div>
     </div>
 
-    <div class="journal-stack">
+    <div ref="stack" class="journal-stack">
       <article
         v-for="(post, index) in filteredPosts"
         :key="post.slug"
         class="blog-row"
-        :data-tag="post.tag"
+        :data-tag="post.tag" :data-slug="post.slug"
         :style="{ '--level': index }"
         v-folder-size
       >
@@ -106,7 +121,7 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
         </div>
         <div class="folder-cover">
           <header class="folder-heading">
-            <h3>{{ post.title }}</h3>
+            <h3 tabindex="-1">{{ post.title }}</h3>
             <button v-if="post.linkedDemo" type="button" class="folder-jump"
                     @click="emit('jumpDemo', post.linkedDemo)">
               试玩关联软件 <span aria-hidden="true">↗</span>
@@ -186,6 +201,7 @@ const vFolderSize: ObjectDirective<HTMLElement> = {
 </template>
 
 <style scoped>
+:global(.ot-drawer-body .blog-row) { position:relative; top:auto; }
 #blog {
   padding-bottom: 0;
 }

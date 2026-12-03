@@ -419,7 +419,7 @@ defineExpose({ reset })
 
 .nx-body-grid {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
+  grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
   gap: 14px;
   flex: 1;
 }
@@ -524,6 +524,10 @@ defineExpose({ reset })
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11.5px;
 }
+.nx-card,.nx-log-panel,.nx-url-input input { min-width:0; }
+.nx-log-line > :last-child,.nx-shot-thumb { overflow-wrap:anywhere; }
+.nx-shot-preview { flex-wrap:wrap; }
+.nx-shot-meta { flex:1 1 145px; }
 .nx-log-line { display: flex; gap: 7px; align-items: baseline; }
 .nx-log-line .t { color: #80b7af; font-size: 10.5px; flex-shrink: 0; }
 .nx-log-line .b { padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 800; flex-shrink: 0; }
@@ -555,9 +559,9 @@ defineExpose({ reset })
 .nx-short-row code { font-weight: 800; color: #247b70; }
 .nx-short-row .target { flex: 1; font-size: 12px; color: #667a72; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-@media (max-width: 860px) {
+@container simulator (max-width: 860px) {
   .nx-shell { grid-template-columns: 1fr; }
   .nx-kpis { grid-template-columns: repeat(2, 1fr); }
-  .nx-body-grid, .nx-app-cards { grid-template-columns: 1fr; }
+  .nx-body-grid, .nx-app-cards { grid-template-columns:minmax(0,1fr); }
 }
 </style>

@@ -1,3 +1,4 @@
+import { registerCloseup } from './register.js';
 import {ease,clamp} from './paper.js';
 
 export const acts=[
@@ -27,7 +28,7 @@ export class FirstPassage{
  panorama(){this.manual=true;this.pose=[...wide];}
  inspectMark(){
    this.manual=true;
-   if(!this.reduced)this.pose=[3.32,-.87,2.36,2.47,-.035,.24];
+   if(!this.reduced)this.pose=registerCloseup(2.47,.05);
  }
  skip(){
    if(this.charge===1)this.echo=6;

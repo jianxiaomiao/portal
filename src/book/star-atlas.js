@@ -1,3 +1,4 @@
+import { registerSeat } from './register.js';
 import * as T from 'three';
 import {halo} from './chapters.js';
 import {clamp,ease} from './paper.js';
@@ -104,7 +105,7 @@ export class StarAtlas{
      const owned=c.available.includes(i);
      const lift=i===4&&!c.preowned?ease(1.42,2.63,c.rise):ease(.25+.11*i,1.70+.11*i,c.rise);
      const u=lift*fade;
-     const origin=V(2.55+i*.36,.51,2.88);
+     const origin=registerSeat(i,.51);
      const pos=s.group.position;
      if(owned){pos.copy(origin).lerp(seats[i],u);pos.y+=Math.sin(Math.PI*u)*(.58+.10*i);}
      else pos.copy(seats[i]);

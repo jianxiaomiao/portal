@@ -257,7 +257,7 @@ onBeforeUnmount(() => {
       <!-- Top-Left Hero Typography + Top-Right Exhibit Selector -->
       <header v-arrive class="darkroom-head">
         <div class="darkroom-copy">
-          <span class="darkroom-kicker">04 · WHIMSICAL PLAYGROUND</span>
+          <span class="darkroom-kicker">03 · WHIMSICAL PLAYGROUND</span>
           <h2 class="darkroom-title ed-serif">奇思妙想实验室</h2>
           <p class="darkroom-sub">
             收留那些「不一定为了求职，但做出来特别开心」的动效玩具、小镇明信片与微交互实验。

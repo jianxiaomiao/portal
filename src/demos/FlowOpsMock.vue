@@ -400,7 +400,7 @@ defineExpose({ reset })
 }
 .fo-kb-item small { color: #6e7f77; font-size: 11.5px; }
 
-@media (max-width: 860px) {
+@container simulator (max-width: 860px) {
   .fo-shell, .fo-main-grid, .fo-kb-grid { grid-template-columns: 1fr; }
 }
 </style>

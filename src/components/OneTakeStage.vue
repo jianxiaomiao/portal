@@ -2,7 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { media } from '../catalog'
 import { PROJECTS, SITE_PROFILE, type ProjectId } from '../config/projects'
-import type { Hotspot } from '../codeville/content'
+import { railStops } from '../codeville/scene/railStops'
+import { buildings, type Place, type Hotspot } from '../codeville/content'
 import type { ModelFormat, TownLoadProgress } from '../codeville/scene/model'
 import type { mountTown } from '../codeville/mount'
 import type { BookController } from '../book/book'
@@ -29,6 +30,11 @@ function finishOpening() {
   enteringHome.value = !props.resume && activeStop.value.id === 'home'
     && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   emit('finished')
+  if (props.resume && trackRef.value) {
+    const track = trackRef.value
+    const p = -track.getBoundingClientRect().top / Math.max(1, track.offsetHeight - window.innerHeight)
+    scrollToStop(STOPS[nearestStop(p)])
+  }
   if (enteringHome.value) titleTimer = setTimeout(() => { enteringHome.value = false }, 1150)
 }
 
@@ -36,8 +42,6 @@ interface StageStop {
   id: string
   label: string
   short: string
-  from: number
-  to: number
   targetP: number
   kicker: string
   title: string
@@ -51,9 +55,7 @@ const STOPS: StageStop[] = [
     id: 'home',
     label: '全镇俯瞰',
     short: '全镇',
-    from: 0.0,
-    to: 0.12,
-    targetP: 0.0,
+    targetP: railStops.home,
     kicker: 'ACT I · DAYLIGHT STUDIO',
     title: 'Codeville.',
   },
@@ -61,9 +63,7 @@ const STOPS: StageStop[] = [
     id: 'NX',
     label: 'Nexus 科技研究所',
     short: 'NX',
-    from: 0.12,
-    to: 0.30,
-    targetP: 0.21,
+    targetP: railStops.NX,
     kicker: '01 / TECH LAB',
     title: 'Nexus.',
     projectId: 'nexus',
@@ -72,9 +72,7 @@ const STOPS: StageStop[] = [
     id: 'FO',
     label: 'FlowOps 调度中心',
     short: 'FO',
-    from: 0.30,
-    to: 0.48,
-    targetP: 0.39,
+    targetP: railStops.FO,
     kicker: '02 / DISPATCH CENTER',
     title: 'FlowOps.',
     projectId: 'flowops',
@@ -83,9 +81,7 @@ const STOPS: StageStop[] = [
     id: 'NC',
     label: 'NewCrisp 通信邮局',
     short: 'NC',
-    from: 0.48,
-    to: 0.65,
-    targetP: 0.57,
+    targetP: railStops.NC,
     kicker: '03 / POST & CHAT',
     title: 'NewCrisp.',
     projectId: 'newcrisp',
@@ -94,9 +90,7 @@ const STOPS: StageStop[] = [
     id: 'ST',
     label: '个人工作室 · 入夜',
     short: '入夜',
-    from: 0.65,
-    to: 0.82,
-    targetP: 0.73,
+    targetP: railStops.ST,
     kicker: '04 / NIGHTFALL',
     title: 'Nightfall.',
     dark: true,
@@ -105,9 +99,7 @@ const STOPS: StageStop[] = [
     id: 'ST-inside',
     label: '工作室室内 · 案头藏书',
     short: '工作室',
-    from: 0.82,
-    to: 1.01,
-    targetP: 0.96,
+    targetP: railStops.inside,
     kicker: '05 / THE STUDIO · 点击室内 ①③④⑤⑥ 探索',
     title: 'Studio.',
     dark: true,
@@ -150,20 +142,46 @@ let townOwner: ReturnType<typeof mountTown> | undefined
 let townMountEl: HTMLElement | undefined
 let bookCtrl: BookController | undefined
 let bookMounting = false
+let bookLoad: Promise<void> | undefined
 let scrollRaf = 0
 let resizeRaf = 0
 let paintObserver: PerformanceObserver | undefined
 let paintDeadline: ReturnType<typeof setTimeout> | undefined
 
-const activeStopIndex = computed(() => {
-  const p = progress.value
-  for (let i = STOPS.length - 1; i >= 0; i--) {
-    if (p >= STOPS[i].from) return i
-  }
-  return 0
-})
+const activeStopIndex = ref(0)
+let requestedStop: number | null = null
+let gestureStart: number | null = null
+let snapTimer: ReturnType<typeof setTimeout> | undefined
+const journalTarget = ref('')
+const pickedPlace = ref<Place | null>(null)
+const roamHint = ref(false)
+let hintTimer: ReturnType<typeof setTimeout> | undefined
+
+function nearestStop(p: number) {
+  return STOPS.reduce((best, stop, i) =>
+    Math.abs(p - stop.targetP) < Math.abs(p - STOPS[best].targetP) ? i : best, 0)
+}
+function syncHud(p: number) {
+  const index = requestedStop ?? nearestStop(p)
+  if (Math.abs(p - STOPS[index].targetP) > .012) return
+  activeStopIndex.value = index
+  if (Math.abs(p - STOPS[index].targetP) < .001) requestedStop = null
+}
+function toggleRoam() {
+  clearTimeout(hintTimer)
+  cancelTour()
+  freeRoam.value = !freeRoam.value
+  pickedPlace.value = null
+  roamHint.value = freeRoam.value
+  if (freeRoam.value) hintTimer = setTimeout(() => { roamHint.value = false }, 2200)
+  else scrollToStop(STOPS[activeStopIndex.value])
+}
 const activeStop = computed(() => STOPS[activeStopIndex.value])
-watch(activeStop, () => { enteringHome.value = false })
+const chapterChanged = ref(false)
+watch(activeStop, () => {
+  enteringHome.value = false
+  chapterChanged.value = true
+})
 const activeTitleChars = computed(() => Array.from(activeStop.value.title))
 const isDarkHud = computed(() => Boolean(activeStop.value.dark))
 
@@ -193,7 +211,12 @@ watch([progress, freeRoam], ([p, roaming]) => {
 })
 
 async function ensureBookMounted() {
-  if (bookCtrl || bookMounting || !bookSlotRef.value) return
+  if (bookLoad) return bookLoad
+  if (bookCtrl || !bookSlotRef.value) return
+  bookLoad = loadBook()
+  return bookLoad
+}
+async function loadBook() {
   bookMounting = true
   try {
     const { mountBook } = await import('../book/book.js')
@@ -212,9 +235,12 @@ async function ensureBookMounted() {
     bookReady.value = true
     syncPlayback()
   } catch (err) {
+    bookCtrl?.dispose()
+    bookCtrl = undefined
     console.error('Failed to mount 3D pop-up book', err)
   } finally {
     bookMounting = false
+    bookLoad = undefined
   }
 }
 
@@ -229,14 +255,19 @@ async function enterBookPortal() {
   await new Promise((r) => setTimeout(r, 720))
   await mountPromise
   if (bookPortal.value !== 'diving') return
+  if (!bookReady.value) {
+    townOwner?.setDiveBook(false)
+    bookPortal.value = 'closed'
+    return
+  }
   // 2. Hand off WebGL cleanly & open the book automatically into Chapter 1
   bookPortal.value = 'open'
   syncPlayback()
   if (bookCtrl) {
     await bookCtrl.setTargetState('cover')
-    await new Promise((r) => setTimeout(r, 320))
+    await new Promise((r) => setTimeout(r, 950))
     if (bookPortal.value === 'open') {
-      void bookCtrl.setTargetState('ch1')
+      if (bookCtrl.getState().targetState === 'cover') void bookCtrl.setTargetState('ch1')
     }
   }
 }
@@ -262,8 +293,10 @@ function handleStudioHotspot(hotspot: Hotspot) {
     void enterBookPortal()
   } else if (hotspot === 'Computer') {
     openAppsDrawer('nexus')
-  } else if (hotspot === 'Books' || hotspot === 'Board') {
-    openDrawer('blog')
+  } else if (hotspot === 'Board') {
+    openJournal('delivery')
+  } else if (hotspot === 'Books') {
+    openJournal()
   } else if (hotspot === 'Frostwick') {
     openDrawer('lab')
   }
@@ -276,7 +309,21 @@ function readScrollProgress() {
   const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight)
   const rect = track.getBoundingClientRect()
   const raw = Math.min(1, Math.max(0, -rect.top / maxScroll))
-  progress.value = raw
+  if (raw !== progress.value && !freeRoam.value && !drawer.value && !isBookOverlayVisible.value) {
+    progress.value = raw
+    if (!townReady.value) activeStopIndex.value = nearestStop(raw)
+    if (requestedStop === null && openingFinished.value && Math.abs(raw - STOPS[activeStopIndex.value].targetP) > .0005) {
+      gestureStart ??= activeStopIndex.value
+      clearTimeout(snapTimer)
+      snapTimer = setTimeout(() => {
+        const nearest = nearestStop(raw)
+        const origin = gestureStart ?? activeStopIndex.value
+        const delta = raw - STOPS[origin].targetP
+        const adjacent = Math.max(0, Math.min(STOPS.length - 1, origin + Math.sign(delta)))
+        scrollToStop(STOPS[nearest === origin && Math.abs(delta) > .006 ? adjacent : nearest])
+      }, 170)
+    }
+  }
   // Silently preload the 5-chapter pop-up book once user passes NewCrisp
   if (raw >= 0.45 && !bookCtrl && !bookMounting) {
     void ensureBookMounted()
@@ -298,59 +345,58 @@ function onScroll() {
   if (!scrollRaf) scrollRaf = requestAnimationFrame(readScrollProgress)
 }
 
-let tourToken = 0
 function cancelTour() {
-  tourToken++
+  clearTimeout(snapTimer)
+  requestedStop = null
 }
 
-function scrollDirectToStop(stop: StageStop) {
+function scrollToStop(stop: StageStop) {
   const track = trackRef.value
-  if (!track || typeof window === 'undefined') return
-  const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight)
-  const top = track.offsetTop + maxScroll * Math.min(0.995, stop.targetP)
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' })
+  if (!track) return
+  clearTimeout(snapTimer)
+  if (freeRoam.value) {
+    freeRoam.value = false
+    pickedPlace.value = null
+    roamHint.value = false
+  }
+  gestureStart = null
+  requestedStop = STOPS.indexOf(stop)
+  progress.value = stop.targetP
+  if (!townReady.value) activeStopIndex.value = requestedStop
+  const top = track.getBoundingClientRect().top + window.scrollY
+    + Math.max(1, track.offsetHeight - window.innerHeight) * stop.targetP
+  window.scrollTo({ top, behavior: 'instant' })
 }
 
-async function scrollToStop(stop: StageStop) {
-  const token = ++tourToken
-  const targetIdx = STOPS.findIndex((s) => s.id === stop.id)
-  const startIdx = activeStopIndex.value
-  const reduced =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-  if (!reduced && targetIdx >= 0 && Math.abs(targetIdx - startIdx) > 1) {
-    const dir = targetIdx > startIdx ? 1 : -1
-    for (let i = startIdx + dir; dir > 0 ? i <= targetIdx : i >= targetIdx; i += dir) {
-      if (token !== tourToken) return
-      scrollDirectToStop(STOPS[i])
-      if (i === targetIdx) break
-      await new Promise((r) => setTimeout(r, 1950))
-    }
-    return
-  }
-
-  scrollDirectToStop(stop)
+function openJournal(target: ProjectId | 'delivery' | undefined = undefined) {
+  journalTarget.value = target === 'newcrisp' || target === 'flowops' || target === 'delivery'
+    ? 'flowops-outbox-and-newcrisp-sync' : ''
+  cancelTour()
+  drawer.value = 'blog'
 }
 
 function openAppsDrawer(projectId?: ProjectId) {
   if (projectId) activeAppId.value = projectId
+  cancelTour()
   drawer.value = 'apps'
 }
 
 function openDrawer(mode: DrawerMode) {
+  cancelTour()
   drawer.value = mode
 }
 
 function closeDrawer() {
   drawer.value = null
+  if (!freeRoam.value) scrollToStop(STOPS[nearestStop(progress.value)])
 }
 
 function onKeyDown(e: KeyboardEvent) {
   if (e.key === 'Escape') {
     if (drawer.value) closeDrawer()
     else if (bookPortal.value === 'open') void exitBookPortal()
+    else if (pickedPlace.value) pickedPlace.value = null
+    else if (freeRoam.value) toggleRoam()
   }
 }
 
@@ -381,6 +427,8 @@ async function startTown() {
       'home',
       true,
       handleStudioHotspot,
+      syncHud,
+      place => { if (freeRoam.value) pickedPlace.value = place },
     )
     townOwner.setScrollProgress(freeRoam.value ? null : progress.value)
     syncPlayback()
@@ -424,6 +472,8 @@ onBeforeUnmount(() => {
   paintObserver?.disconnect()
   paintObserver = undefined
   clearTimeout(paintDeadline)
+  clearTimeout(hintTimer)
+  clearTimeout(snapTimer)
   clearTimeout(titleTimer)
   cancelAnimationFrame(resizeRaf)
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
@@ -440,8 +490,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="trackRef" class="ot-track" :data-stop="activeStop.id" :class="{ drafting: homeOpening && !openingFinished, entering: enteringHome }">
-    <div class="ot-sticky" :class="{ 'is-dark': isDarkHud }">
+  <div ref="trackRef" class="ot-track" :data-stop="activeStop.id" :data-locked="Boolean(drawer || freeRoam || isBookOverlayVisible)" :class="{ drafting: homeOpening && !openingFinished, entering: enteringHome }">
+    <div class="ot-sticky" :inert="Boolean(drawer)" :class="{ 'is-dark': isDarkHud }">
       <!-- Full-Bleed Codeville 3D Town -->
       <div
         class="ot-layer ot-town-layer"
@@ -474,7 +524,7 @@ onBeforeUnmount(() => {
             type="button"
             class="ot-nav-btn accent"
             :aria-pressed="freeRoam"
-            @click="freeRoam = !freeRoam"
+            @click="toggleRoam" :disabled="!townReady"
           >
             {{ freeRoam ? '退出漫游' : '自由漫游' }}
           </button>
@@ -491,9 +541,9 @@ onBeforeUnmount(() => {
       </header>
 
       <!-- Unified Frameless Monumental Typography (Pier Gorelli line-clip + Möbius char stagger) -->
-      <div class="ot-type-stage" :class="{ 'is-dark': isDarkHud, 'is-hidden': isBookOverlayVisible }">
-        <Transition name="ot-type" mode="out-in">
-          <div :key="activeStop.id" class="ot-type-block">
+      <div class="ot-type-stage" :inert="freeRoam || isBookOverlayVisible" :class="{ 'is-dark': isDarkHud, 'is-hidden': freeRoam || isBookOverlayVisible }" >
+
+          <div :key="activeStop.id" class="ot-type-block" :class="{ arriving: chapterChanged }">
             <div class="ot-kicker-wrap">
               <span class="ot-kicker">{{ activeStop.kicker }}</span>
             </div>
@@ -519,8 +569,8 @@ onBeforeUnmount(() => {
                   原位试玩 ↗
                 </button>
                 <span class="ot-inline-sep" aria-hidden="true">/</span>
-                <button type="button" class="ot-inline-link" @click="openDrawer('blog')">
-                  开发手记
+                <button type="button" class="ot-inline-link" @click="openJournal(activeStop.projectId)">
+                  {{ activeStop.projectId === 'nexus' ? '手记目录' : '开发手记' }}
                 </button>
               </template>
               <template v-else-if="activeStop.id === 'ST-inside'">
@@ -532,7 +582,7 @@ onBeforeUnmount(() => {
                   ① 软件控制台
                 </button>
                 <span class="ot-inline-sep" aria-hidden="true">/</span>
-                <button type="button" class="ot-inline-link" @click="openDrawer('blog')">
+                <button type="button" class="ot-inline-link" @click="openJournal(activeStop.projectId)">
                   ③ 开发手记
                 </button>
                 <span class="ot-inline-sep" aria-hidden="true">/</span>
@@ -542,13 +592,13 @@ onBeforeUnmount(() => {
               </template>
             </div>
           </div>
-        </Transition>
+
       </div>
 
       <!-- Minimal Right 1px Progress Rail -->
       <nav
-        class="ot-rail"
-        :class="{ 'is-dark': isDarkHud, 'is-hidden': isBookOverlayVisible }"
+        class="ot-rail" :inert="freeRoam || isBookOverlayVisible"
+        :class="{ 'is-dark': isDarkHud, 'is-hidden': freeRoam || isBookOverlayVisible }"
         aria-label="漫游章节进度"
       >
         <button
@@ -567,10 +617,21 @@ onBeforeUnmount(() => {
         </button>
       </nav>
 
-      <button v-if="homeOpening && openingFinished && !resume && progress < 0.002 && !freeRoam && !drawer && !isBookOverlayVisible"
-        type="button" class="ot-explore-cue" @click="scrollToStop(STOPS[1])">
-        向下探索 <span aria-hidden="true">↓</span>
+      <button v-if="openingFinished && activeStopIndex < STOPS.length - 1 && !freeRoam && !drawer && !isBookOverlayVisible"
+        type="button" class="ot-explore-cue" @click="scrollToStop(STOPS[activeStopIndex + 1])">
+        {{ activeStopIndex + 1 }} / {{ STOPS.length }} · 向下探索 <span aria-hidden="true">↓</span>
       </button>
+      <small v-else-if="openingFinished && !freeRoam && !drawer && !isBookOverlayVisible" class="ot-explore-cue">6 / 6</small>
+      <Transition name="roam-note">
+        <div v-if="freeRoam && (roamHint || pickedPlace)" class="ot-roam-note" role="status">
+          <template v-if="pickedPlace">
+            <strong>{{ pickedPlace === 'hub' ? '中央控制台' : buildings[pickedPlace].name }}</strong>
+            <p>{{ pickedPlace === 'hub' ? '小镇各站的路口在这里交汇。' : buildings[pickedPlace].description }}</p>
+            <button type="button" @click="pickedPlace = null" aria-label="关闭建筑详情">×</button>
+          </template>
+          <template v-else>拖拽旋转 · 滚轮或双指缩放 · 点击建筑</template>
+        </div>
+      </Transition>
 
       <!-- Alice-in-Wonderland Full-Screen 3D Pop-Up Book Theater -->
       <div
@@ -580,7 +641,7 @@ onBeforeUnmount(() => {
           'is-open': isBookOpen,
           'is-exiting': bookPortal === 'exiting',
         }"
-        :aria-hidden="!isBookOpen"
+        :aria-hidden="!isBookOpen" :inert="!isBookOpen"
       >
         <div ref="bookSlotRef" class="ot-book-slot" />
         <button
@@ -616,7 +677,7 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 :class="{ active: drawer === 'blog' }"
-                @click="drawer = 'blog'"
+                @click="openJournal()"
               >
                 02 · 开发手记
               </button>
@@ -642,7 +703,7 @@ onBeforeUnmount(() => {
                 <component :is="demoMap[activeAppId]" ref="demoRef" :key="activeAppId" />
               </AppWindowFrame>
             </template>
-            <BlogSection v-else-if="drawer === 'blog'" @jump-demo="openAppsDrawer" />
+            <BlogSection v-else-if="drawer === 'blog'" :target-slug="journalTarget" @jump-demo="openAppsDrawer" />
             <PlaygroundSection v-else-if="drawer === 'lab'" />
           </div>
         </section>
@@ -883,9 +944,7 @@ onBeforeUnmount(() => {
   transform: scaleX(1);
 }
 
-.ot-nav-btn.accent {
-  color: #b84222;
-}
+
 
 .ot-nav-btn.accent[aria-pressed='true'] {
   color: #d94e2a;
@@ -900,7 +959,7 @@ onBeforeUnmount(() => {
   color: rgba(239, 229, 204, 0.92);
 }
 
-.is-dark .ot-nav-btn.accent {
+.is-dark .ot-nav-btn.accent[aria-pressed='true'] {
   color: #dfc48d;
 }
 
@@ -1034,61 +1093,10 @@ onBeforeUnmount(() => {
   color: #efe5cc;
 }
 
-/* Unmasked Smooth Staggered Character Entrance & Exit */
-.ot-type-enter-active {
-  transition: opacity 280ms ease;
-}
-.ot-type-leave-active {
-  transition: opacity 260ms ease;
-}
-
-.ot-type-enter-active .ot-kicker {
-  transition: opacity 420ms ease, transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.ot-type-enter-from .ot-kicker {
-  opacity: 0;
-  transform: translateY(8px);
-}
-.ot-type-leave-to .ot-kicker {
-  opacity: 0;
-  transform: translateY(-6px);
-}
-
-.ot-type-enter-active .ot-char {
-  transition:
-    transform 620ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 460ms ease;
-  transition-delay: calc(var(--i) * 22ms);
-}
-.ot-type-enter-from .ot-char {
-  opacity: 0;
-  transform: translateY(24px);
-}
-.ot-type-enter-to .ot-char {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.ot-type-leave-active .ot-char {
-  transition:
-    transform 260ms cubic-bezier(0.55, 0, 1, 0.45),
-    opacity 220ms ease;
-  transition-delay: calc(var(--i) * 8ms);
-}
-.ot-type-leave-to .ot-char {
-  opacity: 0;
-  transform: translateY(-18px);
-}
-
-.ot-type-enter-active .ot-inline-actions {
-  transition: opacity 420ms ease 180ms, transform 420ms cubic-bezier(0.16, 1, 0.3, 1) 180ms;
-}
-.ot-type-enter-from .ot-inline-actions {
-  opacity: 0;
-  transform: translateY(10px);
-}
-.ot-type-leave-to .ot-inline-actions {
-  opacity: 0;
+@media (prefers-reduced-motion:no-preference) {
+  .ot-type-block.arriving { --title-rise:10px; }
+  .arriving .ot-char { animation:home-letter 360ms ease-out calc(var(--i) * 10ms) backwards; }
+  .arriving :is(.ot-kicker,.ot-inline-actions) { animation:home-fade 280ms ease-out backwards; }
 }
 
 /* Minimal Right 1px Progress Rail */
@@ -1214,6 +1222,41 @@ onBeforeUnmount(() => {
   color: #10212b;
 }
 
+/* Local backing follows the bounds of each label, leaving the town centre clear. */
+.ot-track:not([data-stop="home"]) { --veil: 247 241 225; }
+.ot-track:not([data-stop="home"]) .is-dark { --veil: 17 32 37; }
+.ot-track:not([data-stop="home"]) :is(.ot-brand,.ot-type-block,.ot-rail)::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  inset:-20px -28px; background:radial-gradient(ellipse at center,rgb(var(--veil) / .94) 0%,rgb(var(--veil) / .78) 41%,transparent 74%);
+}
+.ot-track:not([data-stop="home"]) :is(.ot-brand,.ot-type-block) { position:relative; isolation:isolate; }
+.ot-track:not([data-stop="home"]) .ot-type-block::before {
+  inset:-25% -24% -38% -50%;
+  background:radial-gradient(ellipse at 43% 72%,rgb(var(--veil) / .97) 0 32%,rgb(var(--veil) / .84) 47%,transparent 76%);
+}
+.ot-track:not([data-stop="home"]) .ot-kicker { color:#9c381e; }
+.ot-track:not([data-stop="home"]) .is-dark .ot-kicker { color:#f2cf91; }
+.ot-track:not([data-stop="home"]) .ot-type-block { width:fit-content; max-width:100%; }
+.ot-track:not([data-stop="home"]) .ot-rail-dot.active { color:#8e391f; }
+.ot-track:not([data-stop="home"]) .ot-rail.is-dark .ot-rail-dot.active { color:#f5d8a0; }
+.ot-town-slot:not(.is-roaming) :deep(canvas[data-map]) { touch-action:pan-y!important; }
+.ot-sticky.is-dark .ot-explore-cue { color:#fff1d4; background:#152b34ce; border-radius:14px; padding-inline:9px; }
+.ot-roam-note { position:absolute; z-index:15; bottom:30px; left:50%; transform:translateX(-50%);
+  width:max-content; max-width:calc(100% - 34px); border-radius:12px; padding:10px 17px;
+  color:#252d2d; background:#f5f1e7ef; box-shadow:0 2px 18px #1b282319; font-size:13px; }
+.ot-roam-note:has(strong) { width:min(350px,88%); padding-right:36px; }
+.ot-roam-note p { margin:.3em 0; }.ot-roam-note button { position:absolute;right:7px;top:5px;background:none;border:0;cursor:pointer; }
+.roam-note-enter-active,.roam-note-leave-active { transition:opacity 200ms; }
+.roam-note-enter-from,.roam-note-leave-to { opacity:0; }
+.ot-drawer-body { min-width:0; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#968c78 transparent; }
+.ot-drawer-panel.is-dark .ot-drawer-body { padding:0; scrollbar-color:#807968 transparent; }
+.ot-drawer-panel.is-dark :deep(.darkroom-stage::before) { display:none; }
+@media(max-width:780px) {
+ .ot-drawer-panel .ot-drawer-body { padding:12px; }
+ .ot-drawer-panel .ot-drawer-head { padding:10px;flex-wrap:wrap; }
+ .ot-drawer-panel .ot-drawer-tabs button,.ot-drawer-panel .ot-drawer-close { padding:8px; }
+ .ot-track:not([data-stop="home"]) .ot-explore-cue { bottom:auto; top:62px; }
+}
 /* Right Slide-Out Drawer */
 .ot-drawer-backdrop {
   position: fixed;
@@ -1329,4 +1372,11 @@ onBeforeUnmount(() => {
     display: none;
   }
 }
+</style>
+
+<style>
+html:has(.ed-page[data-route="/"] .ot-track) { scrollbar-width:none; }
+html:has(.ed-page[data-route="/"] .ot-track)::-webkit-scrollbar { display:none; }
+html:has(.ot-track) body { overflow-x:clip; overflow-y:visible; }
+html:has(.ot-track[data-locked="true"]) { overflow:hidden; }
 </style>

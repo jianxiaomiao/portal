@@ -6,8 +6,21 @@
   <title>MeowFree</title>
   <script type="module" crossorigin src="./assets/index-BmsfOyT8.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-44CSSfz8.css">
+  <link rel="stylesheet" href="./embed.css">
 </head>
 <body>
+  <nav class="pane-switch" aria-label="工作区面板">
+    <button type="button" data-panel="files" aria-pressed="false">文件</button>
+    <button type="button" data-panel="work" aria-pressed="true">工作台</button>
+  </nav>
   <div id="app"></div>
+  <script>
+    document.querySelector('.pane-switch').addEventListener('click', event => {
+      const tab = event.target.closest('[data-panel]')
+      if (!tab) return
+      document.documentElement.dataset.panel = tab.dataset.panel
+      for (const button of tab.parentElement.children) button.setAttribute('aria-pressed', String(button === tab))
+    })
+  </script>
 </body>
 </html>

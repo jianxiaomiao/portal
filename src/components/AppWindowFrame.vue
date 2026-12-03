@@ -90,6 +90,7 @@ const expanded = ref(false)
   transform: translateZ(0);
   backface-visibility: hidden;
   contain: layout style;
+  container: simulator / inline-size;
 }
 
 .win-bar {

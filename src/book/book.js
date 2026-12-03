@@ -14,6 +14,7 @@ import {folios} from './story.js';
 import {bend,unbend,bendingSample} from './laminate.js';
 import {Stock} from './stock.js';
 import {ReadingSession,FirstPassage,acts} from './passage.js';
+import { onRegister } from './register.js';
 import {WickMark} from './keepsake.js';
 import {Sound} from './sound.js';
 
@@ -35,12 +36,12 @@ export function parseBookState(state){
   throw new RangeError(`Invalid book state "${state}". Expected 'cover' | 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5' | 'closed'.`);
 }
 
-function createBookMarkup(){
+function createBookMarkup(embedded){
   const shell=document.createElement('div');
   shell.className='unseen-book-root';
   shell.innerHTML=`
 <header><div class="brand"><i aria-hidden="true">✧</i><span data-book-role="brand">不可见之境见闻录</span></div><div class="tools"><button data-book-role="wide" hidden title="恢复全景" aria-label="恢复全景">⌖</button><button data-book-role="skip" hidden title="略过引导" aria-label="略过引导">⇥</button><button data-book-role="audio" aria-pressed="false" title="开启声音" aria-label="开启声音">♬</button><button data-book-role="full" aria-label="全屏" title="全屏">⛶</button></div></header>
-<section class="folio"><div data-book-role="folio">深 海 藏 书 · 卷 一</div><h1 data-book-role="title">不可见之境</h1><em data-book-role="subtitle">The Unseen Realm</em></section>
+<section class="folio"><div data-book-role="folio">深 海 藏 书 · 卷 一</div><${embedded?'h2':'h1'} data-book-role="title">不可见之境</${embedded?'h2':'h1'}><em data-book-role="subtitle">The Unseen Realm</em></section>
 <canvas tabindex="0" data-book-role="stage" aria-label="可操作的三维立体书"></canvas>
 <div class="book-loading" data-book-role="loading" role="status">正在装订书页…</div>
 <footer><div class="narrative"><span class="rule"></span><p data-book-role="story" aria-live="polite">一道石门之后，有一本书，收藏着无人看见的事物。</p><div class="book-hint" data-book-role="hint"></div><div class="book-archive-tools" data-book-role="archive-tools" hidden><button class="bottle-key" data-book-role="archive-key-0">开启曾经的午后</button><button class="bottle-key" data-book-role="archive-key-1">开启独自亮着的窗</button><button class="bottle-key" data-book-role="archive-key-2">开启第一次远航</button><button data-book-role="archive-choose" hidden>回到瓶架</button><button data-book-role="archive-seal" hidden>封存记忆</button></div><div class="book-star-tools" data-book-role="star-tools" hidden><button class="book-scope-key" data-book-role="scope-key" aria-label="调整望远镜，左右键转向，上下键俯仰">调整望远镜</button><button data-book-role="discover">点亮无名星</button><span class="book-star-keys" data-book-role="star-keys" hidden></span><button data-book-role="unthread" hidden>撤销一笔</button><button data-book-role="reread-coda" hidden>重读尾声</button></div><input class="book-time-key" data-book-role="time-key" type="range" min="0" max="100" step="2" value="0" aria-label="时间指针，方向键拨动" hidden><button class="book-post-key" data-book-role="post-key" hidden>寄出金色信件</button><button class="book-mark" data-book-role="mark" hidden>查看页脚的灯芯 ↗</button></div><nav aria-label="阅读操作"><button data-book-role="close" hidden>合书</button><button data-book-role="replay" hidden>重读</button><button data-book-role="prev" hidden aria-label="上一章">←</button><button class="book-next" data-book-role="next">打开绘本 <b>↗</b></button></nav></footer>`;
@@ -82,7 +83,7 @@ export function mountBook(container,options={}){
   let ownedMarkup=false;
   let root=container;
   if(!container.querySelector('[data-book-role="stage"], #stage')){
-    root=createBookMarkup();
+    root=createBookMarkup(embedded);
     container.append(root);
     ownedMarkup=true;
   }
@@ -378,7 +379,7 @@ export function mountBook(container,options={}){
       setHidden('post-key',busy||n!==2);
       setDisabled('post-key',busy||n!==2||!chapters.get(1)?.canPick);
       setDisabled('next',busy||n===5);
-      setHidden('next',n===5||n===6);
+      setHidden('next',n===5||n===6||(n===0&&busy));
       const nextBtn=el('next');if(nextBtn)nextBtn.innerHTML=n?'下一页 <b>→</b>':'打开绘本 <b>↗</b>';
       for(const role of ['close','prev','replay']){setHidden(role,role==='prev'?n<2:n===0||n===6);setDisabled(role,busy);}
       for(const role of ['wide','skip'])setHidden(role,busy||n<1||n>5);
@@ -508,7 +509,7 @@ export function mountBook(container,options={}){
       const local=castPointer(e);
       const c=active();
       const bookHit=raycaster.intersectObject(binding,true)[0];
-      if(stable>=1&&stable<=5&&!busy&&session.keepsakes.size&&bookHit&&bookHit.point.x>2.20&&bookHit.point.x<4.35&&bookHit.point.z>2.70&&bookHit.point.z<3.02)return 'mark';
+      if(stable>=1&&stable<=5&&!busy&&session.keepsakes.size&&bookHit&&onRegister(bookHit.point))return 'mark';
       const edge=bookHit&&bookHit.point.z>1.72&&Math.abs(bookHit.point.x)>3.42;
       const pageEdge=edge?(bookHit.point.x>0&&stable<5?'next':bookHit.point.x<0&&stable>1?'prev':'orbit'):'orbit';
       const observ=observatory();

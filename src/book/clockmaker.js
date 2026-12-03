@@ -1,3 +1,4 @@
+import { registerSeat, registerCloseup } from './register.js';
 import * as T from 'three';
 import {loadModel,dispose} from './assets.js';
 import {clamp,ease,foldAngle} from './paper.js';
@@ -126,7 +127,7 @@ export class Clockmaker{
    const hand=cast.traveler.position.clone().add(V(.22,.63,.12));
    const start=this.n.TimeHand.getWorldPosition(new T.Vector3()).add(V(0,0,.15));
    const p=start.lerp(hand,ease(0,.59,flight));p.y+=Math.sin(Math.PI*ease(0,.59,flight))*.41;
-   p.lerp(V(3.27,.49,2.88),ease(.69,1,flight));p.y+=.24*Math.sin(Math.PI*ease(.69,1,flight));
+   p.lerp(registerSeat(2,.49),ease(.69,1,flight));p.y+=.24*Math.sin(Math.PI*ease(.69,1,flight));
    this.token.position.copy(p);this.token.rotation.set(-ease(.7,1,flight)*Math.PI/2,0,flight*TAU*1.4);
  }
  dispose(){dispose(this.root,this.prints.values());}
@@ -144,7 +145,7 @@ export class ClockPassage{
  }
  takeover(){this.manual=true;}
  panorama(){this.takeover();this.pose=[...wide];}
- inspectMark(){this.takeover();if(!this.reduced)this.pose=[3.27,-.87,2.36,2.45,-.035,.24];}
+ inspectMark(){this.takeover();if(!this.reduced)this.pose=registerCloseup(2.45,0);}
  skip(){this.age=Math.max(this.age,6);}
  tick(dt,c,sound){
    this.age+=dt;if(this.claimed)this.beat+=dt*(this.reduced?2.8:1);

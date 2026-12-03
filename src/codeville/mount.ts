@@ -1,6 +1,6 @@
 import { createApp, h, reactive } from 'vue'
 import type { ModelFormat, TownLoadProgress } from './scene/model'
-import type { Hotspot } from './content'
+import type { Hotspot, Place } from './content'
 import Explore from './App.vue'
 import './style.css'
 
@@ -15,6 +15,8 @@ export function mountTown(
   initialStop: ShowcaseStop = null,
   initialLockControls = false,
   onHotspotPick?: (hotspot: Hotspot) => void,
+  onRailProgress?: (progress: number) => void,
+  onPlacePick?: (place: Place) => void,
 ) {
   const state = reactive({
     compact,
@@ -28,7 +30,7 @@ export function mountTown(
     diveBook: false,
   })
   const app = createApp({
-    render: () => h(Explore, { ...state, onLoadProgress, onHotspotPick }),
+    render: () => h(Explore, { ...state, onLoadProgress, onHotspotPick, onRailProgress, onPlacePick }),
   })
   app.mount(container)
   return {

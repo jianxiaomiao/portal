@@ -1,3 +1,4 @@
+import { registerSeat, registerCloseup } from './register.js';
 import * as T from 'three';
 import {loadModel,dispose} from './assets.js';
 import {ease,clamp,foldAngle} from './paper.js';
@@ -149,7 +150,7 @@ export class MemoryArchive{
    if(!this.crystal.visible)return;
    const seat=V(2.56,1.74,.03),hand=pair.traveler.position.clone().add(V(.22,.65,.11));
    seat.lerp(hand,ease(.18,.64,fly));seat.y+=.56*Math.sin(ease(.18,.64,fly)*Math.PI);
-   seat.lerp(V(3.63,.48,2.88),ease(.72,1,fly));seat.y+=.30*Math.sin(ease(.72,1,fly)*Math.PI);
+   seat.lerp(registerSeat(3,.48),ease(.72,1,fly));seat.y+=.30*Math.sin(ease(.72,1,fly)*Math.PI);
    this.crystal.position.copy(seat);this.crystal.scale.setScalar(.12+.94*ease(0,.18,fly));this.crystal.rotation.set(-.23,fly*5,.22);
  }
  dispose(){dispose(this.root,this.prints.values());}
@@ -166,7 +167,7 @@ export class ArchivePassage{
  takeover(){this.manual=true;}
  panorama(){this.manual=true;this.pose=[...wide];}
  browse(){this.manual=false;this.browsing=true;}
- inspectMark(){this.manual=true;if(!this.reduced)this.pose=[3.42,-.87,2.36,2.42,-.035,.24];}
+ inspectMark(){this.manual=true;if(!this.reduced)this.pose=registerCloseup(2.42,.15);}
  skip(){this.age=Math.max(5,this.age);}
  tick(dt,c,sound){
    this.age+=dt;if(this.claimed)this.beat+=dt*(this.reduced?2.4:1);

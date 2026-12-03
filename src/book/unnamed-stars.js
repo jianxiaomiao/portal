@@ -1,3 +1,4 @@
+import { registerSeat, registerCloseup } from './register.js';
 import * as T from 'three';
 import {loadModel,dispose} from './assets.js';
 import {clamp,ease,foldAngle} from './paper.js';
@@ -110,7 +111,7 @@ export class Observatory{
    this.flight.visible=this.discovered&&!this.preowned&&this.rise<1.42;
    if(this.flight.visible){
      const u=ease(0,.68,this.rise),v=ease(.68,1.42,this.rise);
-     this.flight.position.copy(this.beacon.position).lerp(V(-1.98,1.35,1.16),u).lerp(V(3.99,.54,2.88),v);this.flight.position.y+=.45*Math.sin(Math.PI*v);this.flight.rotation.y=this.rise*2.6;
+     this.flight.position.copy(this.beacon.position).lerp(V(-1.98,1.35,1.16),u).lerp(registerSeat(4,.54),v);this.flight.position.y+=.45*Math.sin(Math.PI*v);this.flight.rotation.y=this.rise*2.6;
    }
    this.atlas.sample(this);
  }
@@ -135,7 +136,7 @@ export class StarPassage{
  }
  takeover(){this.manual=true;}
  panorama(){this.manual=true;this.pose=[...wide];}
- inspectMark(){this.manual=true;if(!this.reduced)this.pose=[3.52,-.87,2.36,2.35,-.035,.24];}
+ inspectMark(){this.manual=true;if(!this.reduced)this.pose=registerCloseup(2.35,.25);}
  skip(){this.c.age=Math.max(this.c.age,6);}
  tick(dt,sound){
    const stanza=this.stanza;

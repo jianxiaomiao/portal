@@ -354,7 +354,7 @@ defineExpose({ reset })
   cursor: pointer;
 }
 
-@media (max-width: 960px) {
+@container simulator (max-width: 960px) {
   .nc-shell { grid-template-columns: 1fr; }
 }
 </style>

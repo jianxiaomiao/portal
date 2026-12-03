@@ -1,3 +1,4 @@
+import { registerSeat } from './register.js';
 import * as T from 'three';
 import {memoryCrystal} from './archive-lights.js';
 import {starMetal} from './star-atlas.js';
@@ -6,6 +7,7 @@ import {ease} from './paper.js';
 export class WickMark{
  constructor(book,scene){
    const register=book.getObjectByName('Register');
+   register.position.copy(registerSeat(2,register.position.y));
    register.traverse(o=>{for(const m of [o.material].flat())if(m?.name==='Wick foil')this.foil=m;});
    const foil=new T.MeshStandardMaterial({color:0xffda98,emissive:0xf5a954,emissiveIntensity:.48});
    this.letter=new T.Group();register.add(this.letter);this.letter.position.set(-.36,.031,0);
@@ -35,7 +37,7 @@ export class WickMark{
    if(!this.wick.visible)return;
    const hand=cast.traveler.position.clone().add(new T.Vector3(.29,.65,.10));
    this.wick.position.copy(cast.ray.position).lerp(hand,ease(0,.36,t));
-   this.wick.position.lerp(new T.Vector3(2.55,.49,2.88),ease(.50,1,t));
+   this.wick.position.lerp(registerSeat(0,.49),ease(.50,1,t));
    this.wick.position.y+=.23*Math.sin(Math.PI*t);this.wick.rotation.z=-.5+t*1.4;
  }
 }

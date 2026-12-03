@@ -11,7 +11,7 @@ import {
   type Place,
   type Hotspot,
 } from './content'
-import { districtNames, type TownView } from './scene/townViews'
+import { districtNames, townViews, type TownView } from './scene/townViews'
 import Icon from './Icon.vue'
 import MapCompass from './MapCompass.vue'
 import SupportChatPanel from './support-chat/SupportChatPanel.vue'
@@ -51,6 +51,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   loadProgress: [progress: TownLoadProgress | null]
   hotspotPick: [hotspot: Hotspot]
+  railProgress: [progress: number]
+  placePick: [place: Place]
 }>()
 // Download progress is byte-based. The remaining milestones are reported by the renderer.
 const stagePercent: Record<LoadStage, number> = {
@@ -388,6 +390,7 @@ async function boot() {
       },
       pick: (id) => {
         if (!props.compact) select(id)
+        else if (id && props.showcaseStop && !props.lockControls) emit('placePick', id)
       },
       hover: (id, x, y) => {
         hover.value = id
@@ -471,7 +474,7 @@ async function boot() {
   }
 }
 function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape' && !props.paused) {
+  if (e.key === 'Escape' && !props.paused && !props.showcaseStop) {
     if (performanceOpen.value) performanceOpen.value = false
     else if (hot.value) hot.value = null
     else select(null)
@@ -527,6 +530,7 @@ async function applyShowcaseStop(stop: ShowcaseStop | undefined) {
 let lastRailInside = false
 function syncRailAtmosphere(clamped: number) {
   if (!town) return
+  emit('railProgress', clamped)
   const nextTheme: 'day' | 'night' = clamped >= 0.64 ? 'night' : 'day'
   if (theme.value !== nextTheme) {
     theme.value = nextTheme
@@ -546,8 +550,16 @@ function applyScrollProgress(p: number | null | undefined) {
     town.rig.setRailListener(undefined)
     town.rig.setScrollProgress(null)
     town.rig.controls.enableZoom = !props.lockControls
+    if (props.showcaseStop && !props.lockControls) {
+      const overview = town.rig.aspect < 1.18 ? townViews.portrait : townViews.home
+      const widest = .59 * Math.max(overview.height, overview.width / town.rig.aspect)
+      town.rig.controls.minZoom = Math.min(1, town.rig.camera.top / widest)
+      town.rig.controls.maxPolarAngle = 1.25
+    }
     return
   }
+  town.rig.controls.minZoom = .12
+  town.rig.controls.maxPolarAngle = 1.49
   town.rig.setRailListener(syncRailAtmosphere)
   town.rig.setScrollProgress(Math.max(0, Math.min(1, p)))
 }
@@ -659,7 +671,7 @@ onBeforeUnmount(() => {
                     : '交互地图'
             }}
           </div>
-          <h1>
+          <component :is="props.compact ? 'h2' : 'h1'">
             {{
               chat
                 ? '一条客服消息'
@@ -669,7 +681,7 @@ onBeforeUnmount(() => {
                     ? '一张工单的旅程'
                     : '小镇漫游'
             }}<span class="title-dot">.</span>
-          </h1>
+          </component>
         </div>
         <div class="heading-note">
           <span class="desktop-hint">拖动旋转 · 滚轮缩放</span
@@ -875,9 +887,9 @@ onBeforeUnmount(() => {
             >
               {{ hover.label }}
             </div>
-            <template v-if="state.inside"
+            <template v-if="state.inside && (!props.showcaseStop || props.lockControls)"
               ><button
-                v-for="p in pins"
+                v-for="p in (props.showcaseStop ? pins.filter(pin => pin.key !== 'Coffee') : pins)"
                 :key="p.key"
                 class="pin"
                 :class="{ active: hot === p.key }"
@@ -1066,7 +1078,7 @@ onBeforeUnmount(() => {
                     </button></template
                   >
                 </div>
-                <template v-if="state.inside"
+                <template v-if="state.inside && (!props.showcaseStop || props.lockControls)"
                   ><h3>室内陈设</h3>
                   <div class="spots">
                     <button

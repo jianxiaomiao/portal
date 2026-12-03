@@ -2,6 +2,7 @@ import { CatmullRomCurve3, OrthographicCamera, Vector3, TOUCH } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { fromBlender, type Layout } from './model'
 import type { Place } from '../content'
+import { railStops } from './railStops'
 import { townViews, type TownView } from './townViews'
 export type View =
   Place | TownView | 'route' | 'exploded' | 'inside' | 'globe' | 'notes-book' | 'vehicle' | 'conveyor' | 'nx-window' | 'chat-link' | 'chat-intake' | 'chat-desk'
@@ -57,7 +58,7 @@ export class CameraRig {
   resize(w: number, h: number) {
     this.aspect = w / Math.max(h, 1)
     const portrait = this.aspect < 1.18
-    if (this.portrait !== portrait && this.view === 'home') {
+    if (this.portrait !== portrait && this.view === 'home' && this.scrollTarget === null && !this.leftRail) {
       this.flight = undefined
       this.entering = false
       this.controls.enabled = true
@@ -66,6 +67,7 @@ export class CameraRig {
       this.setInitial(portrait)
       this.controls.update()
     }
+    if (this.eyeCurve && this.aspect !== this.curveAspect) this.eyeCurve = undefined
     this.portrait = portrait
     this.frustum()
   }
@@ -216,6 +218,9 @@ export class CameraRig {
     if (this.flight) this.flight.time += now - Math.max(pausedAt, this.flight.time)
     this.entryLast = now
   }
+  private curveAspect = 0
+  private leftRail = false
+  private returnPose?: { eye: Vector3; target: Vector3; top: number; time: number }
   private scrollTarget: number | null = null
   private scrollCurrent = 0
   private scrollLast = 0
@@ -224,13 +229,13 @@ export class CameraRig {
   private railShots?: { at: number; width: number; height: number }[]
   private onRailStep?: (p: number) => void
   private showcaseKeys: { at: number; view: View }[] = [
-    { at: 0.0, view: 'home' },
-    { at: 0.18, view: 'NX' },
-    { at: 0.36, view: 'FO' },
-    { at: 0.54, view: 'NC' },
-    { at: 0.72, view: 'ST' },
+    { at: railStops.home, view: 'home' },
+    { at: railStops.NX, view: 'NX' },
+    { at: railStops.FO, view: 'FO' },
+    { at: railStops.NC, view: 'NC' },
+    { at: railStops.ST, view: 'ST' },
     { at: 0.86, view: 'exploded' },
-    { at: 1.0, view: 'inside' },
+    { at: railStops.inside, view: 'inside' },
   ]
   private shotFor(view: View) {
     let target: Vector3, eye: Vector3, width: number, height: number
@@ -261,10 +266,22 @@ export class CameraRig {
       width = 13.9
       height = 10.6
     }
+    if (view === 'NX' || view === 'FO' || view === 'NC') {
+      // Move the subject slightly up and right within the same isometric projection.
+      const forward = target.clone().sub(eye).normalize()
+      const right = forward.clone().cross(this.camera.up).normalize()
+      const up = right.clone().cross(forward)
+      const offset = right.multiplyScalar(this.portrait ? -.28 : -.8).addScaledVector(up, -.48)
+      target.add(offset)
+      eye.add(offset)
+      width = 15.6
+      height = 12.1
+    }
     return { target, eye, width, height }
   }
   private ensureRail() {
     if (this.eyeCurve && this.targetCurve && this.railShots) return
+    this.curveAspect = this.aspect
     const shots = this.showcaseKeys.map((k) => ({ at: k.at, ...this.shotFor(k.view) }))
     this.eyeCurve = new CatmullRomCurve3(shots.map((s) => s.eye), false, 'centripetal', 0.5)
     this.targetCurve = new CatmullRomCurve3(shots.map((s) => s.target), false, 'centripetal', 0.5)
@@ -275,6 +292,8 @@ export class CameraRig {
   }
   setScrollProgress(progress: number | null) {
     if (progress === null) {
+      this.leftRail = this.leftRail || this.scrollTarget !== null
+      this.returnPose = undefined
       this.scrollTarget = null
       this.controls.enabled = true
       this.controls.enableDamping = true
@@ -288,6 +307,11 @@ export class CameraRig {
     if (this.scrollTarget === null) {
       this.scrollCurrent = p
       this.scrollLast = performance.now()
+      if (this.leftRail && !this.reduceMotion.matches) {
+        this.returnPose = { eye: this.camera.position.clone(), target: this.controls.target.clone(),
+          top: this.camera.top / this.camera.zoom, time: this.scrollLast }
+      }
+      this.leftRail = false
       this.applyRailPose(p)
     }
     this.scrollTarget = p
@@ -314,6 +338,15 @@ export class CameraRig {
     this.height = a.height + (b.height - a.height) * smoothT
     this.camera.zoom = 1
     this.frustum()
+    if (this.returnPose) {
+      const t = Math.min(1, (performance.now() - this.returnPose.time) / 620)
+      const eased = t * t * (3 - 2 * t)
+      this.camera.position.lerp(this.returnPose.eye, 1 - eased)
+      this.controls.target.lerp(this.returnPose.target, 1 - eased)
+      this.camera.zoom = this.camera.top / (this.returnPose.top * (1 - eased) + this.camera.top * eased)
+      this.camera.updateProjectionMatrix()
+      if (t === 1) this.returnPose = undefined
+    }
     this.camera.lookAt(this.controls.target)
     this.camera.updateMatrixWorld()
     this.controls.dispatchEvent({ type: 'change' })
