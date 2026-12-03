@@ -22,15 +22,12 @@ const props = defineProps<{ homeOpening?: boolean; resume?: boolean }>()
 const emit = defineEmits<{ loadProgress: [progress: TownLoadProgress | null]; reveal: []; finished: [] }>()
 const openingFinished = ref(false)
 const enteringHome = ref(false)
+let titleTimer: ReturnType<typeof setTimeout> | undefined
 function finishOpening() {
   openingFinished.value = true
   enteringHome.value = true
   emit('finished')
-  // Let the stable poster and existing HUD paint before GLTF parsing and shader compilation.
-  startTimer = setTimeout(() => {
-    enteringHome.value = false
-    void startTown()
-  }, 440)
+  titleTimer = setTimeout(() => { enteringHome.value = false }, 440)
 }
 
 interface StageStop {
@@ -120,7 +117,8 @@ const townSlotRef = ref<HTMLElement | null>(null)
 const bookSlotRef = ref<HTMLElement | null>(null)
 
 const progress = ref(0)
-const townReady = ref(false)
+const townLoad = ref<TownLoadProgress | null>({ percent: 0, label: '正在准备三维小镇' })
+const townReady = computed(() => townLoad.value?.percent === 100)
 const bookReady = ref(false)
 const freeRoam = ref(false)
 const hidden = ref(false)
@@ -151,6 +149,7 @@ let townMountEl: HTMLElement | undefined
 let bookCtrl: BookController | undefined
 let bookMounting = false
 let scrollRaf = 0
+let resizeRaf = 0
 
 const activeStopIndex = computed(() => {
   const p = progress.value
@@ -164,7 +163,8 @@ const activeTitleChars = computed(() => Array.from(activeStop.value.title))
 const isDarkHud = computed(() => Boolean(activeStop.value.dark))
 
 const townPaused = computed(
-  () => hidden.value || Boolean(drawer.value) || bookPortal.value === 'open',
+  () => hidden.value || Boolean(drawer.value) || bookPortal.value === 'open' ||
+    (props.homeOpening && !openingFinished.value),
 )
 const bookSleeping = computed(
   () => hidden.value || Boolean(drawer.value) || bookPortal.value === 'closed',
@@ -278,6 +278,17 @@ function readScrollProgress() {
   }
 }
 
+function onResize() {
+  onScroll()
+  if (!props.homeOpening || openingFinished.value || !townReady.value || hidden.value) return
+  // Render the resized home camera once before parking the canvas behind the ink again.
+  townOwner?.setPaused(false)
+  cancelAnimationFrame(resizeRaf)
+  resizeRaf = requestAnimationFrame(() => {
+    resizeRaf = requestAnimationFrame(syncPlayback)
+  })
+}
+
 function onScroll() {
   if (!scrollRaf) scrollRaf = requestAnimationFrame(readScrollProgress)
 }
@@ -342,8 +353,6 @@ function updateVisibility() {
   hidden.value = document.hidden
 }
 
-let startTimer: ReturnType<typeof setTimeout> | undefined
-let preloadController: AbortController | undefined
 function modelFormat(): ModelFormat {
   return new URLSearchParams(location.search).get('model') === 'meshopt' ? 'meshopt' : 'raw'
 }
@@ -361,7 +370,7 @@ async function startTown() {
       modelFormat(),
       false,
       (p) => {
-        townReady.value = p?.percent === 100
+        townLoad.value = p
         emit('loadProgress', p)
       },
       'home',
@@ -371,6 +380,7 @@ async function startTown() {
     townOwner.setScrollProgress(freeRoam.value ? null : progress.value)
     syncPlayback()
   } catch (err) {
+    townLoad.value = null
     console.error('Failed to mount Codeville town', err)
     emit('loadProgress', null)
   }
@@ -382,27 +392,21 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('wheel', cancelTour, { passive: true })
   window.addEventListener('touchstart', cancelTour, { passive: true })
-  window.addEventListener('resize', onScroll, { passive: true })
+  window.addEventListener('resize', onResize, { passive: true })
   window.addEventListener('keydown', onKeyDown)
   readScrollProgress()
-  if (props.homeOpening) {
-    preloadController = new AbortController()
-    const signal = preloadController.signal
-    void import('../codeville/scene/model').then(m => m.preloadHomeTown(modelFormat(), signal)).catch(() => {})
-  } else {
-    void startTown()
-  }
+  void startTown()
 })
 
 onBeforeUnmount(() => {
-  clearTimeout(startTimer)
-  preloadController?.abort()
+  clearTimeout(titleTimer)
+  cancelAnimationFrame(resizeRaf)
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
   document.removeEventListener('visibilitychange', updateVisibility)
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('wheel', cancelTour)
   window.removeEventListener('touchstart', cancelTour)
-  window.removeEventListener('resize', onScroll)
+  window.removeEventListener('resize', onResize)
   window.removeEventListener('keydown', onKeyDown)
   townOwner?.dispose()
   townMountEl?.remove()
@@ -419,7 +423,7 @@ onBeforeUnmount(() => {
         :class="{ 'is-diving': bookPortal === 'diving' || bookPortal === 'open' }"
       >
         <div ref="townSlotRef" class="ot-town-slot" :class="{ 'is-roaming': freeRoam }">
-          <HomeOpening v-if="homeOpening" :resume="resume" :live="townReady" caption
+          <HomeOpening v-if="homeOpening" :resume="resume" :load="townLoad" caption
             @reveal="emit('reveal')" @finished="finishOpening" />
           <img v-else
             class="ot-poster"

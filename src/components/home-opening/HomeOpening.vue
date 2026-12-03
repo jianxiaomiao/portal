@@ -4,9 +4,10 @@ import wide from './wide.svg?raw'
 import portrait from './portrait.svg?raw'
 import wideClouds from './wide-clouds.webp'
 import portraitClouds from './portrait-clouds.webp'
+import type { TownLoadProgress } from '../../codeville/scene/model'
 import { prepareDrawing, smooth, timing } from './pen'
 
-const props = defineProps<{ resume?: boolean; live?: boolean; caption?: boolean }>()
+const props = defineProps<{ resume?: boolean; load: TownLoadProgress | null; caption?: boolean }>()
 const emit = defineEmits<{ reveal: []; finished: [] }>()
 const art = ref<HTMLElement>()
 const photo = ref<HTMLImageElement>()
@@ -14,18 +15,20 @@ const revealStroke = ref<SVGPathElement>()
 const maskId = 'ink-reveal-' + useId()
 const decoded = ref(false)
 const done = ref(false)
-const phase = ref('draw')
+const phase = ref('prepare')
 const percent = ref(0)
-const short = ref(false)
+const live = computed(() => props.load?.percent === 100)
+const liveReveal = ref(false)
+const preparationLimitMs = 8000
+let preparationTimer: ReturnType<typeof setTimeout> | undefined
 const prefix = import.meta.env.BASE_URL + 'home-opening/'
-const hidden = computed(() => props.live && done.value)
+const hidden = computed(() => live.value && done.value)
 const modes = [{ name: 'wide', svg: wide }, { name: 'portrait', svg: portrait }]
 let stopMeasure: (() => void) | undefined
 let raf = 0
 let disposed = false
 let reduced: MediaQueryList | undefined
-let forceFull = false
-let began = 0
+
 
 async function photoLoaded() {
   const img = photo.value
@@ -34,14 +37,11 @@ async function photoLoaded() {
   try { await img.decode() } catch { return }
   if (disposed || url !== img.currentSrc) return
   decoded.value = true
-  const resource = performance.getEntriesByName(url).at(-1) as PerformanceResourceTiming | undefined
-  // A previously stored body costs zero transfer bytes or just the 304 headers.
-  if (!forceFull && (!began || performance.now() - began < 180) && resource &&
-      resource.transferSize <= 300) short.value = true
 }
 
 function finish() {
   if (done.value || disposed) return
+  clearTimeout(preparationTimer)
   cancelAnimationFrame(raf)
   stopMeasure?.()
   done.value = true
@@ -57,7 +57,6 @@ watch(() => props.resume, skipIfNeeded)
 
 onMounted(() => {
   const root = art.value!
-  forceFull = new URLSearchParams(location.search).get('opening') === 'full'
   reduced = matchMedia('(prefers-reduced-motion: reduce)')
   reduced.addEventListener('change', skipIfNeeded)
   void photoLoaded()
@@ -98,35 +97,58 @@ onMounted(() => {
   observer.observe(drawings[0].svg)
   observer.observe(drawings[1].svg)
   stopMeasure = () => observer.disconnect()
+  const holdAt = Math.max(...drawings.map(({ pen }) => pen.complete))
+  let previous: number | undefined
+  let elapsed = 0
   let revealAt: number | undefined
-  began = performance.now()
   function tick(now: number) {
-    const scale = short.value ? timing.shortScale : 1
-    const ms = (now - began) / scale
+    // Start at the first painted frame. A blocked or background tab must not skip ahead.
+    elapsed += Math.min(64, Math.max(0, now - (previous ?? now)))
+    previous = now
     const pen = drawings[mode].pen
-    const cloudProgress = pen.paint(ms)
-    root.style.setProperty('--cloud-progress', String(cloudProgress))
-    percent.value = Math.min(100, Math.floor(100 * ms / timing.travel))
-    if (ms >= pen.complete) phase.value = 'hold'
-    if (ms >= pen.complete + timing.hold) {
-      // A late or broken first frame leaves a complete drawing underneath the homepage controls.
-      if (!decoded.value && now - began > (pen.complete + timing.hold) * scale + 800) return finish()
-      if (decoded.value) {
-        revealAt ??= now
-        phase.value = 'open'
-        const t = smooth((now - revealAt) / (timing.open * scale))
-        // Keep the first few frames legible as a slit before the two edges sweep out.
-        const width = slitWidth + (fullWidth - slitWidth) * t * t
+    if (phase.value === 'draw') {
+      root.style.setProperty('--cloud-progress', String(pen.paint(elapsed)))
+      percent.value = Math.min(100, Math.floor(100 * elapsed / timing.travel))
+      if (elapsed >= holdAt) {
+        // Finish both sheets so a rotation during the reveal keeps all contours visible.
+        for (const drawing of drawings) drawing.pen.paint(holdAt)
+        phase.value = 'hold'
+      }
+    }
+    if (elapsed >= holdAt + timing.hold) {
+      if (revealAt === undefined) {
+        if (live.value || decoded.value) {
+          liveReveal.value = live.value
+          revealAt = elapsed
+          phase.value = 'open'
+        } else if (elapsed >= holdAt + timing.hold + 800) {
+          return finish()
+        }
+      }
+      if (revealAt !== undefined) {
+        const t = Math.max(0, Math.min(1, (elapsed - revealAt - timing.slit) / timing.open))
+        const width = slitWidth + (fullWidth - slitWidth) * smooth(t)
         revealStroke.value!.setAttribute('stroke-width', String(width))
         if (t === 1) return finish()
       }
     }
     raf = requestAnimationFrame(tick)
   }
-  raf = requestAnimationFrame(tick)
+  function begin() {
+    if (done.value || phase.value !== 'prepare') return
+    clearTimeout(preparationTimer)
+    phase.value = 'draw'
+    raf = requestAnimationFrame(tick)
+  }
+  // Only failure or the bounded fallback bypasses the first rendered WebGL frame.
+  preparationTimer = setTimeout(begin, preparationLimitMs)
+  watch(() => props.load, load => {
+    if (!load || load.percent === 100) begin()
+  }, { immediate: true })
 })
 onBeforeUnmount(() => {
   disposed = true
+  clearTimeout(preparationTimer)
   cancelAnimationFrame(raf)
   stopMeasure?.()
   reduced?.removeEventListener('change', skipIfNeeded)
@@ -134,31 +156,35 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="art" class="home-art" :class="{ done, decoded, hidden }" :data-phase="phase" :data-short="short" aria-hidden="true">
-    <picture class="cloud-wash photo-frame frame">
-      <source media="(aspect-ratio < 59/50)" :srcset="portraitClouds" />
-      <img :src="wideClouds" alt="" />
-    </picture>
-    <div v-for="mode in modes" :key="mode.name" class="sheet frame" :class="mode.name" v-html="mode.svg" />
+  <div ref="art" class="home-art" :class="{ done, decoded, hidden, canvas: liveReveal && live }" :data-phase="phase" aria-hidden="true">
     <svg class="mask-defs" width="0" height="0" aria-hidden="true">
       <defs>
         <mask :id="maskId" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" x="0" y="0" width="1" height="1">
-          <path ref="revealStroke" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" />
+          <rect width="1" height="1" fill="white" />
+          <path ref="revealStroke" fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round" />
         </mask>
       </defs>
     </svg>
-    <div class="color" :style="{ '--seam-mask': `url(#${maskId})` }">
+    <div class="color">
       <picture class="photo-frame frame">
         <source media="(aspect-ratio < 59/50)" :srcset="prefix + 'portrait.webp'" />
         <img ref="photo" :src="prefix + 'wide.webp'" alt="" fetchpriority="high" @load="photoLoaded" @error="decoded = false" />
       </picture>
     </div>
-    <small v-if="caption && !done && phase !== 'open'" class="caption">描绘小镇 <span>{{ percent }}%</span></small>
+    <div class="paper" :style="{ '--seam-mask': `url(#${maskId})` }">
+      <picture class="cloud-wash photo-frame frame">
+        <source media="(aspect-ratio < 59/50)" :srcset="portraitClouds" />
+        <img :src="wideClouds" alt="" />
+      </picture>
+      <div v-for="mode in modes" :key="mode.name" class="sheet frame" :class="mode.name" v-html="mode.svg" />
+    </div>
+    <small v-if="caption && phase === 'prepare'" class="caption">{{ load?.label }}</small>
+    <small v-else-if="caption && !done && phase !== 'open'" class="caption">描绘小镇 <span>{{ percent }}%</span></small>
   </div>
 </template>
 
 <style scoped>
-.home-art { position:absolute; inset:0; z-index:2; overflow:hidden; pointer-events:none; background:#f4f2ec; transition:opacity 360ms ease; }
+.home-art { position:absolute; inset:0; z-index:2; overflow:hidden; pointer-events:none; transition:opacity 360ms ease; }
 .home-art.hidden { opacity:0; visibility:hidden; transition:opacity 360ms ease, visibility 0s 360ms; }
 .frame { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(100%,160svh); aspect-ratio:1440/900; }
 .sheet :deep(svg) { display:block; width:100%; height:100%; overflow:visible; }
@@ -167,8 +193,10 @@ onBeforeUnmount(() => {
 .portrait { display:none; }
 .color { position:absolute; inset:0; overflow:hidden; visibility:hidden; background:#e7e7db; }
 .mask-defs { position:absolute; }
-.decoded[data-phase="open"] .color { visibility:visible; mask:var(--seam-mask); }
-.done.decoded .color { visibility:visible; }
+.paper { position:absolute; inset:0; overflow:hidden; background:#f4f2ec; }
+.decoded:not(.canvas) .color { visibility:visible; }
+.home-art[data-phase="open"]:is(.decoded,.canvas) .paper { mask:var(--seam-mask); }
+.done:is(.decoded,.canvas) .paper { visibility:hidden; }
 /* Bring the photographed cloud shadows through the paper behind the two traveling ink fronts. */
 .cloud-wash {
   --origin:258deg;
@@ -196,7 +224,7 @@ onBeforeUnmount(() => {
  .frame { width:min(100%,94.130435svh); aspect-ratio:780/1688; }
  .photo-frame img { height:139.92891%; }
 }
-@media (scripting:none) { .color { visibility:visible; } }
+@media (scripting:none) { .color { visibility:visible; } .paper { display:none; } }
 @media (prefers-reduced-motion:reduce), (scripting:none) {
  .caption { display:none; }
  .sheet :deep(path) { opacity:1; stroke-dashoffset:0; }

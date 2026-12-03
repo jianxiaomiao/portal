@@ -1,5 +1,5 @@
-// Milliseconds on the first-visit clock. Branches continue after the pen leaves their zone.
-export const timing = { travel: 1950, clouds: 1660, stroke: 490, stagger: 62, hold: 170, open: 760, shortScale: 0.24 }
+// Milliseconds on the shared cold/warm playback clock. Branches continue after the pen leaves their zone.
+export const timing = { travel: 2750, clouds: 2350, stroke: 640, stagger: 75, hold: 420, slit: 220, open: 2600 }
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
 export const smooth = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t) }
 
@@ -28,6 +28,7 @@ export function prepareDrawing(svg: SVGSVGElement) {
   const cloudStart = zones.find(zone => zone.clouds)!.start
   const tip = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
   tip.setAttribute('class', 'pen-tip')
+  tip.style.opacity = '0'
   tip.setAttribute('r', svg.viewBox.baseVal.width > 1000 ? '2.8' : '3.4')
   svg.append(tip)
   return {
