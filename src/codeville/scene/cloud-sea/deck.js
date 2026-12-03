@@ -4,7 +4,7 @@ import {shoreDistance} from './shore.js'
 // Periodic relief, in metres. Each wind-row owns a few broad updrafts and
 // smaller shoulders. Bake once; every view samples the same landscape.
 const side=512, span=544
-function bakeRelief(){
+export function bakeReliefData(){
   const height=new Float32Array(side*side),rgba=new Uint8Array(side*side*4)
   let seed=7983
   const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
@@ -48,6 +48,9 @@ function bakeRelief(){
     rgba[4*id+2]=Math.round((.5+.5*dz/Math.hypot(dz,1))*255)
     rgba[4*id+3]=Math.round(255*(1-T.MathUtils.clamp(blocking*.85,0,.9)))
   }
+  return rgba
+}
+function reliefTexture(rgba){
   const tex=new T.DataTexture(rgba,side,side)
   tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=T.LinearFilter
   tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true
@@ -122,8 +125,8 @@ function radialGrid(){
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setIndex(index);return g
 }
-export function environment(env){
-  const relief=bakeRelief(),bounds=shoreDistance()
+export function environment(env, reliefData){
+  const relief=reliefTexture(reliefData ?? bakeReliefData()),bounds=shoreDistance()
   const u={cloudExposure:{value:1},relief:{value:relief},coast:{value:bounds},night:{value:0},t:{value:0},angleFade:{value:0},heading:{value:new T.Vector2()},inv:{value:new T.Matrix4()},camWorld:{value:new T.Matrix4()}}
   const sky=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3)),new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,
     vertexShader:'varying vec2 screen;void main(){screen=position.xy;gl_Position=vec4(screen,.999,1.);}',

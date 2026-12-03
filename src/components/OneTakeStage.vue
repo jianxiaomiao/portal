@@ -21,6 +21,7 @@ import HomeOpening from './home-opening/HomeOpening.vue'
 const props = defineProps<{ homeOpening?: boolean; resume?: boolean }>()
 const emit = defineEmits<{ loadProgress: [progress: TownLoadProgress | null]; reveal: []; finished: [] }>()
 const openingFinished = ref(false)
+const sceneSettling = ref(false)
 const enteringHome = ref(false)
 let titleTimer: ReturnType<typeof setTimeout> | undefined
 function finishOpening() {
@@ -151,6 +152,8 @@ let bookCtrl: BookController | undefined
 let bookMounting = false
 let scrollRaf = 0
 let resizeRaf = 0
+let paintObserver: PerformanceObserver | undefined
+let paintDeadline: ReturnType<typeof setTimeout> | undefined
 
 const activeStopIndex = computed(() => {
   const p = progress.value
@@ -166,7 +169,7 @@ const isDarkHud = computed(() => Boolean(activeStop.value.dark))
 
 const townPaused = computed(
   () => hidden.value || Boolean(drawer.value) || bookPortal.value === 'open' ||
-    (props.homeOpening && !openingFinished.value),
+    (props.homeOpening && !openingFinished.value && !sceneSettling.value),
 )
 const bookSleeping = computed(
   () => hidden.value || Boolean(drawer.value) || bookPortal.value === 'closed',
@@ -397,10 +400,30 @@ onMounted(() => {
   window.addEventListener('resize', onResize, { passive: true })
   window.addEventListener('keydown', onKeyDown)
   readScrollProgress()
-  void startTown()
+  if (props.homeOpening && !props.resume && window.PerformanceObserver?.supportedEntryTypes.includes('paint')
+    && !performance.getEntriesByName('first-contentful-paint').length) {
+    // Leave the first presentation of the paper and ink free of WebGL context creation.
+    const startAfterPaint = () => {
+      if (!paintObserver) return
+      paintObserver.disconnect()
+      paintObserver = undefined
+      clearTimeout(paintDeadline)
+      void startTown()
+    }
+    paintObserver = new PerformanceObserver(list => {
+      if (list.getEntriesByName('first-contentful-paint').length) startAfterPaint()
+    })
+    paintObserver.observe({ type: 'paint', buffered: true })
+    paintDeadline = setTimeout(startAfterPaint, 250)
+  } else {
+    void startTown()
+  }
 })
 
 onBeforeUnmount(() => {
+  paintObserver?.disconnect()
+  paintObserver = undefined
+  clearTimeout(paintDeadline)
   clearTimeout(titleTimer)
   cancelAnimationFrame(resizeRaf)
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
@@ -425,8 +448,8 @@ onBeforeUnmount(() => {
         :class="{ 'is-diving': bookPortal === 'diving' || bookPortal === 'open' }"
       >
         <div ref="townSlotRef" class="ot-town-slot" :class="{ 'is-roaming': freeRoam }">
-          <HomeOpening v-if="homeOpening" :resume="resume" :load="townLoad" caption
-            @reveal="emit('reveal')" @finished="finishOpening" />
+          <HomeOpening v-if="homeOpening" :resume="resume" :load="townLoad"
+            @settle="sceneSettling = true" @reveal="emit('reveal')" @finished="finishOpening" />
           <img v-else
             class="ot-poster"
             :class="{ 'is-hidden': townReady }"
@@ -543,6 +566,11 @@ onBeforeUnmount(() => {
           <i class="ot-rail-tick" aria-hidden="true" />
         </button>
       </nav>
+
+      <button v-if="homeOpening && openingFinished && !resume && progress < 0.002 && !freeRoam && !drawer && !isBookOverlayVisible"
+        type="button" class="ot-explore-cue" @click="scrollToStop(STOPS[1])">
+        向下探索 <span aria-hidden="true">↓</span>
+      </button>
 
       <!-- Alice-in-Wonderland Full-Screen 3D Pop-Up Book Theater -->
       <div
@@ -716,7 +744,17 @@ onBeforeUnmount(() => {
   .entering .ot-nav-links > :nth-child(2) { animation-delay: 700ms; }
   .entering .ot-nav-links > :nth-child(3) { animation-delay: 740ms; }
   .entering .ot-rail-dot { animation: home-fade 320ms ease-out 680ms backwards; }
+  .entering .ot-explore-cue { animation: home-fade 300ms ease-out 700ms backwards; }
+  .ot-explore-cue span { animation: home-nudge 1100ms ease-in-out 900ms 2; }
 }
+@keyframes home-nudge { 50% { transform: translateY(3px); } }
+.ot-explore-cue {
+  position:absolute; right:clamp(16px,3vw,42px); bottom:clamp(18px,3vh,30px); z-index:10;
+  display:inline-flex; align-items:center; gap:7px; padding:8px 2px;
+  border:0; background:transparent; color:#61584d; cursor:pointer;
+  font:500 11px/1.4 ui-monospace,monospace; letter-spacing:.08em;
+}
+.ot-explore-cue span { color:#ad4b2d; }
 @keyframes home-fade { from { opacity: 0; visibility: hidden; } }
 @keyframes home-title-clip {
   from { clip-path: inset(-40px -40px 0); }

@@ -54,6 +54,14 @@ function field(x,y,z,form) {
   const folds=Math.sin(px*16+py*6)*Math.sin(py*14-pz*6)*Math.cos(pz*13+px*3)
   return d+.0025*folds+.040*noise3(px*4.0+form*3.3,py*4.1+1.2,pz*4.3)
 }
+export function volumeTexture(data) {
+  const volume=new T.Data3DTexture(data,N,N,N)
+  volume.format=T.RGBAFormat
+  volume.minFilter=volume.magFilter=T.LinearFilter
+  volume.unpackAlignment=1
+  volume.needsUpdate=true
+  return volume
+}
 function makeForm(form) {
   const mc=new MarchingCubes(N,undefined,false,false,32000)
   const data=new Uint8Array(N**3*4)
@@ -71,11 +79,7 @@ function makeForm(form) {
     data[4*index+2]=Math.round(127.5*(1+ny/len))
     data[4*index+3]=Math.round(127.5*(1+nz/len))
   }
-  const volume=new T.Data3DTexture(data,N,N,N)
-  volume.format=T.RGBAFormat
-  volume.minFilter=volume.magFilter=T.LinearFilter
-  volume.unpackAlignment=1
-  volume.needsUpdate=true
+  const volume=volumeTexture(data)
   function shell(isolation, surface=mc){
     surface.isolation=isolation
     surface.update()

@@ -8,6 +8,7 @@ import { prepareDigests, type Scenario } from '../journey/story'
 import { MotionDirector } from './motion/director'
 import { prepareWaterway } from './waterway'
 import { CloudSea } from './cloud-sea/index.js'
+import { prepareHomeClouds } from './cloud-sea/prepare-home'
 import { Neighborhood } from './neighborhood'
 import { Atmosphere, type Theme } from './atmosphere'
 import {
@@ -19,6 +20,7 @@ import {
   PlaneGeometry,
   BoxGeometry,
   CanvasTexture,
+  Texture,
   MeshStandardMaterial,
   ShaderMaterial,
   Mesh,
@@ -280,7 +282,8 @@ export class Town {
     this.resizeToCanvas()
     this.events.status()
   }
-  async load(model: ModelFormat) {
+  async load(model: ModelFormat, behindOpening = false) {
+    const cloudData = behindOpening ? prepareHomeClouds(this.stop.signal) : undefined
     this.digests = await prepareDigests()
     const data = await loadTown(model, this.stop.signal, this.events.progress, this.events.stage)
     if (this.closed) {
@@ -294,6 +297,22 @@ export class Town {
     // Let the loading panel paint after ownership transfers to this Town.
     await new Promise(resolve => setTimeout(resolve, 0))
     if (this.closed) return
+    if (behindOpening) {
+      // Upload the GLB atlases before reflection and shadow draws fill the GPU queue.
+      const textures = new Set<Texture>()
+      for (const mesh of data.registry.surfaces) {
+        for (const material of [mesh.material].flat()) {
+          for (const value of Object.values(material)) {
+            if (value instanceof Texture) textures.add(value)
+          }
+        }
+      }
+      for (const texture of textures) {
+        this.renderer.initTexture(texture)
+        await new Promise(resolve => setTimeout(resolve, 0))
+        if (this.closed) return
+      }
+    }
     this.modelFile = data.modelFile
     this.modelCount = 1
     for (const m of data.registry.surfaces) {
@@ -310,6 +329,8 @@ export class Town {
     this.shadow.attach(meshes)
     this.motion.finishShaders()
     this.atmosphere.finish(data.registry)
+    if (behindOpening) await new Promise(resolve => setTimeout(resolve, 0))
+    if (this.closed) return
     const pm = new PMREMGenerator(this.renderer),
       room = new RoomEnvironment()
     try {
@@ -321,15 +342,44 @@ export class Town {
       pm.dispose()
     }
     const cloudStart = performance.now()
-    this.clouds = new CloudSea(this.atmosphere.theme, this.sun.position, meshes, this.renderer)
+    const prepared = await cloudData
+    if (this.closed) return
+    this.clouds = new CloudSea(this.atmosphere.theme, this.sun.position, meshes, this.renderer, prepared)
     this.scene.add(this.clouds.group)
     this.rig = new CameraRig(this.canvas, data.layout)
     this.studio = new Studio(data.layout, data.registry)
     this.mountUnseenRealmCover(data.layout)
     this.resizeToCanvas()
     this.stats.timing.cloudInitMs = performance.now() - cloudStart
+    if (behindOpening) {
+      this.clouds.warmPrograms(this.renderer, this.scene, this.rig.camera)
+      const gl = this.renderer.getContext()
+      const parallel = gl.getExtension('KHR_parallel_shader_compile')
+      const programs = this.renderer.info.programs ?? []
+      gl.flush()
+      do {
+        await new Promise(resolve => setTimeout(resolve, 16))
+        if (this.closed) return
+      } while (parallel && programs.some(p => !gl.getProgramParameter(p.program, parallel.COMPLETION_STATUS_KHR)))
+    }
     const first = performance.now()
     this.shadow.render(this.renderer, this.scene, this.floor)
+    if (behindOpening) {
+      // Let the pen paint while the driver finishes the first shadow maps.
+      const gl = this.renderer.getContext() as WebGL2RenderingContext
+      const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+      gl.flush()
+      if (fence) {
+        try {
+          while (!this.closed && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+            await new Promise(resolve => setTimeout(resolve, 16))
+          }
+        } finally {
+          gl.deleteSync(fence)
+        }
+      }
+      if (this.closed) return
+    }
     this.clouds!.render(this.renderer, this.scene, this.rig.camera)
     const entry = performance
       .getEntriesByName(new URL(assets + this.modelFile, location.href).href)

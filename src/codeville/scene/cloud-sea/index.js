@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { createForms, sculpture, vapor } from './forms.js'
+import { createForms, volumeTexture, sculpture, vapor } from './forms.js'
 import { environment, blendCoast } from './deck.js'
 import { cloudLayout } from './layout.js'
 
@@ -9,6 +9,17 @@ const tiers = [
   { volumes: 3, scale: .85, steps: 30 },
   { volumes: 6, scale: 1, steps: 36 },
 ]
+
+function restoreForm({ volume, skin, low }) {
+  function geometry({ position, normal }) {
+    const shell = new T.BufferGeometry()
+    shell.setAttribute('position', new T.BufferAttribute(position, 3))
+    shell.setAttribute('normal', new T.BufferAttribute(normal, 3))
+    shell.computeBoundingSphere()
+    return shell
+  }
+  return { volume: volumeTexture(volume), skin: geometry(skin), low: geometry(low) }
+}
 
 /** Owned by one Town. The camera, renderer and clock are supplied by the host. */
 export class CloudSea {
@@ -25,15 +36,15 @@ export class CloudSea {
   banks = cloudLayout()
   linked = []
   level = -1
-  constructor(theme, sun, meshes, renderer) {
+  constructor(theme, sun, meshes, renderer, prepared) {
     // HDR retains the town's highlights until the shared final ACES transform.
     if (renderer.extensions.has('EXT_color_buffer_float')) {
       this.opaque.texture.type = T.HalfFloatType
       this.mist.texture.type = T.HalfFloatType
     }
     this.targetNight = Number(theme === 'night')
-    this.state = { night:this.targetNight, clock:0, sunlight:sun.clone().normalize(), forms:createForms() }
-    this.sea = environment(this.state)
+    this.state = { night:this.targetNight, clock:0, sunlight:sun.clone().normalize(), forms:prepared ? prepared.forms.map(restoreForm) : createForms() }
+    this.sea = environment(this.state, prepared?.relief)
     this.state.seaUniforms = this.sea.uniforms
     const {sky,deck,veil} = this.sea
     this.group.name = 'CloudSea'
@@ -78,6 +89,19 @@ export class CloudSea {
     })
   }
   setTheme(theme) { this.targetNight = Number(theme === 'night') }
+  warmPrograms(renderer, scene, camera) {
+    const previous = renderer.getRenderTarget()
+    try {
+      renderer.setRenderTarget(this.opaque)
+      renderer.compile(scene, camera)
+      renderer.setRenderTarget(this.mist)
+      renderer.compile(this.gas, camera)
+      renderer.setRenderTarget(previous)
+      renderer.compile(this.composite, camera)
+    } finally {
+      renderer.setRenderTarget(previous)
+    }
+  }
   step(dt,active) {
     const seconds = Math.min(dt,.08)
     if (active) this.state.clock += seconds

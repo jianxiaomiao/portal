@@ -1,5 +1,5 @@
 // Milliseconds on the shared cold/warm playback clock. Branches continue after the pen leaves their zone.
-export const timing = { travel: 2750, clouds: 2350, stroke: 640, stagger: 75, hold: 420, slit: 220, open: 2600 }
+export const timing = { travel: 2370, clouds: 2100, stroke: 570, stagger: 65, hold: 240, slit: 170, open: 2000 }
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
 export const smooth = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t) }
 

@@ -428,7 +428,7 @@ async function boot() {
     town.setPaused(props.paused)
     town.setTheme(theme.value)
     town.setQuality(quality.value)
-    await town.load(props.model)
+    await town.load(props.model, props.showcaseStop === 'home' && props.lockControls)
     if (seq !== revision) return
     stage.value = 'ready'
     if (manualSelection) town.select(selected.value)
