@@ -1,12 +1,17 @@
 // Milliseconds on the first-visit clock. Branches continue after the pen leaves their zone.
-export const timing = { travel: 1780, stroke: 490, stagger: 62, hold: 170, open: 640, shortScale: 0.24 }
+export const timing = { travel: 1950, clouds: 1660, stroke: 490, stagger: 62, hold: 170, open: 760, shortScale: 0.24 }
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
 export const smooth = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t) }
 
 export function prepareDrawing(svg: SVGSVGElement) {
-  const zones = Array.from(svg.querySelectorAll('g[data-zone]'), group => {
+  const zones = Array.from(svg.querySelectorAll<SVGGElement>('g[data-zone]'), group => {
     const guide = group.querySelector<SVGPathElement>('.guide')!
-    const ink = Array.from(group.querySelectorAll<SVGPathElement>('.ink'))
+    const clouds = group.dataset.zone === 'cloud'
+    const ink = Array.from(group.querySelectorAll<SVGPathElement>('.ink'), (stroke, index) => ({
+      stroke,
+      delay: clouds ? 0 : index * timing.stagger,
+      duration: clouds ? timing.clouds : timing.stroke,
+    }))
     return { guide, ink, length: guide.getTotalLength(), start: 0, span: 0 }
   })
   const weight = zones.reduce((sum, z) => sum + Math.sqrt(z.length), 0)
@@ -16,7 +21,9 @@ export function prepareDrawing(svg: SVGSVGElement) {
     zone.start = cursor
     zone.span = timing.travel * Math.sqrt(zone.length) / weight
     cursor += zone.span
-    complete = Math.max(complete, zone.start + (zone.ink.length - 1) * timing.stagger + timing.stroke)
+    for (const line of zone.ink) {
+      complete = Math.max(complete, zone.start + line.delay + line.duration)
+    }
   }
   const tip = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
   tip.setAttribute('class', 'pen-tip')
@@ -32,8 +39,8 @@ export function prepareDrawing(svg: SVGSVGElement) {
         zone.guide.style.strokeDashoffset = String(1 - part)
         const rest = i === 0 || end ? 0.85 : 0.22
         zone.guide.style.opacity = String(part === 0 ? 0 : 1 - (1 - rest) * smooth((elapsed - zone.span) / 350))
-        for (const [n, stroke] of zone.ink.entries()) {
-          const amount = smooth((elapsed - n * timing.stagger) / timing.stroke)
+        for (const { stroke, delay, duration } of zone.ink) {
+          const amount = smooth((elapsed - delay) / duration)
           stroke.style.strokeDashoffset = String(1 - amount)
           stroke.style.opacity = amount > 0 ? '1' : '0'
         }

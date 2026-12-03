@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none">
+  <g data-zone="pickup">
+    <path class="guide" d="M28 774 C54 776 72 751 88 731 C104 711 124 701 148 704" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
   <g data-zone="cloud">
-    <path class="guide" d="M0 459 C25 439 48 409 71 435 C87 450 95 476 99 506 C125 523 141 546 136 575 C182 575 249 548 297 562" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path class="guide" d="M148 704 C179 708 205 689 224 655 C245 618 265 584 297 562" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path class="ink" data-cloud="outer" d="M148 704 C106 699 70 668 77 631 C41 619 16 581 31 542 C51 500 57 480 44 441 C25 389 47 352 91 343 C77 304 93 262 138 250 C130 208 163 165 218 170 C238 115 319 111 353 132 C374 82 433 70 482 82 C526 43 598 30 659 57 C697 34 745 39 781 59 C834 22 914 39 940 82 C1002 62 1076 84 1095 133 C1158 118 1217 141 1232 193 C1293 187 1344 224 1338 273 C1390 291 1413 345 1388 392 C1423 436 1413 496 1370 521 C1393 563 1370 610 1335 627 C1347 685 1295 732 1251 752" pathLength="1" stroke="#776e61" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <path class="ink" data-cloud="lower" d="M148 704 C165 737 212 755 255 744 C281 779 332 792 379 779 C429 813 479 812 527 795 C582 828 638 836 694 814 C745 839 808 842 852 822 C906 852 976 838 1001 810 C1057 823 1106 809 1133 780 C1178 790 1218 776 1251 752" pathLength="1" stroke="#776e61" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
   </g>
   <g data-zone="quay">
     <path class="guide" d="M297 562 C312 532 329 472 350 420 C379 344 391 265 419 227 C441 196 465 162 486 147" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
@@ -42,10 +47,13 @@
     <path class="ink" d="M401 507 L399 541 Q399 551 412 553 L510 572 Q520 573 524 562 L539 519" pathLength="1" stroke="#534e46" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
   </g>
   <g data-zone="studio">
-    <path class="guide" d="M848 530 C884 490 943 523 969 555 C1002 595 968 634 1011 645 C1032 650 1053 648 1080 648 H1260" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path class="guide" d="M848 530 C885 496 944 526 970 556 C993 585 1041 649 1014 677" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
     <path class="ink" d="M848 530 L860 516 L993 540 L978 555 L965 615 L832 591 Z" pathLength="1" stroke="#534e46" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
     <path class="ink" d="M848 530 L978 555" pathLength="1" stroke="#534e46" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
     <path class="ink" d="M842 595 L842 627 L957 651 L957 616 " pathLength="1" stroke="#534e46" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
     <path class="ink" d="M959 651 L982 608 L982 567" pathLength="1" stroke="#534e46" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g data-zone="handoff">
+    <path class="guide" d="M1014 677 C970 722 841 702 733 674 C600 639 461 605 327 619" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
   </g>
 </svg>

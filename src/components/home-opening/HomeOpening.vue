@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import wide from './wide.svg?raw'
 import portrait from './portrait.svg?raw'
 import { prepareDrawing, smooth, timing } from './pen'
@@ -8,6 +8,8 @@ const props = defineProps<{ resume?: boolean; live?: boolean; caption?: boolean 
 const emit = defineEmits<{ reveal: []; finished: [] }>()
 const art = ref<HTMLElement>()
 const photo = ref<HTMLImageElement>()
+const revealStroke = ref<SVGPathElement>()
+const maskId = 'ink-reveal-' + useId()
 const decoded = ref(false)
 const done = ref(false)
 const phase = ref('draw')
@@ -64,13 +66,29 @@ onMounted(() => {
   }))
   const portraitQuery = matchMedia('(aspect-ratio < 59/50)')
   let mode = 0
-  let seam = 0
+  let fullWidth = 0
+  let slitWidth = 0
   function measure() {
     mode = portraitQuery.matches ? 1 : 0
-    const rect = drawings[mode].svg.getBoundingClientRect()
-    const baseline = mode === 0 ? 648 / 900 : 1020 / 1688
+    const svg = drawings[mode].svg
+    const tail = svg.querySelector<SVGPathElement>('[data-zone="handoff"] .guide')!
+    const frame = svg.getBoundingClientRect()
     const viewport = root.getBoundingClientRect()
-    seam = Math.max(0, Math.min(100, 100 * (rect.top - viewport.top + baseline * rect.height) / viewport.height))
+    if (!frame.width || !viewport.height) return
+    const scale = frame.width / svg.viewBox.baseVal.width
+    const mask = revealStroke.value!
+    // Map the visible pen path into the color layer's unit bounding box.
+    mask.setAttribute('d', tail.getAttribute('d')!)
+    mask.setAttribute('transform', [
+      `translate(${(frame.left - viewport.left) / viewport.width} ${(frame.top - viewport.top) / viewport.height})`,
+      `scale(${scale / viewport.width} ${scale / viewport.height})`,
+    ].join(' '))
+    const mid = tail.getPointAtLength(tail.getTotalLength() / 2)
+    const x = frame.left - viewport.left + scale * mid.x
+    const y = frame.top - viewport.top + scale * mid.y
+    const reach = Math.hypot(Math.max(x, viewport.width - x), Math.max(y, viewport.height - y))
+    fullWidth = 2 * (reach + 2) / scale
+    slitWidth = 4 / scale
   }
   measure()
   const observer = new ResizeObserver(measure)
@@ -94,8 +112,9 @@ onMounted(() => {
         revealAt ??= now
         phase.value = 'open'
         const t = smooth((now - revealAt) / (timing.open * scale))
-        root.style.setProperty('--top-cut', seam * (1 - t) + '%')
-        root.style.setProperty('--bottom-cut', (100 - seam) * (1 - t) + '%')
+        // Keep the first few frames legible as a slit before the two edges sweep out.
+        const width = slitWidth + (fullWidth - slitWidth) * t * t
+        revealStroke.value!.setAttribute('stroke-width', String(width))
         if (t === 1) return finish()
       }
     }
@@ -114,7 +133,14 @@ onBeforeUnmount(() => {
 <template>
   <div ref="art" class="home-art" :class="{ done, decoded, hidden }" :data-phase="phase" :data-short="short" aria-hidden="true">
     <div v-for="mode in modes" :key="mode.name" class="sheet frame" :class="mode.name" v-html="mode.svg" />
-    <div class="color">
+    <svg class="mask-defs" width="0" height="0" aria-hidden="true">
+      <defs>
+        <mask :id="maskId" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" x="0" y="0" width="1" height="1">
+          <path ref="revealStroke" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" />
+        </mask>
+      </defs>
+    </svg>
+    <div class="color" :style="{ '--seam-mask': `url(#${maskId})` }">
       <picture class="photo-frame frame">
         <source media="(aspect-ratio < 59/50)" :srcset="prefix + 'portrait.webp'" />
         <img ref="photo" :src="prefix + 'wide.webp'" alt="" fetchpriority="high" @load="photoLoaded" @error="decoded = false" />
@@ -132,10 +158,11 @@ onBeforeUnmount(() => {
 .sheet :deep(path) { stroke-dasharray:1 1; stroke-dashoffset:1; opacity:0; vector-effect:non-scaling-stroke; }
 .sheet :deep(.pen-tip) { fill:#b85634; }
 .portrait { display:none; }
-.color { position:absolute; inset:0; overflow:hidden; visibility:hidden; clip-path:inset(var(--top-cut,50%) 0 var(--bottom-cut,50%) 0); background:#e7e7db; }
-.decoded .color { visibility:visible; }
+.color { position:absolute; inset:0; overflow:hidden; visibility:hidden; background:#e7e7db; }
+.mask-defs { position:absolute; }
+.decoded[data-phase="open"] .color { visibility:visible; mask:var(--seam-mask); }
+.done.decoded .color { visibility:visible; }
 .photo-frame img { position:absolute; width:166.666667%; height:140%; max-width:none; top:50%; left:50%; transform:translate(-50%,-50%); }
-.done .color { clip-path:none; }
 .done .sheet :deep(path) { opacity:1!important; stroke-dashoffset:0!important; }
 .done .sheet :deep(.guide) { opacity:.28!important; }
 .done .sheet :deep(.pen-tip) { opacity:0!important; }
@@ -149,7 +176,6 @@ onBeforeUnmount(() => {
 }
 @media (scripting:none) { .color { visibility:visible; } }
 @media (prefers-reduced-motion:reduce), (scripting:none) {
- .color { clip-path:none; }
  .caption { display:none; }
  .sheet :deep(path) { opacity:1; stroke-dashoffset:0; }
  .home-art.hidden { transition:none; }
