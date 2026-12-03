@@ -16,8 +16,22 @@ import FlowOpsMock from '../demos/FlowOpsMock.vue'
 import NewCrispMock from '../demos/NewCrispMock.vue'
 import BookhouseMock from '../demos/BookhouseMock.vue'
 import ReadFreeMock from '../demos/ReadFreeMock.vue'
+import HomeOpening from './home-opening/HomeOpening.vue'
 
-const emit = defineEmits<{ loadProgress: [progress: TownLoadProgress | null] }>()
+const props = defineProps<{ homeOpening?: boolean; resume?: boolean }>()
+const emit = defineEmits<{ loadProgress: [progress: TownLoadProgress | null]; reveal: []; finished: [] }>()
+const openingFinished = ref(false)
+const enteringHome = ref(false)
+function finishOpening() {
+  openingFinished.value = true
+  enteringHome.value = true
+  emit('finished')
+  // Let the stable poster and existing HUD paint before GLTF parsing and shader compilation.
+  startTimer = setTimeout(() => {
+    enteringHome.value = false
+    void startTown()
+  }, 440)
+}
 
 interface StageStop {
   id: string
@@ -328,23 +342,26 @@ function updateVisibility() {
   hidden.value = document.hidden
 }
 
+let startTimer: ReturnType<typeof setTimeout> | undefined
+let preloadController: AbortController | undefined
+function modelFormat(): ModelFormat {
+  return new URLSearchParams(location.search).get('model') === 'meshopt' ? 'meshopt' : 'raw'
+}
 async function startTown() {
   if (townOwner || !townSlotRef.value) return
   try {
     const { mountTown: loadTown } = await import('../codeville/mount')
     if (!townSlotRef.value) return
-    const format: ModelFormat =
-      new URLSearchParams(location.search).get('model') === 'meshopt' ? 'meshopt' : 'raw'
     townMountEl = document.createElement('div')
     townMountEl.className = 'cv-root'
     townSlotRef.value.append(townMountEl)
     townOwner = loadTown(
       townMountEl,
       true,
-      format,
+      modelFormat(),
       false,
       (p) => {
-        if (p?.percent === 100) townReady.value = true
+        townReady.value = p?.percent === 100
         emit('loadProgress', p)
       },
       'home',
@@ -368,10 +385,18 @@ onMounted(() => {
   window.addEventListener('resize', onScroll, { passive: true })
   window.addEventListener('keydown', onKeyDown)
   readScrollProgress()
-  void startTown()
+  if (props.homeOpening) {
+    preloadController = new AbortController()
+    const signal = preloadController.signal
+    void import('../codeville/scene/model').then(m => m.preloadHomeTown(modelFormat(), signal)).catch(() => {})
+  } else {
+    void startTown()
+  }
 })
 
 onBeforeUnmount(() => {
+  clearTimeout(startTimer)
+  preloadController?.abort()
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
   document.removeEventListener('visibilitychange', updateVisibility)
   window.removeEventListener('scroll', onScroll)
@@ -386,7 +411,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="trackRef" class="ot-track" :data-stop="activeStop.id">
+  <div ref="trackRef" class="ot-track" :data-stop="activeStop.id" :class="{ drafting: homeOpening && !openingFinished, entering: enteringHome }">
     <div class="ot-sticky" :class="{ 'is-dark': isDarkHud }">
       <!-- Full-Bleed Codeville 3D Town -->
       <div
@@ -394,7 +419,9 @@ onBeforeUnmount(() => {
         :class="{ 'is-diving': bookPortal === 'diving' || bookPortal === 'open' }"
       >
         <div ref="townSlotRef" class="ot-town-slot" :class="{ 'is-roaming': freeRoam }">
-          <img
+          <HomeOpening v-if="homeOpening" :resume="resume" :live="townReady" caption
+            @reveal="emit('reveal')" @finished="finishOpening" />
+          <img v-else
             class="ot-poster"
             :class="{ 'is-hidden': townReady }"
             :src="media('day.jpg')"
@@ -653,6 +680,18 @@ onBeforeUnmount(() => {
 
 .ot-poster.is-hidden {
   opacity: 0;
+}
+
+/* Keep the existing HUD in place while the registered first frame opens. */
+.drafting .ot-nav, .drafting .ot-rail, .drafting .ot-type-stage { opacity:0; }
+@media (scripting: none) {
+  .drafting .ot-nav, .drafting .ot-rail, .drafting .ot-type-stage { opacity:1; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ot-track.entering .ot-type-stage { transition-delay:100ms; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ot-track.entering :is(.ot-nav, .ot-rail, .ot-type-stage) { transition:none; }
 }
 
 /* Minimal Awwwards Frameless Top Bar */

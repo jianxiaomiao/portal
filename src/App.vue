@@ -14,7 +14,6 @@ const entry = ref<TownLoadProgress | null>({ percent: 0, label: '正在启动三
 const lifting = ref(false)
 const mounted = ref(false)
 const resumingHome = ref(false)
-const homeLoadFailed = ref(false)
 
 function rememberReadingPosition() {
   history.replaceState({ ...history.state, townScrollY: window.scrollY }, '')
@@ -47,11 +46,7 @@ function revealPage() {
 }
 const homeCovered = computed(() => props.route === '/' && !!entry.value && !lifting.value)
 function updateEntry(progress: TownLoadProgress | null) {
-  if (!entry.value) return
-  if (props.route === '/' && progress === null) {
-    homeLoadFailed.value = true
-    return
-  }
+  if (!entry.value || (props.route === '/' && !progress)) return
   entry.value = progress
 }
 </script>
@@ -59,8 +54,8 @@ function updateEntry(progress: TownLoadProgress | null) {
 <template>
   <div class="ed-page" :data-route="route">
     <PagePreloader
-      v-if="entry && (route === '/' || route === '/explore/')"
-      :load="entry" :curtain="route === '/'" :resume="resumingHome" :failed="homeLoadFailed"
+      v-if="entry && route === '/explore/'"
+      :load="entry"
       @reveal="revealPage" @finished="entry = null"
     />
     <!-- Dedicated /explore/ Full 3D Route -->
@@ -79,7 +74,8 @@ function updateEntry(progress: TownLoadProgress | null) {
 
     <!-- Main One-Take Spatial Journey Home (Codeville 4 Buildings -> Studio Book -> 5-Chapter Pop-Up Book) -->
     <div v-else :class="{ 'home-covered': homeCovered }" :inert="mounted && route === '/' && !!entry">
-      <OneTakeStage @load-progress="updateEntry" />
+      <OneTakeStage :home-opening="route === '/'" :resume="resumingHome"
+        @load-progress="updateEntry" @reveal="revealPage" @finished="entry = null" />
     </div>
   </div>
 </template>

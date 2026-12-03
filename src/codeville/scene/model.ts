@@ -123,6 +123,25 @@ function modelCacheKey(file: string): string {
   return `https://codeville.local/${__TOWN_DIR__}/${file}`
 }
 
+// The home drawing can download bytes before spending a frame on WebGL or GLTF parsing.
+// Keep the configured regional routing and the loader's versioned persistent cache authoritative.
+export async function preloadHomeTown(format: ModelFormat, signal: AbortSignal) {
+  if (mirrorAssets) return
+  const file = format === 'meshopt' ? 'Town.meshopt.glb' : 'Town.glb'
+  const cache = await openModelCache()
+  for (const name of [file, 'layout.json']) {
+    if (await cache?.match(modelCacheKey(name))) continue
+    if (signal.aborted) return
+    const hint = document.createElement('link')
+    hint.rel = 'preload'
+    hint.as = 'fetch'
+    hint.crossOrigin = 'anonymous'
+    hint.href = assets + name
+    document.head.append(hint)
+    signal.addEventListener('abort', () => hint.remove(), { once: true })
+  }
+}
+
 async function readCachedTown(cache: Cache, modelFile: string) {
   const [model, layout] = await Promise.all([
     cache.match(modelCacheKey(modelFile)),
