@@ -5,7 +5,7 @@ import portrait from './portrait.svg?raw'
 import wideClouds from './wide-clouds.webp'
 import portraitClouds from './portrait-clouds.webp'
 import type { TownLoadProgress } from '../../codeville/scene/model'
-import { prepareDrawing, smooth, timing } from './pen'
+import { coverRadius, prepareDrawing, smooth, timing } from './pen'
 
 const props = defineProps<{ resume?: boolean; load: TownLoadProgress | null; caption?: boolean }>()
 const emit = defineEmits<{ reveal: []; finished: [] }>()
@@ -62,8 +62,9 @@ onMounted(() => {
   void photoLoaded()
   skipIfNeeded()
   if (done.value) return
-  const drawings = Array.from(root.querySelectorAll<SVGSVGElement>('.sheet svg'), svg => ({
-    svg, pen: prepareDrawing(svg),
+  const overlays = root.querySelectorAll<SVGSVGElement>('.trace-layer svg')
+  const drawings = Array.from(root.querySelectorAll<SVGSVGElement>('.sheet svg'), (svg, index) => ({
+    svg, pen: prepareDrawing(svg, overlays[index]),
   }))
   const portraitQuery = matchMedia('(aspect-ratio < 59/50)')
   let mode = 0
@@ -71,25 +72,23 @@ onMounted(() => {
   let slitWidth = 0
   function measure() {
     mode = portraitQuery.matches ? 1 : 0
-    const svg = drawings[mode].svg
-    const tail = svg.querySelector<SVGPathElement>('[data-zone="handoff"] .guide')!
+    const { svg, pen } = drawings[mode]
     const frame = svg.getBoundingClientRect()
     const viewport = root.getBoundingClientRect()
     if (!frame.width || !viewport.height) return
     const scale = frame.width / svg.viewBox.baseVal.width
     const mask = revealStroke.value!
     // Map the visible pen path into the color layer's unit bounding box.
-    mask.setAttribute('d', tail.getAttribute('d')!)
+    const view = new DOMRect((viewport.left - frame.left) / scale, (viewport.top - frame.top) / scale,
+      viewport.width / scale, viewport.height / scale)
+    const trace = pen.fit(view.left, view.right, scale)
+    mask.setAttribute('d', trace.getAttribute('d')!)
     mask.setAttribute('transform', [
       `translate(${(frame.left - viewport.left) / viewport.width} ${(frame.top - viewport.top) / viewport.height})`,
       `scale(${scale / viewport.width} ${scale / viewport.height})`,
     ].join(' '))
-    const mid = tail.getPointAtLength(tail.getTotalLength() / 2)
-    const x = frame.left - viewport.left + scale * mid.x
-    const y = frame.top - viewport.top + scale * mid.y
-    const reach = Math.hypot(Math.max(x, viewport.width - x), Math.max(y, viewport.height - y))
-    fullWidth = 2 * (reach + 2) / scale
-    slitWidth = 4 / scale
+    fullWidth = 2 * coverRadius(trace, view)
+    slitWidth = 6 / scale
   }
   measure()
   const observer = new ResizeObserver(measure)
@@ -129,6 +128,7 @@ onMounted(() => {
         const t = Math.max(0, Math.min(1, (elapsed - revealAt - timing.slit) / timing.open))
         const width = slitWidth + (fullWidth - slitWidth) * smooth(t)
         revealStroke.value!.setAttribute('stroke-width', String(width))
+        root.style.setProperty('--trace-opacity', String(1 - smooth((t - 0.86) / 0.14)))
         if (t === 1) return finish()
       }
     }
@@ -178,6 +178,12 @@ onBeforeUnmount(() => {
       </picture>
       <div v-for="mode in modes" :key="mode.name" class="sheet frame" :class="mode.name" v-html="mode.svg" />
     </div>
+    <div v-for="mode in modes" :key="mode.name" class="trace-layer frame" :class="mode.name">
+      <svg fill="none">
+        <path pathLength="1" stroke="#b85634" stroke-linecap="round" stroke-linejoin="round" />
+        <circle fill="#b85634" />
+      </svg>
+    </div>
     <small v-if="caption && phase === 'prepare'" class="caption">{{ load?.label }}</small>
     <small v-else-if="caption && !done && phase !== 'open'" class="caption">描绘小镇 <span>{{ percent }}%</span></small>
   </div>
@@ -189,7 +195,12 @@ onBeforeUnmount(() => {
 .frame { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(100%,160svh); aspect-ratio:1440/900; }
 .sheet :deep(svg) { display:block; width:100%; height:100%; overflow:visible; }
 .sheet :deep(path) { stroke-dasharray:1 1; stroke-dashoffset:1; opacity:0; vector-effect:non-scaling-stroke; }
-.sheet :deep(.pen-tip) { fill:#b85634; }
+.sheet :deep(.guide) { display:none; }
+.trace-layer { z-index:1; opacity:var(--trace-opacity,1); }
+.trace-layer svg { display:block; width:100%; height:100%; overflow:visible; }
+.trace-layer path { opacity:0; stroke-dasharray:1 1; stroke-dashoffset:1; filter:drop-shadow(0 0 0.6px #fff8e9); }
+.trace-layer circle { opacity:0; }
+.done .trace-layer { visibility:hidden; }
 .portrait { display:none; }
 .color { position:absolute; inset:0; overflow:hidden; visibility:hidden; background:#e7e7db; }
 .mask-defs { position:absolute; }
@@ -213,8 +224,6 @@ onBeforeUnmount(() => {
 .done .cloud-wash { --cloud-progress:1; }
 .photo-frame img { position:absolute; width:166.666667%; height:140%; max-width:none; top:50%; left:50%; transform:translate(-50%,-50%); }
 .done .sheet :deep(path) { opacity:1!important; stroke-dashoffset:0!important; }
-.done .sheet :deep(.guide) { opacity:.28!important; }
-.done .sheet :deep(.pen-tip) { opacity:0!important; }
 .caption { position:absolute; left:clamp(20px,3vw,46px); bottom:clamp(20px,3.4vh,36px); color:#655b50; font:500 12px/1.2 ui-monospace,monospace; letter-spacing:.075em; }
 .caption span { color:#a34c2d; font-variant-numeric:tabular-nums; }
 @media (aspect-ratio < 59/50) {

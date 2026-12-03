@@ -24,7 +24,7 @@
     </mask>
   </defs>
   <g data-zone="pickup">
-    <path class="guide" d="M10 1360 C27 1342 57 1326 84 1301 Q104 1283 116 1273" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path class="guide" d="M0 1360 C27 1360 57 1326 84 1301 Q104 1283 116 1273" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
   </g>
   <g data-zone="cloud">
     <path class="guide" d="M116 1273 C123 1229 88 1184 72 1140 C40 1053 37 971 47 905 C63 820 25 743 55 675 Q66 641 88 603" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
@@ -32,7 +32,7 @@
     <path class="ink" data-cloud="lower" mask="url(#cloud-banks-portrait)" d="M116 1273 C137 1291 144 1332 126 1356 Q118 1368 101 1377 C134 1391 177 1362 204 1337 C235 1307 273 1335 303 1319 C342 1293 386 1326 434 1320 C476 1315 493 1282 509 1241 C526 1206 546 1196 568 1210 Q585 1219 596 1237 C602 1209 620 1193 641 1195 Q660 1195 675 1216" pathLength="1" stroke="#778285" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" />
   </g>
   <g data-zone="quay">
-    <path class="guide" d="M88 603 C131 609 207 602 268 599 Q280 577 264 544" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path class="guide" d="M88 603 C142 579 204 577 268 599 Q280 577 264 544" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
     <path class="ink" d="M82 611 L266 602 " pathLength="1" stroke="#534e46" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
     <path class="ink" d="M296 599 L373 596" pathLength="1" stroke="#534e46" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
     <path class="ink" d="M271 602 L263 536 L286 533 L297 600 Z" pathLength="1" stroke="#534e46" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
@@ -77,6 +77,6 @@
     <path class="ink" d="M198 1018 L200 1049 L294 1041 L296 1010" pathLength="1" stroke="#534e46" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
   </g>
   <g data-zone="handoff">
-    <path class="guide" d="M193 1050 C224 1072 297 1081 351 1076 C425 1069 497 1039 583 1043" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path class="guide" d="M193 1050 C224 1072 297 1081 351 1076 C425 1069 497 1039 583 1043 C657 1047 716 1071 780 1071" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
   </g>
 </svg>
