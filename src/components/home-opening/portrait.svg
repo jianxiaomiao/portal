@@ -1,11 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 1688" fill="none">
+  <defs>
+    <radialGradient id="cloud-falloff-portrait">
+      <stop offset="0" stop-color="white" stop-opacity=".90" />
+      <stop offset=".48" stop-color="white" stop-opacity=".69" />
+      <stop offset="1" stop-color="white" stop-opacity="0" />
+    </radialGradient>
+    <mask id="cloud-banks-portrait" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%" fill="url(#cloud-falloff-portrait)">
+      <ellipse cx="88" cy="1237" rx="71" ry="118" />
+      <ellipse cx="58" cy="1002" rx="39" ry="101" />
+      <ellipse cx="66" cy="684" rx="61" ry="108" />
+      <ellipse cx="66" cy="395" rx="78" ry="85" />
+      <ellipse cx="113" cy="151" rx="77" ry="119" />
+      <ellipse cx="308" cy="144" rx="70" ry="90" />
+      <ellipse cx="441" cy="263" rx="132" ry="65" />
+      <ellipse cx="663" cy="382" rx="112" ry="66" />
+      <ellipse cx="739" cy="501" rx="65" ry="106" />
+      <ellipse cx="701" cy="605" rx="83" ry="93" />
+      <ellipse cx="719" cy="802" rx="39" ry="96" />
+      <ellipse cx="135" cy="1314" rx="63" ry="71" />
+      <ellipse cx="309" cy="1316" rx="102" ry="45" />
+      <ellipse cx="530" cy="1243" rx="77" ry="75" />
+      <ellipse cx="641" cy="1211" rx="60" ry="50" />
+    </mask>
+  </defs>
   <g data-zone="pickup">
-    <path class="guide" d="M16 1246 C32 1240 37 1216 48 1199 C58 1182 72 1174 87 1174" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path class="guide" d="M10 1360 C27 1342 57 1326 84 1301 Q104 1283 116 1273" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
   </g>
   <g data-zone="cloud">
-    <path class="guide" d="M87 1174 C134 1172 80 1100 67 1033 C53 948 52 879 52 781 C52 704 59 635 88 603" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
-    <path class="ink" data-cloud="outer" d="M87 1174 C46 1165 33 1135 44 1104 C19 1084 17 1054 27 1029 C6 997 10 963 22 939 C5 905 10 871 20 849 C6 819 11 785 21 762 C8 726 16 685 33 664 C16 625 29 586 53 565 C42 528 64 496 99 490 C115 452 151 447 177 453 C205 414 249 410 279 427 C318 394 359 400 388 423 C429 392 471 403 492 431 C538 407 584 426 600 459 C642 452 681 479 688 515 C727 523 747 557 735 593 C765 626 761 674 745 694 C770 738 763 770 752 791 C770 826 762 862 749 886 C768 923 759 957 743 980 C758 1019 749 1048 731 1070 C747 1120 718 1172 674 1192" pathLength="1" stroke="#776e61" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
-    <path class="ink" data-cloud="lower" d="M87 1174 C106 1205 141 1216 171 1206 C196 1239 239 1243 270 1231 C308 1258 354 1258 389 1242 C432 1266 475 1258 502 1238 C545 1249 580 1234 600 1212 C631 1218 655 1207 674 1192" pathLength="1" stroke="#776e61" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <path class="guide" d="M116 1273 C123 1229 88 1184 72 1140 C40 1053 37 971 47 905 C63 820 25 743 55 675 Q66 641 88 603" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path class="ink" data-cloud="outer" mask="url(#cloud-banks-portrait)" d="M116 1273 C117 1235 107 1196 82 1172 C63 1157 41 1169 27 1188 C18 1177 9 1162 2 1148 C-4 1076 43 1081 65 1066 C43 1004 44 947 51 894 C86 877 95 845 79 798 C64 755 45 721 55 685 C68 654 94 631 86 588 C82 564 66 546 55 533 C27 510 7 514 2 487 C40 480 85 454 93 415 C101 380 79 364 58 373 C47 377 39 387 30 392 C53 361 92 365 87 351 C78 333 53 337 39 345 C8 321 12 256 56 236 C49 187 106 127 170 92 C166 76 164 45 174 7 C235 -1 293 31 306 86 C338 103 357 152 334 195 C314 221 280 217 257 211 C287 240 334 226 366 250 C418 278 500 289 543 246 C569 225 593 209 615 215 C675 233 730 293 719 340 C710 367 686 382 648 383 C688 371 742 383 774 403 C755 443 722 488 740 548 C746 567 752 583 755 596 C729 548 683 536 659 575 C641 595 652 622 662 648 C681 685 731 691 748 664 C757 711 745 754 720 787 C699 821 729 878 749 901 C779 946 773 1010 746 1058 C719 1107 662 1115 653 1161 Q651 1188 675 1216" pathLength="1" stroke="#778285" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" />
+    <path class="ink" data-cloud="lower" mask="url(#cloud-banks-portrait)" d="M116 1273 C137 1291 144 1332 126 1356 Q118 1368 101 1377 C134 1391 177 1362 204 1337 C235 1307 273 1335 303 1319 C342 1293 386 1326 434 1320 C476 1315 493 1282 509 1241 C526 1206 546 1196 568 1210 Q585 1219 596 1237 C602 1209 620 1193 641 1195 Q660 1195 675 1216" pathLength="1" stroke="#778285" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" />
   </g>
   <g data-zone="quay">
     <path class="guide" d="M88 603 C131 609 207 602 268 599 Q280 577 264 544" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />

@@ -2,6 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import wide from './wide.svg?raw'
 import portrait from './portrait.svg?raw'
+import wideClouds from './wide-clouds.webp'
+import portraitClouds from './portrait-clouds.webp'
 import { prepareDrawing, smooth, timing } from './pen'
 
 const props = defineProps<{ resume?: boolean; live?: boolean; caption?: boolean }>()
@@ -102,7 +104,8 @@ onMounted(() => {
     const scale = short.value ? timing.shortScale : 1
     const ms = (now - began) / scale
     const pen = drawings[mode].pen
-    pen.paint(ms)
+    const cloudProgress = pen.paint(ms)
+    root.style.setProperty('--cloud-progress', String(cloudProgress))
     percent.value = Math.min(100, Math.floor(100 * ms / timing.travel))
     if (ms >= pen.complete) phase.value = 'hold'
     if (ms >= pen.complete + timing.hold) {
@@ -132,6 +135,10 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="art" class="home-art" :class="{ done, decoded, hidden }" :data-phase="phase" :data-short="short" aria-hidden="true">
+    <picture class="cloud-wash photo-frame frame">
+      <source media="(aspect-ratio < 59/50)" :srcset="portraitClouds" />
+      <img :src="wideClouds" alt="" />
+    </picture>
     <div v-for="mode in modes" :key="mode.name" class="sheet frame" :class="mode.name" v-html="mode.svg" />
     <svg class="mask-defs" width="0" height="0" aria-hidden="true">
       <defs>
@@ -162,6 +169,20 @@ onBeforeUnmount(() => {
 .mask-defs { position:absolute; }
 .decoded[data-phase="open"] .color { visibility:visible; mask:var(--seam-mask); }
 .done.decoded .color { visibility:visible; }
+/* Bring the photographed cloud shadows through the paper behind the two traveling ink fronts. */
+.cloud-wash {
+  --origin:258deg;
+  --outer-sweep:223deg;
+  --lower-sweep:137deg;
+  --outer:calc(var(--cloud-progress, 0) * var(--outer-sweep));
+  --lower:calc(360deg - var(--cloud-progress, 0) * var(--lower-sweep));
+  opacity:clamp(0, calc(var(--cloud-progress, 0) * 5), 1);
+}
+.cloud-wash img {
+  mask-image:conic-gradient(from var(--origin), black 0deg var(--outer), transparent calc(var(--outer) + 18deg) 360deg),
+    conic-gradient(from var(--origin), transparent 0deg calc(var(--lower) - 18deg), black var(--lower) 360deg);
+}
+.done .cloud-wash { --cloud-progress:1; }
 .photo-frame img { position:absolute; width:166.666667%; height:140%; max-width:none; top:50%; left:50%; transform:translate(-50%,-50%); }
 .done .sheet :deep(path) { opacity:1!important; stroke-dashoffset:0!important; }
 .done .sheet :deep(.guide) { opacity:.28!important; }
@@ -169,6 +190,7 @@ onBeforeUnmount(() => {
 .caption { position:absolute; left:clamp(20px,3vw,46px); bottom:clamp(20px,3.4vh,36px); color:#655b50; font:500 12px/1.2 ui-monospace,monospace; letter-spacing:.075em; }
 .caption span { color:#a34c2d; font-variant-numeric:tabular-nums; }
 @media (aspect-ratio < 59/50) {
+ .cloud-wash { --origin:213deg; --outer-sweep:290deg; --lower-sweep:70deg; }
  .wide { display:none; }
  .portrait { display:block; }
  .frame { width:min(100%,94.130435svh); aspect-ratio:780/1688; }

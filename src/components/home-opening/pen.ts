@@ -12,7 +12,7 @@ export function prepareDrawing(svg: SVGSVGElement) {
       delay: clouds ? 0 : index * timing.stagger,
       duration: clouds ? timing.clouds : timing.stroke,
     }))
-    return { guide, ink, length: guide.getTotalLength(), start: 0, span: 0 }
+    return { clouds, guide, ink, length: guide.getTotalLength(), start: 0, span: 0 }
   })
   const weight = zones.reduce((sum, z) => sum + Math.sqrt(z.length), 0)
   let cursor = 0
@@ -25,6 +25,7 @@ export function prepareDrawing(svg: SVGSVGElement) {
       complete = Math.max(complete, zone.start + line.delay + line.duration)
     }
   }
+  const cloudStart = zones.find(zone => zone.clouds)!.start
   const tip = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
   tip.setAttribute('class', 'pen-tip')
   tip.setAttribute('r', svg.viewBox.baseVal.width > 1000 ? '2.8' : '3.4')
@@ -51,6 +52,7 @@ export function prepareDrawing(svg: SVGSVGElement) {
         }
       }
       tip.style.opacity = String(1 - smooth((ms - timing.travel) / 180))
+      return smooth((ms - cloudStart) / timing.clouds)
     },
   }
 }

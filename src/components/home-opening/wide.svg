@@ -1,11 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none">
+  <defs>
+    <radialGradient id="cloud-falloff-wide">
+      <stop offset="0" stop-color="white" stop-opacity=".90" />
+      <stop offset=".48" stop-color="white" stop-opacity=".69" />
+      <stop offset="1" stop-color="white" stop-opacity="0" />
+    </radialGradient>
+    <mask id="cloud-banks-wide" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%" fill="url(#cloud-falloff-wide)">
+      <ellipse cx="96" cy="507" rx="147" ry="121" />
+      <ellipse cx="119" cy="246" rx="133" ry="56" />
+      <ellipse cx="160" cy="133" rx="88" ry="96" />
+      <ellipse cx="542" cy="50" rx="100" ry="70" />
+      <ellipse cx="694" cy="64" rx="100" ry="44" />
+      <ellipse cx="941" cy="39" rx="64" ry="75" />
+      <ellipse cx="1373" cy="346" rx="94" ry="120" />
+      <ellipse cx="1262" cy="530" rx="66" ry="133" />
+      <ellipse cx="278" cy="556" rx="89" ry="48" />
+      <ellipse cx="455" cy="634" rx="125" ry="46" />
+      <ellipse cx="891" cy="815" rx="94" ry="102" />
+      <ellipse cx="1089" cy="830" rx="124" ry="92" />
+      <ellipse cx="1216" cy="753" rx="87" ry="63" />
+    </mask>
+  </defs>
   <g data-zone="pickup">
-    <path class="guide" d="M28 774 C54 776 72 751 88 731 C104 711 124 701 148 704" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path class="guide" d="M20 654 C55 659 116 623 135 573" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
   </g>
   <g data-zone="cloud">
-    <path class="guide" d="M148 704 C179 708 205 689 224 655 C245 618 265 584 297 562" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
-    <path class="ink" data-cloud="outer" d="M148 704 C106 699 70 668 77 631 C41 619 16 581 31 542 C51 500 57 480 44 441 C25 389 47 352 91 343 C77 304 93 262 138 250 C130 208 163 165 218 170 C238 115 319 111 353 132 C374 82 433 70 482 82 C526 43 598 30 659 57 C697 34 745 39 781 59 C834 22 914 39 940 82 C1002 62 1076 84 1095 133 C1158 118 1217 141 1232 193 C1293 187 1344 224 1338 273 C1390 291 1413 345 1388 392 C1423 436 1413 496 1370 521 C1393 563 1370 610 1335 627 C1347 685 1295 732 1251 752" pathLength="1" stroke="#776e61" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
-    <path class="ink" data-cloud="lower" d="M148 704 C165 737 212 755 255 744 C281 779 332 792 379 779 C429 813 479 812 527 795 C582 828 638 836 694 814 C745 839 808 842 852 822 C906 852 976 838 1001 810 C1057 823 1106 809 1133 780 C1178 790 1218 776 1251 752" pathLength="1" stroke="#776e61" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <path class="guide" d="M135 573 C165 573 198 549 232 546 C255 543 279 553 297 562" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path class="ink" data-cloud="outer" mask="url(#cloud-banks-wide)" d="M135 573 C142 546 125 517 99 505 C97 474 85 436 61 426 C40 417 15 431 2 454 C-8 407 -8 245 1 206 C47 213 124 234 158 258 C160 269 166 283 176 296 C171 243 127 206 144 151 C151 123 171 90 206 70 C209 36 232 10 257 2 C350 -2 448 1 537 33 C523 47 507 69 496 99 C513 50 550 27 600 20 C653 12 685 52 698 93 C747 86 790 51 814 6 C874 -8 924 -1 952 20 C980 72 941 117 907 137 C997 172 1118 171 1184 135 C1248 102 1244 45 1319 14 C1365 -3 1404 5 1414 25 C1403 62 1412 100 1434 123 C1450 174 1444 265 1414 308 C1429 376 1371 435 1302 465 C1263 483 1246 509 1258 549 C1251 589 1233 630 1206 657 C1167 686 1128 697 1105 706 C1149 694 1226 700 1261 750 C1269 761 1274 777 1274 788" pathLength="1" stroke="#778285" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" />
+    <path class="ink" data-cloud="lower" mask="url(#cloud-banks-wide)" d="M135 573 C157 562 182 540 211 536 C232 533 267 543 280 558 C307 565 326 588 344 599 C409 638 500 640 555 658 C611 672 650 680 671 698 C706 724 785 727 833 749 C889 775 914 815 915 859 C923 892 985 902 1036 878 C1042 839 1076 804 1116 804 C1128 804 1141 807 1151 816 C1149 777 1163 744 1189 731 C1210 719 1234 725 1251 742 C1267 758 1274 779 1274 788" pathLength="1" stroke="#778285" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" />
   </g>
   <g data-zone="quay">
     <path class="guide" d="M297 562 C312 532 329 472 350 420 C379 344 391 265 419 227 C441 196 465 162 486 147" pathLength="1" stroke="#b85634" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
