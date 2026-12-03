@@ -6,11 +6,16 @@ import type { TrialScene, TrialResponse } from '../../codeville/scene/trial'
 import PostalCard from './PostalCard.vue'
 import DispatchCard from './DispatchCard.vue'
 import ExposureCard from './ExposureCard.vue'
+import BlogSection from '../BlogSection.vue'
+import PlaygroundSection from '../PlaygroundSection.vue'
 import StudioCard from './StudioCard.vue'
 
 const props = defineProps<{
   id?: ProjectId
   open: boolean
+  archive: 'blog' | 'lab' | null
+  targetSlug: string
+  showSections: boolean
   index: boolean
   settled: boolean
   fallback: boolean
@@ -18,11 +23,15 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   open: [id: ProjectId]
+  index: []
   close: []
   journal: [id?: ProjectId]
   lab: []
 }>()
 const info = computed(() => props.id && trials[props.id])
+const expanded = computed(
+  () => props.open || props.index || Boolean(props.archive),
+)
 const project = computed(() => PROJECTS.find((p) => p.id === props.id))
 const wrap = ref<HTMLElement>(),
   card = ref<HTMLElement>(),
@@ -36,15 +45,25 @@ const blocked = ref(false),
   travel = ref<number | null>(null)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let raf = 0
+const tracking = computed(() =>
+  Boolean(
+    info.value &&
+    props.settled &&
+    !props.archive &&
+    !props.index &&
+    !props.fallback,
+  ),
+)
 function position() {
-  raf = requestAnimationFrame(position)
+  if (tracking.value) raf = requestAnimationFrame(position)
   const root = wrap.value
   const point =
     info.value &&
+    !props.archive &&
     !props.fallback &&
     props.settled &&
     props.scene()?.locate(info.value.anchor)
-  if (!root || !point || props.index) {
+  if (!root || !point || props.index || props.archive) {
     line.value = ''
     dot.value = undefined
     tip.value = undefined
@@ -91,17 +110,27 @@ function position() {
     tip.value = { x: at.x, y: at.y }
   } else tip.value = undefined
 }
+watch(tracking, (enabled) => {
+  cancelAnimationFrame(raf)
+  if (enabled) position()
+  else {
+    line.value = ''
+    dot.value = undefined
+    tip.value = undefined
+  }
+})
 onMounted(() => {
-  position()
+  if (tracking.value) position()
   focusCard()
 })
 onBeforeUnmount(() => cancelAnimationFrame(raf))
 async function focusCard() {
   await nextTick()
-  if (props.open || props.index) card.value?.focus({ preventScroll: true })
+  if (expanded.value && !(props.archive === 'blog' && props.targetSlug))
+    card.value?.focus({ preventScroll: true })
 }
 watch(
-  () => [props.open, props.index, props.id],
+  () => [props.open, props.index, props.id, props.archive],
   () => {
     blocked.value = false
     travel.value = null
@@ -115,8 +144,9 @@ function trap(e: KeyboardEvent) {
       'button:not(:disabled),a[href],input,select,textarea',
     ),
   ]
-  const first = items[0],
-    last = items.at(-1)
+  const visible = items.filter((item) => item.getClientRects().length)
+  const first = visible[0],
+    last = visible.at(-1)
   if (
     e.shiftKey &&
     (document.activeElement === first || document.activeElement === card.value)
@@ -134,9 +164,13 @@ function respond(effect: TrialResponse, fraction: number) {
 </script>
 
 <template>
-  <div ref="wrap" class="trial-layer" :class="{ expanded: open || index }">
-    <div v-if="open || index" class="trial-dismiss" @click="emit('close')" />
-    <svg v-if="info && !index" class="trial-wire" aria-hidden="true">
+  <div ref="wrap" class="trial-layer" :class="{ expanded }">
+    <div v-if="expanded" class="trial-dismiss" @click="emit('close')" />
+    <svg
+      v-if="info && !index && !archive"
+      class="trial-wire"
+      aria-hidden="true"
+    >
       <path
         ref="path"
         :d="line"
@@ -149,7 +183,7 @@ function respond(effect: TrialResponse, fraction: number) {
       <circle v-if="tip" class="signal-tip" :cx="tip.x" :cy="tip.y" r="4" />
     </svg>
     <button
-      v-if="info && !open && !index && settled"
+      v-if="info && !expanded && settled"
       ref="tag"
       class="trial-label"
       :style="[tagPosition, { visibility: dot ? 'visible' : 'hidden' }]"
@@ -159,21 +193,58 @@ function respond(effect: TrialResponse, fraction: number) {
     </button>
     <Transition name="paper-fold">
       <section
-        v-if="index || (open && info)"
+        v-if="expanded"
         ref="card"
         tabindex="-1"
         role="dialog"
         aria-modal="true"
         aria-labelledby="trial-title"
         class="trial-card"
-        :class="index ? 'directory' : id"
+        :class="archive || (index ? 'directory' : id)"
+        :data-edge-dismiss="open"
         @keydown="trap"
       >
         <div class="paper-head">
-          <span>{{ index ? 'CV / FIELD INDEX' : info?.english }}</span>
-          <button aria-label="收起试玩" @click="emit('close')">×</button>
+          <nav
+            v-if="showSections || index || archive"
+            class="section-switch"
+            aria-label="小镇索引栏目"
+          >
+            <button
+              :aria-current="!archive ? 'page' : undefined"
+              @click="emit('index')"
+            >
+              软件试玩
+            </button>
+            <button
+              :aria-current="archive === 'blog' ? 'page' : undefined"
+              @click="emit('journal')"
+            >
+              开发手记
+            </button>
+            <button
+              :aria-current="archive === 'lab' ? 'page' : undefined"
+              @click="emit('lab')"
+            >
+              暗房实验
+            </button>
+          </nav>
+          <span v-else>{{ info?.english }}</span>
+          <button
+            :aria-label="archive ? '收起档案' : '收起试玩'"
+            @click="emit('close')"
+          >
+            ×
+          </button>
         </div>
-        <template v-if="index">
+        <BlogSection
+          v-if="archive === 'blog'"
+          :target-slug="targetSlug"
+          @jump-demo="emit('open', $event)"
+          @town="emit('close')"
+        />
+        <PlaygroundSection v-else-if="archive === 'lab'" />
+        <template v-else-if="index">
           <h2 id="trial-title">小镇索引</h2>
           <div class="file-list">
             <button
@@ -186,10 +257,6 @@ function respond(effect: TrialResponse, fraction: number) {
               <i>{{ trials[item.id].title }} ↗</i>
             </button>
           </div>
-          <footer>
-            <button @click="emit('journal')">开发手记 ↗</button>
-            <button @click="emit('lab')">暗房实验 ↗</button>
-          </footer>
         </template>
         <template v-else-if="info && project && id">
           <header class="paper-title">

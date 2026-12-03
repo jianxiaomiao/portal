@@ -1,37 +1,33 @@
 <script setup lang="ts">
-import { vArrive } from '../arrive'
-import { computed, ref, onMounted, watch, nextTick, type ObjectDirective } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { BLOG_POSTS } from '../data/blog'
-import type { ProjectId } from '../config/projects'
+import { PROJECTS, type ProjectId } from '../config/projects'
 
 const props = defineProps<{ targetSlug?: string }>()
-const stack = ref<HTMLElement>()
-async function locateArticle() {
-  if (!props.targetSlug) return
-  activeTag.value = '全部'
-  await nextTick()
-  const article = stack.value?.querySelector<HTMLElement>(`[data-slug="${props.targetSlug}"]`)
-  const body = article?.closest<HTMLElement>('.ot-drawer-body')
-  if (body && article) {
-    body.scrollTop += article.getBoundingClientRect().top - body.getBoundingClientRect().top
-    article.querySelector<HTMLElement>('h3')?.focus({ preventScroll:true })
-  }
-}
-onMounted(locateArticle)
-watch(() => props.targetSlug, locateArticle)
-const emit = defineEmits<{
-  jumpDemo: [id: ProjectId]
-}>()
-
-const tags = ['全部', '动效与视觉', 'AI Agent', '三维与渲染', '系统设计'] as const
-const activeTag = ref<(typeof tags)[number]>('全部')
-
-const filteredPosts = computed(() =>
-  activeTag.value === '全部'
-    ? BLOG_POSTS
-    : BLOG_POSTS.filter((p) => p.tag === activeTag.value),
+const emit = defineEmits<{ jumpDemo: [id: ProjectId]; town: [] }>()
+const page = ref(0)
+const post = computed(() => BLOG_POSTS[page.value])
+const sheet = ref<HTMLElement>()
+const names = BLOG_POSTS.map((p) =>
+  p.tag === '系统设计'
+    ? '可靠投递'
+    : (PROJECTS.find((project) => project.id === p.linkedDemo)?.name ??
+      'Codeville'),
 )
 
+async function turn(index: number, focus = true) {
+  page.value = index
+  await nextTick()
+  if (!sheet.value) return
+  sheet.value.scrollTop = 0
+  if (focus) sheet.value.querySelector('h3')?.focus({ preventScroll: true })
+}
+function locate() {
+  const index = BLOG_POSTS.findIndex((p) => p.slug === props.targetSlug)
+  void turn(Math.max(0, index), index >= 0)
+}
+onMounted(locate)
+watch(() => props.targetSlug, locate)
 // Highlight inline technical tokens (CSS vars, APIs, code keywords) safely without v-html
 const CODE_TOKEN_RE =
   /(--[a-z0-9-]+|inset 0 1px 0|Transactional Outbox|AntV X6|Electron 33|shedScenery|slowFrames|slowSeconds|Milvus|MCP|Three\.js|class|blur|far|seq|ACK)/g
@@ -61,512 +57,209 @@ function parseRichText(text: string): TextSegment[] {
 function formatIndex(n: number) {
   return String(n + 1).padStart(2, '0')
 }
-
-// A tall folder scrolls to its last line before it sticks beneath the next one.
-let folderObserver: ResizeObserver | undefined
-const vFolderSize: ObjectDirective<HTMLElement> = {
-  mounted(el) {
-    if (typeof ResizeObserver === 'undefined') return
-    folderObserver ??= new ResizeObserver(entries => {
-      for (const entry of entries) {
-        const folder = entry.target as HTMLElement
-        const height = entry.borderBoxSize?.[0]?.blockSize ?? folder.getBoundingClientRect().height
-        folder.style.setProperty('--folder-height', height + 'px')
-      }
-    })
-    folderObserver.observe(el)
-  },
-  unmounted(el) { folderObserver?.unobserve(el) },
-}
 </script>
-
 <template>
-  <section id="blog" class="pb-section">
-    <div v-arrive class="pb-section-head pb-shell">
-      <div>
-        <span class="pb-kicker">02 · JOURNAL &amp; NOTES</span>
-        <h2 class="pb-title">个人博客与开发手记</h2>
-        <p class="pb-sub">
-          以杂志目录的方式整理设计笔记与工程复盘，每篇文章均可一键直达对应软件试玩展馆。
-        </p>
-      </div>
-
-      <div class="blog-tags" role="group" aria-label="博客分类">
-        <button
-          v-for="t in tags"
-          :key="t"
-          type="button"
-          class="blog-tag-btn"
-          :class="{ active: activeTag === t }"
-          :aria-pressed="activeTag === t"
-          @click="activeTag = t"
-        >
-          {{ t }}
-        </button>
-      </div>
+  <header class="archive-title">
+    <div>
+      <small>02 / JOURNAL</small>
+      <h2 id="trial-title">建筑师活页手账</h2>
     </div>
-
-    <div ref="stack" class="journal-stack">
-      <article
-        v-for="(post, index) in filteredPosts"
-        :key="post.slug"
-        class="blog-row"
-        :data-tag="post.tag" :data-slug="post.slug"
-        :style="{ '--level': index }"
-        v-folder-size
+    <span>
+      {{ formatIndex(page) }} / {{ formatIndex(BLOG_POSTS.length - 1) }}
+    </span>
+  </header>
+  <div class="notebook">
+    <nav class="binding" aria-label="手记目录">
+      <button
+        v-for="(item, i) in BLOG_POSTS"
+        :key="item.slug"
+        :aria-current="page === i ? 'page' : undefined"
+        :title="item.title"
+        @click="turn(i)"
       >
-        <div class="folder-tab">
-          <span>{{ post.tag }}</span>
-          <time :datetime="post.date">{{ post.date }}</time>
-        </div>
-        <div class="folder-cover">
-          <header class="folder-heading">
-            <h3 tabindex="-1">{{ post.title }}</h3>
-            <button v-if="post.linkedDemo" type="button" class="folder-jump"
-                    @click="emit('jumpDemo', post.linkedDemo)">
-              试玩关联软件 <span aria-hidden="true">↗</span>
-            </button>
-            <a v-else-if="post.slug === 'codeville-cloud-sea-and-shedding'" class="folder-jump"
-               href="#world">前往小镇 <span aria-hidden="true">↗</span></a>
-          </header>
-
-          <div class="folder-paper">
-            <div class="folder-grid">
-              <!-- Left Editorial Archive Rail -->
-              <aside class="folder-meta-rail" aria-label="文章档案信息">
-                <div class="rail-issue">NO. {{ formatIndex(index) }}</div>
-                <dl class="rail-meta">
-                  <div>
-                    <dt>分类</dt>
-                    <dd>{{ post.tag }}</dd>
-                  </div>
-                  <div>
-                    <dt>日期</dt>
-                    <dd class="mono">{{ post.date }}</dd>
-                  </div>
-                  <div>
-                    <dt>阅读</dt>
-                    <dd class="mono">{{ post.readTime }}</dd>
-                  </div>
-                </dl>
-                <div class="rail-toc">
-                  <span class="rail-toc-title">CONTENTS</span>
-                  <ol>
-                    <li v-for="(section, sIdx) in post.sections" :key="section.heading">
-                      <span class="toc-num">{{ formatIndex(sIdx) }}</span>
-                      <span>{{ section.heading }}</span>
-                    </li>
-                  </ol>
-                </div>
-              </aside>
-
-              <!-- Right Refined Article Content -->
-              <div class="folder-article">
-                <p class="folder-lead">{{ post.summary }}</p>
-
-                <div class="folder-passages">
-                  <section
-                    v-for="(section, sIdx) in post.sections"
-                    :key="section.heading"
-                    class="folder-passage"
-                  >
-                    <header class="passage-head">
-                      <span class="passage-num">{{ formatIndex(sIdx) }}</span>
-                      <h4>{{ section.heading }}</h4>
-                    </header>
-                    <p class="passage-body">
-                      <template v-for="(seg, i) in parseRichText(section.body)" :key="i">
-                        <code v-if="seg.code" class="inline-code">{{ seg.text }}</code>
-                        <template v-else>{{ seg.text }}</template>
-                      </template>
-                    </p>
-                    <aside v-if="section.callout" class="folder-callout">
-                      <span class="callout-label">NOTE · 实践笔记</span>
-                      <p class="callout-text">
-                        <template v-for="(seg, i) in parseRichText(section.callout)" :key="i">
-                          <code v-if="seg.code" class="inline-code">{{ seg.text }}</code>
-                          <template v-else>{{ seg.text }}</template>
-                        </template>
-                      </p>
-                    </aside>
-                  </section>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
+        <small>{{ formatIndex(i) }}</small>
+        <span>{{ names[i] }}</span>
+        <em>{{ item.tag }}</em>
+      </button>
+    </nav>
+    <article
+      ref="sheet"
+      class="notebook-page"
+      data-paper-scroll
+      :data-slug="post.slug"
+      tabindex="0"
+      aria-label="手记正文"
+    >
+      <div class="journal-meta">
+        <time :datetime="post.date">{{ post.date }}</time>
+        <span>{{ post.tag }} · {{ post.readTime }}</span>
+      </div>
+      <h3 tabindex="-1">{{ post.title }}</h3>
+      <p class="lead">{{ post.summary }}</p>
+      <section v-for="(part, i) in post.sections" :key="part.heading">
+        <h4>
+          <small>{{ formatIndex(i) }}</small>
+          {{ part.heading }}
+        </h4>
+        <p>
+          <template v-for="(seg, j) in parseRichText(part.body)" :key="j">
+            <code v-if="seg.code">{{ seg.text }}</code>
+            <template v-else>{{ seg.text }}</template>
+          </template>
+        </p>
+        <aside v-if="part.callout">{{ part.callout }}</aside>
+      </section>
+      <button
+        class="journal-jump"
+        v-if="post.linkedDemo"
+        @click="emit('jumpDemo', post.linkedDemo)"
+      >
+        试玩关联软件 ↗
+      </button>
+      <button class="journal-jump" v-else @click="emit('town')">
+        返回小镇 ↗
+      </button>
+    </article>
+  </div>
 </template>
-
 <style scoped>
-:global(.ot-drawer-body .blog-row) { position:relative; top:auto; }
-#blog {
-  padding-bottom: 0;
-}
-
-.blog-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.blog-tag-btn {
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(35, 33, 32, 0.14);
-  background: rgba(255, 255, 255, 0.72);
-  color: var(--pb-muted);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.blog-tag-btn.active {
-  background: #232120;
-  border-color: #232120;
-  color: #ffffff;
-}
-
-.journal-stack {
-  --lip: 26px;
+.notebook {
   display: grid;
-  gap: 0;
-  isolation: isolate;
+  grid-template-columns: 135px minmax(0, 1fr);
+  min-height: 0;
+  flex: 1 1 auto;
+  gap: 21px;
 }
-
-.blog-row {
-  --cover: #a7cfe1;
-  --ink: #1c3947;
-  --stack-offset: 0px;
+.binding {
   align-self: start;
-  display: flex;
-  flex-direction: column;
-  min-block-size: clamp(460px, 64svh, 620px);
-  position: relative;
-  color: var(--ink);
+  border-top: 1px solid var(--rule);
 }
-.blog-row[data-tag="AI Agent"] { --cover: #c9c3d8; --ink: #3e364e; }
-.blog-row[data-tag="三维与渲染"] { --cover: #afd2c4; --ink: #24463b; }
-.blog-row[data-tag="系统设计"] { --cover: #e5c796; --ink: #503d24; }
-
-.folder-tab {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: fit-content;
-  height: var(--lip);
-  padding: 6px 16px 0 clamp(16px, 3vw, 38px);
-  border-radius: 19px 20px 0 0;
-  background: var(--cover);
+.binding button {
+  display: grid;
+  grid-template-columns: 23px auto;
+  width: 100%;
+  text-align: left;
+  align-items: baseline;
+  padding: 12px 5px;
+  border-bottom: 1px solid var(--rule);
+  line-height: 1.25;
+}
+.binding small,
+.journal-meta,
+h4 small {
+  font: 11px/1.5 var(--mono);
+}
+.binding span {
+  font: 18px/1.15 var(--font-serif);
+}
+.binding em {
+  grid-column: 2;
   font-size: 11px;
-  font-weight: 650;
+  font-style: normal;
+  margin-top: 3px;
+  color: #72685d;
 }
-.folder-tab::after {
-  content: '';
-  position: absolute;
-  left: calc(100% - 1px);
-  bottom: 0;
-  width: 20px;
-  height: 18px;
-  background: radial-gradient(ellipse at 100% 0, transparent 68%, var(--cover) 71%);
+.binding [aria-current='page'] {
+  color: #9a381e;
+  box-shadow: inset 2px 0 #d9532f;
+  background: linear-gradient(90deg, #d9532f12, transparent);
 }
-.folder-tab time { font: 11px/1.3 ui-monospace, monospace; opacity: 0.78; }
-
-.folder-cover {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  border-radius: 0 20px 20px 20px;
-  background: var(--cover);
-  padding: 0 6px 6px;
-  box-shadow: 0 -4px 20px rgba(24, 32, 38, 0.06);
-}
-
-.folder-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 16px clamp(16px, 3vw, 34px) 18px;
-}
-
-.folder-heading h3 {
-  margin: 0;
-  font: 600 clamp(18px, 1.9vw, 25px)/1.38 var(--font-serif);
-  letter-spacing: -0.01em;
-  text-wrap: pretty;
-}
-
-.folder-jump {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-  flex: none;
-  min-height: 40px;
-}
-.folder-jump span {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: #ffffff;
-}
-
-.folder-paper {
-  flex: 1;
-  padding: clamp(28px, 4vw, 52px) clamp(20px, 4.5vw, 56px);
-  border-radius: 15px;
-  background: #fffdf9;
-  color: #2c2a26;
+.notebook-page {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b2a492 transparent;
+  padding: 0 14px 12px 21px;
+  border-left: 1px solid var(--rule);
+  line-height: 1.8;
   overflow-wrap: anywhere;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
-
-.folder-grid {
-  width: min(100%, 1040px);
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: clamp(28px, 4.5vw, 64px);
-  align-items: start;
-}
-
-/* ==================== LEFT ARCHIVE RAIL ==================== */
-.folder-meta-rail {
-  padding-top: 4px;
-  border-top: 1px solid rgba(35, 33, 32, 0.1);
-}
-
-.rail-issue {
-  margin-top: 14px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: color-mix(in srgb, var(--ink) 78%, transparent);
-}
-
-.rail-meta {
-  margin: 18px 0 0;
-  padding: 14px 0;
-  border-block: 1px solid rgba(35, 33, 32, 0.08);
-  display: grid;
-  gap: 8px;
-}
-
-.rail-meta > div {
+.journal-meta {
   display: flex;
-  align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12px;
+  border-block: 1px solid var(--rule);
+  padding: 6px 0;
+  color: #685d4e;
 }
-
-.rail-meta dt {
-  color: #8a847c;
-  font-weight: 500;
+h3 {
+  font: 550 clamp(22px, 1.9vw, 29px)/1.4 var(--font-serif);
+  letter-spacing: -0.035em;
+  margin: 14px 0;
 }
-
-.rail-meta dd {
-  margin: 0;
-  color: #2c2a26;
-  font-weight: 600;
+h3:focus:not(:focus-visible) {
+  outline: none;
 }
-
-.rail-meta dd.mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px;
+.lead {
+  font: 16px/1.8 var(--font-serif);
+  color: #584e41;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 15px;
 }
-
-.rail-toc {
-  margin-top: 16px;
-}
-
-.rail-toc-title {
-  display: block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: #8a847c;
-  margin-bottom: 10px;
-}
-
-.rail-toc ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-}
-
-.rail-toc li {
+h4 {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #4f4b45;
+  gap: 9px;
+  font: 600 17px/1.5 var(--font-serif);
+  margin: 18px 0 6px;
 }
-
-.toc-num {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10.5px;
-  color: color-mix(in srgb, var(--ink) 65%, transparent);
+h4 small {
+  color: var(--rust);
   flex: none;
+  white-space: nowrap;
 }
-
-/* ==================== RIGHT REFINED ARTICLE ==================== */
-.folder-article {
-  min-width: 0;
+p {
+  margin: 8px 0;
+  font-size: 14px;
 }
-
-.folder-lead {
-  margin: 0;
-  padding: 0 0 24px 18px;
-  border-left: 2.5px solid var(--cover);
-  border-bottom: 1px solid rgba(35, 33, 32, 0.08);
-  font: 500 clamp(17px, 1.35vw, 20.5px)/1.75 var(--font-serif);
-  color: #1f1e1b;
-  letter-spacing: 0.01em;
+code {
+  color: #753d2a;
+  font: 0.9em var(--mono);
 }
-
-.folder-passages {
-  margin-top: 26px;
-  display: grid;
-  gap: 28px;
+aside {
+  font-size: 13px;
+  border-left: 2px solid #cba88b;
+  padding: 5px 10px;
+  color: #594c3f;
+  background: #e6dacb55;
 }
-
-.passage-head {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 10px;
+.journal-jump {
+  margin-top: 12px;
+  color: var(--rust);
+  padding: 7px 0;
+  border-bottom: 1px solid;
 }
-
-.passage-num {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  font-weight: 700;
-  color: color-mix(in srgb, var(--ink) 60%, transparent);
-  letter-spacing: 0.06em;
-  flex: none;
-}
-
-.folder-passage h4 {
-  margin: 0;
-  color: var(--ink);
-  font-size: clamp(16px, 1.25vw, 18.5px);
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.passage-body {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.9;
-  color: #3d3a35;
-  letter-spacing: 0.015em;
-}
-
-.inline-code {
-  display: inline-block;
-  padding: 0 6px;
-  margin-inline: 2px;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--cover) 22%, #f4f1ea);
-  border: 1px solid color-mix(in srgb, var(--cover) 42%, transparent);
-  color: var(--ink);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.87em;
-  line-height: 1.6;
-  vertical-align: baseline;
-}
-
-.folder-callout {
-  margin-top: 16px;
-  padding: 14px 18px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--cover) 42%, transparent);
-  border-left: 3px solid color-mix(in srgb, var(--ink) 68%, var(--cover));
-  background: color-mix(in srgb, var(--cover) 14%, #fffdf9);
-}
-
-.callout-label {
-  display: inline-block;
-  margin-bottom: 6px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--ink);
-  opacity: 0.82;
-}
-
-.callout-text {
-  margin: 0;
-  font-size: 13.8px;
-  line-height: 1.78;
-  color: #3a3833;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .blog-row {
-    --stack-offset: calc(var(--level) * var(--lip));
-    position: sticky;
-    top: min(var(--stack-offset), calc(100dvh - var(--folder-height)));
-  }
-  .folder-jump span { transition: transform .22s var(--ease-smooth); }
-  .folder-jump:hover span { transform: translate3d(2px, -2px, 0); }
-}
-
-@media (max-width: 860px) {
-  .folder-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  .folder-meta-rail {
+@media (max-width: 780px) {
+  .notebook {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 14px;
-    border-top: 0;
-    border-bottom: 1px solid rgba(35, 33, 32, 0.08);
+    flex-direction: column;
+    gap: 9px;
   }
-  .rail-issue {
-    margin-top: 0;
-    font-size: 20px;
+  .binding {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
   }
-  .rail-meta {
-    margin: 0;
-    padding: 0;
-    border: 0;
+  .binding button {
     display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
+    flex-direction: column;
+    padding: 5px 4px;
+    gap: 2px;
+    border-bottom: 1px solid var(--rule);
   }
-  .rail-toc {
+  .binding [aria-current='page'] {
+    box-shadow: inset 0 -2px #d9532f;
+  }
+  .binding span {
+    font-size: 15px;
+  }
+  .binding em {
     display: none;
   }
-}
-
-@media (max-width: 740px) {
-  .folder-heading { align-items: start; gap: 10px; padding: 14px 12px; }
-  .folder-jump { flex-direction: column-reverse; gap: 3px; font-size: 10px; min-width: 52px; }
+  .notebook-page {
+    padding: 0 4px 12px 0;
+    border: 0;
+  }
 }
 </style>

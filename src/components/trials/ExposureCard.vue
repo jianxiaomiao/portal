@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { media } from '../../catalog'
 import { useTrialClock } from './clock'
 import type { TrialResponse } from '../../codeville/scene/trial'
 const props = defineProps<{ reduced: () => boolean; settled: boolean }>()
@@ -10,7 +11,7 @@ const emit = defineEmits<{
 const { animate, signal, isAlive } = useTrialClock(props.reduced, (t) =>
   emit('signal', t),
 )
-const base = import.meta.env.BASE_URL
+const townPrint = media('day-800.webp')
 const busy = ref(false),
   mode = ref(''),
   exposure = ref(0),
@@ -63,11 +64,11 @@ async function request(extract: boolean) {
 <template>
   <section class="trial-actions">
     <div class="viewfinder">
-      <img
+      <div
+        class="exposure-print" :class="{ portrait: format === 'portrait' }"
         v-if="mode === 'screenshots'"
-        :src="base + 'home-opening/' + format + '.webp'"
-        alt="小镇首页显影样张"
-        :style="{ opacity: exposure }"
+        role="img" aria-label="小镇首页显影样张"
+        :style="{ opacity: exposure, backgroundImage: 'url(' + townPrint + ')' }"
       />
       <p v-if="mode === 'extract'" :style="{ opacity: exposure }">
         {{ summary }}

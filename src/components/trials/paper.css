@@ -157,7 +157,7 @@
     letter-spacing: -0.055em;
     margin: 3px 0 15px;
   }
-  .postage {
+  .newcrisp .postage {
     position: absolute;
     right: 1px;
     top: 0;
@@ -170,12 +170,12 @@
     background: #e6d6bf;
     transform: rotate(4deg);
   }
-  .postage svg {
+  .newcrisp .postage svg {
     display: block;
     width: 38px;
     margin: auto;
   }
-  .postage b {
+  .newcrisp .postage b {
     display: block;
     font: 7px/1.5 var(--mono);
     letter-spacing: 0.07em;
@@ -454,7 +454,18 @@
     inset: 9px;
     border: 1px solid #f8edcf7a;
   }
-  .viewfinder img,
+  .exposure-print {
+    height: 100%;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+  .exposure-print.portrait {
+    width: auto;
+    aspect-ratio: 3 / 4;
+    margin-inline: auto;
+  }
+
   .library-window img {
     width: 100%;
     height: 100%;
@@ -570,6 +581,99 @@
     }
   }
 
+  .trial-card footer :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font:
+      500 12px/1.3 system-ui,
+      sans-serif;
+    min-height: 32px;
+    padding: 0;
+  }
+  .section-switch {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  .paper-head .section-switch button {
+    font:
+      500 12px/1.4 system-ui,
+      sans-serif;
+    min-height: 34px;
+    padding: 0;
+    color: inherit;
+    border-bottom: 1px solid transparent;
+    letter-spacing: 0.025em;
+  }
+  .paper-head .section-switch [aria-current] {
+    color: var(--rust);
+    border-color: #d9532f;
+  }
+  .trial-card:is(.blog, .lab) {
+    max-height: min(80svh, 720px);
+    overflow: hidden;
+    padding: 15px 25px 22px;
+  }
+  .trial-card.blog {
+    width: min(735px, 65vw);
+    border-radius: 3px 9px 8px 3px;
+    border-left: 5px solid #a88661;
+  }
+  .trial-card.lab {
+    width: min(532px, 60vw);
+    color: #f2ecdd;
+    background-color: #182423;
+    border-color: #4f5b54;
+    --rule: #716f60;
+    --rust: #eea17b;
+    box-shadow:
+      inset 0 0 0 1px #a4ac982d,
+      1px 3px #343b32,
+      2px 5px #121c1a,
+      1px 13px 25px #121d1a55,
+      0 22px 48px #1018114f;
+  }
+  .archive-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 17px 0 14px;
+  }
+  .archive-title small,
+  .archive-title > span {
+    font: 11px/1.5 var(--mono);
+    letter-spacing: 0.12em;
+  }
+  .archive-title small {
+    color: var(--rust);
+  }
+  .archive-title h2 {
+    font: 500 32px/1.2 var(--font-serif);
+    letter-spacing: -0.04em;
+    margin: 3px 0 0;
+  }
+  .trial-card.blog .notebook,
+  .trial-card.lab .darkroom-stage {
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+  .trial-dismiss {
+    touch-action: none;
+  }
+  @media (max-width: 780px) {
+    .trial-card:is(.blog, .lab) {
+      width: min(460px, calc(100% - 24px));
+      max-height: 73svh;
+      padding: 10px 14px 13px;
+    }
+    .archive-title {
+      margin: 10px 0;
+    }
+    .archive-title h2 {
+      font-size: 26px;
+    }
+  }
   .paper-fold-leave-active {
     transition:
       opacity 160ms ease,
