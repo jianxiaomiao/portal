@@ -19,7 +19,7 @@ export class Journey extends Playback<Step> {
   private returnClock = 0
   constructor(private town: Town, readonly scenario: Scenario, auto: boolean) {
     super(script(scenario), auto)
-    this.db = new Ledger(town.digests!)
+    this.db = new Ledger()
     this.route = town.layout!.routes.NX_FO.data.map(fromBlender)
     this.line = new Line(new BufferGeometry().setFromPoints(this.route),
       new LineBasicMaterial({color:0x368a78, transparent:true, opacity:.55}))

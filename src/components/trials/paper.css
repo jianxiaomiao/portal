@@ -260,7 +260,6 @@
   .mailbag {
     max-height: 162px;
     overflow: hidden auto;
-    overscroll-behavior: contain;
     scrollbar-width: thin;
   }
   .blank-record,

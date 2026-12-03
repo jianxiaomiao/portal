@@ -26,7 +26,11 @@ export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
     clearTimeout(wheelTimer)
     wheelTimer = setTimeout(() => {
       wheelCooling.value = false
-      if (!active.value && !touching) detach()
+      // Removing a touched card can also remove the recipient of touchend.
+      if (!active.value) {
+        touching = false
+        detach()
+      }
     }, wheelQuietPeriod)
   }
 
@@ -44,6 +48,8 @@ export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
     if (card !== lastCard || Math.sign(overflow) !== Math.sign(dy)) overflow = 0
     lastCard = card
     if (card) {
+      // Once the browser owns a native pan it also owns its momentum.
+      if (nativeTouch && !event.cancelable) return
       const scrollers: HTMLElement[] = []
       for (
         let node: Element | null = target;
@@ -72,7 +78,9 @@ export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
             : node.scrollTop
         if (available <= 1) continue
         overflow = 0
-        if (nativeTouch && node.contains(target)) return // native pan and momentum
+        // The touched scroller can pan natively. At its edge, move the parent
+        // ourselves so the same distance cannot get stranded between scrollers.
+        if (nativeTouch && node === scrollers[0] && node.contains(target)) return
         const step = Math.sign(rest) * Math.min(Math.abs(rest), available)
         node.scrollTop += step
         rest -= step
@@ -88,7 +96,7 @@ export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
       overflow += dy
       if (nativeTouch && Math.abs(overflow) < 14) return
     }
-    if (!nativeTouch) holdWheel()
+    holdWheel()
     close()
   }
 
@@ -107,7 +115,7 @@ export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
   }
   function start(event: TouchEvent) {
     clear()
-    touching = active.value && event.touches.length === 1
+    touching = (active.value || wheelCooling.value) && event.touches.length === 1
     touchTarget = event.target
     lastX = event.touches[0].clientX
     lastY = event.touches[0].clientY
@@ -116,6 +124,7 @@ export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
     if (!touching || event.touches.length !== 1) return
     if (!active.value) {
       if (event.cancelable) event.preventDefault()
+      holdWheel()
       return
     }
     const { clientX, clientY } = event.touches[0]
@@ -126,6 +135,7 @@ export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
     if (Math.abs(dy) > Math.abs(dx)) handle(touchTarget, dy, event, true)
   }
   function end() {
+    if (touching && !active.value && wheelCooling.value) holdWheel()
     touching = false
     clear()
     if (!active.value && !wheelCooling.value) detach()

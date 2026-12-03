@@ -3,6 +3,7 @@ import { defineConfig, type Plugin } from 'vite'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { payload, changedPayload } from './src/codeville/journey/fixtures'
 
 function resources(folder: string, name: string) {
   const files = readdirSync(folder).sort()
@@ -90,6 +91,10 @@ export default defineConfig({
   base,
   plugins: [vue(), staticPortal()],
   define: {
+    __JOURNEY_DIGESTS__: JSON.stringify({
+      original: createHash('sha256').update(JSON.stringify(payload)).digest('hex'),
+      altered: createHash('sha256').update(JSON.stringify(changedPayload)).digest('hex'),
+    }),
     __MEDIA_DIR__: JSON.stringify(media.prefix),
     __TOWN_DIR__: JSON.stringify(town.prefix),
     __MODEL_BYTES__: JSON.stringify(Object.fromEntries(

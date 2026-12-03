@@ -4,7 +4,7 @@ import type { Scenario as ChatScenario } from '../support-chat/story'
 import { ApiRequest } from '../api-request/director'
 import type { Options } from '../api-request/story'
 import { Journey } from '../journey/director'
-import { prepareDigests, type Scenario } from '../journey/story'
+import type { Scenario } from '../journey/story'
 import { MotionDirector } from './motion/director'
 import { prepareWaterway } from './waterway'
 import { CloudSea } from './cloud-sea/index.js'
@@ -56,7 +56,6 @@ type Events = {
   pins: (v: { key: Hotspot; x: number; y: number }[]) => void
 }
 export class Town {
-  digests?: Awaited<ReturnType<typeof prepareDigests>>
   journeyError = ''
   private chapter?: Journey | ApiRequest | SupportChat
   get chat() { return this.chapter instanceof SupportChat ? this.chapter : undefined }
@@ -291,7 +290,6 @@ export class Town {
   }
   async load(model: ModelFormat, behindOpening = false) {
     const cloudData = behindOpening ? prepareHomeClouds(this.stop.signal) : undefined
-    this.digests = await prepareDigests()
     const data = await loadTown(model, this.stop.signal, this.events.progress, this.events.stage)
     if (this.closed) {
       disposeModel(data.scene)
