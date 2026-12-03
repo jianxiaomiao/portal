@@ -36,8 +36,22 @@ import {
   type Intent,
 } from './navigation'
 import type { LoadStage, ModelFormat, TownLoadProgress } from './scene/model'
-const props = defineProps<{ compact: boolean; navigation: number; model: ModelFormat; startFollowing: boolean; paused: boolean }>()
-const emit = defineEmits<{ loadProgress: [progress: TownLoadProgress | null] }>()
+import type { ShowcaseStop } from './mount'
+const props = defineProps<{
+  compact: boolean
+  navigation: number
+  model: ModelFormat
+  startFollowing: boolean
+  paused: boolean
+  showcaseStop?: ShowcaseStop
+  scrollProgress?: number | null
+  lockControls?: boolean
+  diveBook?: boolean
+}>()
+const emit = defineEmits<{
+  loadProgress: [progress: TownLoadProgress | null]
+  hotspotPick: [hotspot: Hotspot]
+}>()
 // Download progress is byte-based. The remaining milestones are reported by the renderer.
 const stagePercent: Record<LoadStage, number> = {
   '正在接收模型': 4,
@@ -232,6 +246,7 @@ function observe(view: TownView) {
 function chooseHot(k: Hotspot) {
   intentEpoch++
   hot.value = k
+  emit('hotspotPick', k)
   if (status.value.view === 'globe') town?.interior()
 }
 function moveStudio(open: boolean) {
@@ -417,7 +432,11 @@ async function boot() {
     if (seq !== revision) return
     stage.value = 'ready'
     if (manualSelection) town.select(selected.value)
-    else if (props.startFollowing && !retryTarget && (props.compact || !readIntent(new URLSearchParams(location.search)))) {
+    else if (props.scrollProgress !== null && props.scrollProgress !== undefined) {
+      applyScrollProgress(props.scrollProgress)
+    } else if (props.showcaseStop) {
+      void applyShowcaseStop(props.showcaseStop)
+    } else if (props.startFollowing && !retryTarget && (props.compact || !readIntent(new URLSearchParams(location.search)))) {
       town.observeVehicle()
     } else if (!props.compact) {
       if (
@@ -458,6 +477,104 @@ function onKey(e: KeyboardEvent) {
     else select(null)
   }
 }
+let showcaseSeq = 0
+async function applyShowcaseStop(stop: ShowcaseStop | undefined) {
+  if (!town?.rig || !stop) return
+  const active = town
+  const seq = ++showcaseSeq
+  const isCurrent = () => seq === showcaseSeq && active === town
+  const isNight = stop === 'ST' || stop === 'ST-open' || stop === 'ST-book'
+  theme.value = isNight ? 'night' : 'day'
+  active.setTheme(theme.value)
+  if (stop === 'home') {
+    opening.value = false
+    selected.value = null
+    active.openStudio(false)
+    active.select(null)
+    active.rig!.go('home')
+  } else if (stop === 'NX' || stop === 'FO' || stop === 'NC') {
+    opening.value = false
+    selected.value = stop
+    active.openStudio(false)
+    active.select(stop)
+  } else if (stop === 'ST') {
+    opening.value = false
+    selected.value = 'ST'
+    active.openStudio(false)
+    active.select('ST')
+  } else if (stop === 'ST-open') {
+    opening.value = true
+    selected.value = 'ST'
+    active.select('ST')
+    active.openStudio(true)
+  } else if (stop === 'ST-book') {
+    opening.value = true
+    selected.value = 'ST'
+    active.select('ST')
+    active.openStudio(true)
+    while (isCurrent() && (active.studio?.progress ?? 0) < 0.99) {
+      await new Promise((resolve) => setTimeout(resolve, 32))
+    }
+    if (!isCurrent()) return
+    active.interior()
+    active.rig!.go('notes-book')
+  }
+  if (active.rig) {
+    active.rig.controls.enableZoom = !props.lockControls
+  }
+  refresh()
+}
+let lastRailInside = false
+function syncRailAtmosphere(clamped: number) {
+  if (!town) return
+  const nextTheme: 'day' | 'night' = clamped >= 0.64 ? 'night' : 'day'
+  if (theme.value !== nextTheme) {
+    theme.value = nextTheme
+    town.setTheme(nextTheme)
+  }
+  const unpack = Math.max(0, Math.min(1, (clamped - 0.74) / 0.13))
+  const inside = clamped >= 0.89
+  town.studio?.setProgress(unpack, inside)
+  if (inside !== lastRailInside) {
+    lastRailInside = inside
+    refresh()
+  }
+}
+function applyScrollProgress(p: number | null | undefined) {
+  if (!town?.rig || props.diveBook) return
+  if (p === null || p === undefined) {
+    town.rig.setRailListener(undefined)
+    town.rig.setScrollProgress(null)
+    town.rig.controls.enableZoom = !props.lockControls
+    return
+  }
+  town.rig.setRailListener(syncRailAtmosphere)
+  town.rig.setScrollProgress(Math.max(0, Math.min(1, p)))
+}
+watch(() => props.diveBook, (diving) => {
+  if (!town?.rig) return
+  if (diving) {
+    town.rig.setRailListener(undefined)
+    town.rig.setScrollProgress(null)
+    town.studio?.setProgress(1, true)
+    town.rig.go('notes-book')
+    refresh()
+  } else if (props.scrollProgress !== null && props.scrollProgress !== undefined) {
+    applyScrollProgress(props.scrollProgress)
+  }
+})
+watch(() => props.scrollProgress, (p) => {
+  applyScrollProgress(p)
+})
+watch(() => props.showcaseStop, (stop) => {
+  if (props.scrollProgress !== null && props.scrollProgress !== undefined) return
+  if (stop) void applyShowcaseStop(stop)
+})
+watch(() => props.lockControls, (locked) => {
+  if (town?.rig) {
+    town.rig.controls.enableZoom = !locked
+  }
+})
 watch(() => props.paused, paused => town?.setPaused(paused))
 watch(() => props.model, () => { void boot() })
 onMounted(() => {
@@ -729,7 +846,7 @@ onBeforeUnmount(() => {
                 反向
               </button>
             </div>
-            <div class="controls">
+            <div v-if="false" class="controls">
               <button
                 title="放大"
                 aria-label="放大"

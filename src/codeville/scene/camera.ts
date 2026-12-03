@@ -1,10 +1,10 @@
-import { OrthographicCamera, Vector3, TOUCH } from 'three'
+import { CatmullRomCurve3, OrthographicCamera, Vector3, TOUCH } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { fromBlender, type Layout } from './model'
 import type { Place } from '../content'
 import { townViews, type TownView } from './townViews'
 export type View =
-  Place | TownView | 'route' | 'exploded' | 'inside' | 'globe' | 'vehicle' | 'conveyor' | 'nx-window' | 'chat-link' | 'chat-intake' | 'chat-desk'
+  Place | TownView | 'route' | 'exploded' | 'inside' | 'globe' | 'notes-book' | 'vehicle' | 'conveyor' | 'nx-window' | 'chat-link' | 'chat-intake' | 'chat-desk'
 const v = (x: number, y: number, z: number) => new Vector3(x, y, z)
 export class CameraRig {
   camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 3400)
@@ -152,6 +152,12 @@ export class CameraRig {
       eye = target.clone().add(v(3, 7, 15))
       width = 1.65
       height = 1.3
+    } else if (view === 'notes-book') {
+      const notesAnchor = this.layout.anchors['ST.Anchor.Notes']
+      target = notesAnchor ? fromBlender(notesAnchor) : v(11.6, 1.35, 6.2)
+      eye = target.clone().add(v(2.6, 6.4, 7.2))
+      width = 3.2
+      height = 2.4
     } else if (view === 'inside' || view === 'exploded') {
       target = view === 'inside' ? v(11.4, 1.4, 5.6) : v(10.6, 3.2, 4.5)
       eye = target.clone().add(v(8, 17, 17))
@@ -210,7 +216,126 @@ export class CameraRig {
     if (this.flight) this.flight.time += now - Math.max(pausedAt, this.flight.time)
     this.entryLast = now
   }
+  private scrollTarget: number | null = null
+  private scrollCurrent = 0
+  private scrollLast = 0
+  private eyeCurve?: CatmullRomCurve3
+  private targetCurve?: CatmullRomCurve3
+  private railShots?: { at: number; width: number; height: number }[]
+  private onRailStep?: (p: number) => void
+  private showcaseKeys: { at: number; view: View }[] = [
+    { at: 0.0, view: 'home' },
+    { at: 0.18, view: 'NX' },
+    { at: 0.36, view: 'FO' },
+    { at: 0.54, view: 'NC' },
+    { at: 0.72, view: 'ST' },
+    { at: 0.86, view: 'exploded' },
+    { at: 1.0, view: 'inside' },
+  ]
+  private shotFor(view: View) {
+    let target: Vector3, eye: Vector3, width: number, height: number
+    if (view === 'home') {
+      const shot = this.portrait ? townViews.portrait : townViews.home
+      target = v(...shot.target)
+      eye = target.clone().add(v(...shot.offset))
+      width = shot.width
+      height = shot.height
+    } else if (view === 'notes-book') {
+      const notesAnchor = this.layout.anchors['ST.Anchor.Notes']
+      target = notesAnchor ? fromBlender(notesAnchor) : v(11.6, 1.35, 6.2)
+      eye = target.clone().add(v(2.6, 6.4, 7.2))
+      width = 3.2
+      height = 2.4
+    } else if (view === 'exploded' || view === 'inside') {
+      target = view === 'inside' ? v(11.4, 1.4, 5.6) : v(10.6, 3.2, 4.5)
+      eye = target.clone().add(v(8, 17, 17))
+      width = view === 'inside' ? 9.3 : 22.8
+      height = view === 'inside' ? 7.3 : 16.2
+    } else {
+      const focus = fromBlender(this.layout.anchors[view + '.Anchor.Focus'])
+      eye = fromBlender(this.layout.anchors[view + '.Anchor.CameraEye'])
+      target = focus
+        .clone()
+        .lerp(fromBlender(this.layout.anchors[view + '.Anchor.Pick']), 0.68)
+      eye.add(target.clone().sub(focus))
+      width = 13.9
+      height = 10.6
+    }
+    return { target, eye, width, height }
+  }
+  private ensureRail() {
+    if (this.eyeCurve && this.targetCurve && this.railShots) return
+    const shots = this.showcaseKeys.map((k) => ({ at: k.at, ...this.shotFor(k.view) }))
+    this.eyeCurve = new CatmullRomCurve3(shots.map((s) => s.eye), false, 'centripetal', 0.5)
+    this.targetCurve = new CatmullRomCurve3(shots.map((s) => s.target), false, 'centripetal', 0.5)
+    this.railShots = shots.map((s) => ({ at: s.at, width: s.width, height: s.height }))
+  }
+  setRailListener(fn?: (p: number) => void) {
+    this.onRailStep = fn
+  }
+  setScrollProgress(progress: number | null) {
+    if (progress === null) {
+      this.scrollTarget = null
+      this.controls.enabled = true
+      this.controls.enableDamping = true
+      return
+    }
+    this.ensureRail()
+    const p = Math.max(0, Math.min(1, progress))
+    this.flight = undefined
+    this.entering = false
+    this.controls.enabled = false
+    if (this.scrollTarget === null) {
+      this.scrollCurrent = p
+      this.scrollLast = performance.now()
+      this.applyRailPose(p)
+    }
+    this.scrollTarget = p
+  }
+  private applyRailPose(p: number) {
+    this.ensureRail()
+    const u = Math.max(0, Math.min(1, p))
+    const n = this.railShots!.length - 1
+    let seg = 0
+    for (let i = 0; i < n; i++) {
+      if (u >= this.railShots![i].at && u <= this.railShots![i + 1].at) {
+        seg = i
+        break
+      }
+    }
+    const a = this.railShots![seg]
+    const b = this.railShots![seg + 1]
+    const segT = b.at > a.at ? (u - a.at) / (b.at - a.at) : 0
+    const smoothT = segT * segT * (3 - 2 * segT)
+    const curveU = Math.max(0, Math.min(1, (seg + segT) / n))
+    this.eyeCurve!.getPoint(curveU, this.camera.position)
+    this.targetCurve!.getPoint(curveU, this.controls.target)
+    this.width = a.width + (b.width - a.width) * smoothT
+    this.height = a.height + (b.height - a.height) * smoothT
+    this.camera.zoom = 1
+    this.frustum()
+    this.camera.lookAt(this.controls.target)
+    this.camera.updateMatrixWorld()
+    this.controls.dispatchEvent({ type: 'change' })
+    this.onRailStep?.(u)
+  }
   update(now: number) {
+    if (this.scrollTarget !== null) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - this.scrollLast) / 1000))
+      this.scrollLast = now
+      const diff = this.scrollTarget - this.scrollCurrent
+      if (this.reduceMotion.matches || Math.abs(diff) < 0.00025) {
+        this.scrollCurrent = this.scrollTarget
+      } else {
+        // Velocity-clamped 1D damping: always cruises sequentially along the rail, never shortcuts!
+        const alpha = 1 - Math.exp(-dt * 5.8)
+        const maxStep = 0.44 * dt
+        const step = Math.max(-maxStep, Math.min(maxStep, diff * alpha))
+        this.scrollCurrent += step
+      }
+      this.applyRailPose(this.scrollCurrent)
+      return
+    }
     const f = this.flight
     if (!f) {
       this.controls.update()

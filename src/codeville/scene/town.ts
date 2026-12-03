@@ -17,6 +17,9 @@ import {
   HemisphereLight,
   DirectionalLight,
   PlaneGeometry,
+  BoxGeometry,
+  CanvasTexture,
+  MeshStandardMaterial,
   ShaderMaterial,
   Mesh,
   PMREMGenerator,
@@ -25,6 +28,7 @@ import {
   SRGBColorSpace,
   type WebGLRenderTarget,
 } from 'three'
+import { fromBlender } from './model'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import {
   loadTown,
@@ -117,6 +121,77 @@ export class Town {
   private slowSeconds = 0
   private slowFrames = 0
   private shedScenery = false
+  private unseenBookMesh?: Mesh
+  private mountUnseenRealmCover(layout: Layout) {
+    const anchor = layout.anchors['ST.Anchor.Notes']
+    if (!anchor) return
+    const c = document.createElement('canvas')
+    c.width = 512
+    c.height = 640
+    const ctx = c.getContext('2d')
+    if (ctx) {
+      // Deep teal bookcloth cover matching The Unseen Realm
+      ctx.fillStyle = '#18313b'
+      ctx.fillRect(0, 0, 512, 640)
+      // Double gold-foil hairline borders
+      ctx.strokeStyle = '#dfc48d'
+      ctx.lineWidth = 5
+      ctx.strokeRect(26, 26, 460, 588)
+      ctx.lineWidth = 2
+      ctx.strokeRect(40, 40, 432, 560)
+      // Top gold title
+      ctx.fillStyle = '#e7cf9c'
+      ctx.textAlign = 'center'
+      ctx.font = '600 22px Georgia, serif'
+      ctx.fillText('THE UNSEEN REALM', 256, 124)
+      // Central compass circle + manta silhouette
+      ctx.strokeStyle = '#d7b97e'
+      ctx.lineWidth = 3
+      ctx.beginPath()
+      ctx.arc(256, 308, 108, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(256, 308, 86, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.fillStyle = '#89b49f'
+      ctx.beginPath()
+      ctx.moveTo(256, 238)
+      ctx.quadraticCurveTo(334, 274, 342, 306)
+      ctx.quadraticCurveTo(286, 326, 256, 376)
+      ctx.quadraticCurveTo(226, 326, 170, 306)
+      ctx.quadraticCurveTo(178, 274, 256, 238)
+      ctx.fill()
+      // Gold star in manta center
+      ctx.fillStyle = '#f4dfad'
+      ctx.beginPath()
+      ctx.arc(256, 302, 10, 0, Math.PI * 2)
+      ctx.fill()
+      // Bottom Chinese title
+      ctx.fillStyle = '#e7cf9c'
+      ctx.font = '500 32px "Songti SC", Georgia, serif'
+      ctx.fillText('不可见之境', 256, 518)
+    }
+    const tex = new CanvasTexture(c)
+    tex.colorSpace = SRGBColorSpace
+    const coverMat = new MeshStandardMaterial({ map: tex, roughness: 0.58, metalness: 0.14 })
+    const spineMat = new MeshStandardMaterial({ color: '#142932', roughness: 0.72 })
+    const pageMat = new MeshStandardMaterial({ color: '#e6d7b7', roughness: 0.85 })
+    const book = new Mesh(new BoxGeometry(0.68, 0.065, 0.86), [
+      pageMat,
+      spineMat,
+      coverMat,
+      spineMat,
+      pageMat,
+      pageMat,
+    ])
+    const pos = fromBlender(anchor)
+    book.position.set(pos.x, pos.y + 0.015, pos.z)
+    book.rotation.y = 0.06
+    book.castShadow = true
+    book.receiveShadow = true
+    this.unseenBookMesh = book
+    this.scene.add(book)
+  }
   private floor: Mesh<PlaneGeometry, ShaderMaterial>
   private resize: ResizeObserver
   private ready = false
@@ -250,6 +325,7 @@ export class Town {
     this.scene.add(this.clouds.group)
     this.rig = new CameraRig(this.canvas, data.layout)
     this.studio = new Studio(data.layout, data.registry)
+    this.mountUnseenRealmCover(data.layout)
     this.resizeToCanvas()
     this.stats.timing.cloudInitMs = performance.now() - cloudStart
     const first = performance.now()
@@ -450,6 +526,17 @@ export class Town {
     this.clouds?.dispose()
     this.neighborhood?.dispose()
     this.motion?.dispose()
+    if (this.unseenBookMesh) {
+      this.unseenBookMesh.geometry.dispose()
+      const mats = Array.isArray(this.unseenBookMesh.material)
+        ? this.unseenBookMesh.material
+        : [this.unseenBookMesh.material]
+      for (const m of mats) {
+        if ('map' in m && m.map) (m.map as CanvasTexture).dispose()
+        m.dispose()
+      }
+      this.unseenBookMesh = undefined
+    }
     if (this.registry) disposeModel(this.registry.model)
     this.floor.geometry.dispose()
     this.shadow.dispose()

@@ -1,0 +1,1215 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { media } from '../catalog'
+import { PROJECTS, SITE_PROFILE, type ProjectId } from '../config/projects'
+import type { Hotspot } from '../codeville/content'
+import type { ModelFormat, TownLoadProgress } from '../codeville/scene/model'
+import type { mountTown } from '../codeville/mount'
+import type { BookController } from '../book/book'
+import '../book/style.css'
+import AppWindowFrame from './AppWindowFrame.vue'
+import ProjectSelector from './ProjectSelector.vue'
+import BlogSection from './BlogSection.vue'
+import PlaygroundSection from './PlaygroundSection.vue'
+import NexusMock from '../demos/NexusMock.vue'
+import FlowOpsMock from '../demos/FlowOpsMock.vue'
+import NewCrispMock from '../demos/NewCrispMock.vue'
+import BookhouseMock from '../demos/BookhouseMock.vue'
+import ReadFreeMock from '../demos/ReadFreeMock.vue'
+
+const emit = defineEmits<{ loadProgress: [progress: TownLoadProgress | null] }>()
+
+interface StageStop {
+  id: string
+  label: string
+  short: string
+  from: number
+  to: number
+  targetP: number
+  kicker: string
+  title: string
+  projectId?: ProjectId
+  dark?: boolean
+}
+
+// 6 pure Codeville stops aligned with CameraRig dwell plateaus
+const STOPS: StageStop[] = [
+  {
+    id: 'home',
+    label: '全镇俯瞰',
+    short: '全镇',
+    from: 0.0,
+    to: 0.12,
+    targetP: 0.0,
+    kicker: 'ACT I · DAYLIGHT STUDIO',
+    title: 'Codeville.',
+  },
+  {
+    id: 'NX',
+    label: 'Nexus 科技研究所',
+    short: 'NX',
+    from: 0.12,
+    to: 0.30,
+    targetP: 0.21,
+    kicker: '01 / TECH LAB',
+    title: 'Nexus.',
+    projectId: 'nexus',
+  },
+  {
+    id: 'FO',
+    label: 'FlowOps 调度中心',
+    short: 'FO',
+    from: 0.30,
+    to: 0.48,
+    targetP: 0.39,
+    kicker: '02 / DISPATCH CENTER',
+    title: 'FlowOps.',
+    projectId: 'flowops',
+  },
+  {
+    id: 'NC',
+    label: 'NewCrisp 通信邮局',
+    short: 'NC',
+    from: 0.48,
+    to: 0.65,
+    targetP: 0.57,
+    kicker: '03 / POST & CHAT',
+    title: 'NewCrisp.',
+    projectId: 'newcrisp',
+  },
+  {
+    id: 'ST',
+    label: '个人工作室 · 入夜',
+    short: '入夜',
+    from: 0.65,
+    to: 0.82,
+    targetP: 0.73,
+    kicker: '04 / NIGHTFALL',
+    title: 'Nightfall.',
+    dark: true,
+  },
+  {
+    id: 'ST-inside',
+    label: '工作室室内 · 案头藏书',
+    short: '工作室',
+    from: 0.82,
+    to: 1.01,
+    targetP: 0.96,
+    kicker: '05 / THE STUDIO · 点击室内 ①③④⑤⑥ 探索',
+    title: 'Studio.',
+    dark: true,
+  },
+]
+
+const trackRef = ref<HTMLElement | null>(null)
+const townSlotRef = ref<HTMLElement | null>(null)
+const bookSlotRef = ref<HTMLElement | null>(null)
+
+const progress = ref(0)
+const townReady = ref(false)
+const bookReady = ref(false)
+const freeRoam = ref(false)
+const hidden = ref(false)
+
+// Alice-in-Wonderland Book Portal states: closed -> diving -> open -> exiting -> closed
+type BookPortalStage = 'closed' | 'diving' | 'open' | 'exiting'
+const bookPortal = ref<BookPortalStage>('closed')
+const isBookOpen = computed(() => bookPortal.value === 'open')
+const isBookOverlayVisible = computed(() => bookPortal.value !== 'closed')
+
+type DrawerMode = 'apps' | 'blog' | 'lab' | null
+const drawer = ref<DrawerMode>(null)
+const activeAppId = ref<ProjectId>('nexus')
+const demoRef = ref<{ reset?: () => void } | null>(null)
+const activeProject = computed(
+  () => PROJECTS.find((p) => p.id === activeAppId.value) ?? PROJECTS[0],
+)
+const demoMap = {
+  nexus: NexusMock,
+  flowops: FlowOpsMock,
+  newcrisp: NewCrispMock,
+  webtsglxt: BookhouseMock,
+  readfree: ReadFreeMock,
+} as const
+
+let townOwner: ReturnType<typeof mountTown> | undefined
+let townMountEl: HTMLElement | undefined
+let bookCtrl: BookController | undefined
+let bookMounting = false
+let scrollRaf = 0
+
+const activeStopIndex = computed(() => {
+  const p = progress.value
+  for (let i = STOPS.length - 1; i >= 0; i--) {
+    if (p >= STOPS[i].from) return i
+  }
+  return 0
+})
+const activeStop = computed(() => STOPS[activeStopIndex.value])
+const activeTitleChars = computed(() => Array.from(activeStop.value.title))
+const isDarkHud = computed(() => Boolean(activeStop.value.dark))
+
+const townPaused = computed(
+  () => hidden.value || Boolean(drawer.value) || bookPortal.value === 'open',
+)
+const bookSleeping = computed(
+  () => hidden.value || Boolean(drawer.value) || bookPortal.value === 'closed',
+)
+
+function syncPlayback() {
+  townOwner?.setPaused(townPaused.value)
+  if (bookCtrl) {
+    if (bookSleeping.value) bookCtrl.sleep()
+    else bookCtrl.wake()
+  }
+}
+
+watch([townPaused, bookSleeping], syncPlayback)
+
+watch([progress, freeRoam], ([p, roaming]) => {
+  townOwner?.setLockControls(!roaming)
+  if (bookPortal.value === 'closed') {
+    townOwner?.setScrollProgress(roaming ? null : p)
+  }
+})
+
+async function ensureBookMounted() {
+  if (bookCtrl || bookMounting || !bookSlotRef.value) return
+  bookMounting = true
+  try {
+    const { mountBook } = await import('../book/book.js')
+    if (!bookSlotRef.value) return
+    const assetBaseUrl = `${import.meta.env.BASE_URL}book/`
+    bookCtrl = mountBook(bookSlotRef.value, {
+      initialState: 'cover',
+      lockPanorama: true,
+      embedded: true,
+      showChrome: true,
+      keyboardNav: true,
+      assetBaseUrl,
+    })
+    if (bookSleeping.value) bookCtrl.sleep()
+    await bookCtrl.ready
+    bookReady.value = true
+    syncPlayback()
+  } catch (err) {
+    console.error('Failed to mount 3D pop-up book', err)
+  } finally {
+    bookMounting = false
+  }
+}
+
+async function enterBookPortal() {
+  if (bookPortal.value !== 'closed') return
+  cancelTour()
+  freeRoam.value = false
+  bookPortal.value = 'diving'
+  // 1. Fly Town camera straight into pedestal book ⑤ while waking Book behind the veil
+  townOwner?.setDiveBook(true)
+  const mountPromise = ensureBookMounted()
+  await new Promise((r) => setTimeout(r, 720))
+  await mountPromise
+  if (bookPortal.value !== 'diving') return
+  // 2. Hand off WebGL cleanly & open the book automatically into Chapter 1
+  bookPortal.value = 'open'
+  syncPlayback()
+  if (bookCtrl) {
+    await bookCtrl.setTargetState('cover')
+    await new Promise((r) => setTimeout(r, 320))
+    if (bookPortal.value === 'open') {
+      void bookCtrl.setTargetState('ch1')
+    }
+  }
+}
+
+async function exitBookPortal() {
+  if (bookPortal.value !== 'open') return
+  bookPortal.value = 'exiting'
+  try {
+    if (bookCtrl) {
+      await bookCtrl.setTargetState('cover')
+    }
+  } catch {
+    /* ignore */
+  }
+  await new Promise((r) => setTimeout(r, 240))
+  townOwner?.setDiveBook(false)
+  bookPortal.value = 'closed'
+  syncPlayback()
+}
+
+function handleStudioHotspot(hotspot: Hotspot) {
+  if (hotspot === 'Notes') {
+    void enterBookPortal()
+  } else if (hotspot === 'Computer') {
+    openAppsDrawer('nexus')
+  } else if (hotspot === 'Books' || hotspot === 'Board') {
+    openDrawer('blog')
+  } else if (hotspot === 'Frostwick') {
+    openDrawer('lab')
+  }
+}
+
+function readScrollProgress() {
+  scrollRaf = 0
+  const track = trackRef.value
+  if (!track || typeof window === 'undefined') return
+  const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight)
+  const rect = track.getBoundingClientRect()
+  const raw = Math.min(1, Math.max(0, -rect.top / maxScroll))
+  progress.value = raw
+  // Silently preload the 5-chapter pop-up book once user passes NewCrisp
+  if (raw >= 0.45 && !bookCtrl && !bookMounting) {
+    void ensureBookMounted()
+  }
+}
+
+function onScroll() {
+  if (!scrollRaf) scrollRaf = requestAnimationFrame(readScrollProgress)
+}
+
+let tourToken = 0
+function cancelTour() {
+  tourToken++
+}
+
+function scrollDirectToStop(stop: StageStop) {
+  const track = trackRef.value
+  if (!track || typeof window === 'undefined') return
+  const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight)
+  const top = track.offsetTop + maxScroll * Math.min(0.995, stop.targetP)
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' })
+}
+
+async function scrollToStop(stop: StageStop) {
+  const token = ++tourToken
+  const targetIdx = STOPS.findIndex((s) => s.id === stop.id)
+  const startIdx = activeStopIndex.value
+  const reduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (!reduced && targetIdx >= 0 && Math.abs(targetIdx - startIdx) > 1) {
+    const dir = targetIdx > startIdx ? 1 : -1
+    for (let i = startIdx + dir; dir > 0 ? i <= targetIdx : i >= targetIdx; i += dir) {
+      if (token !== tourToken) return
+      scrollDirectToStop(STOPS[i])
+      if (i === targetIdx) break
+      await new Promise((r) => setTimeout(r, 1950))
+    }
+    return
+  }
+
+  scrollDirectToStop(stop)
+}
+
+function openAppsDrawer(projectId?: ProjectId) {
+  if (projectId) activeAppId.value = projectId
+  drawer.value = 'apps'
+}
+
+function openDrawer(mode: DrawerMode) {
+  drawer.value = mode
+}
+
+function closeDrawer() {
+  drawer.value = null
+}
+
+function onKeyDown(e: KeyboardEvent) {
+  if (e.key === 'Escape') {
+    if (drawer.value) closeDrawer()
+    else if (bookPortal.value === 'open') void exitBookPortal()
+  }
+}
+
+function updateVisibility() {
+  hidden.value = document.hidden
+}
+
+async function startTown() {
+  if (townOwner || !townSlotRef.value) return
+  try {
+    const { mountTown: loadTown } = await import('../codeville/mount')
+    if (!townSlotRef.value) return
+    const format: ModelFormat =
+      new URLSearchParams(location.search).get('model') === 'meshopt' ? 'meshopt' : 'raw'
+    townMountEl = document.createElement('div')
+    townMountEl.className = 'cv-root'
+    townSlotRef.value.append(townMountEl)
+    townOwner = loadTown(
+      townMountEl,
+      true,
+      format,
+      false,
+      (p) => {
+        if (p?.percent === 100) townReady.value = true
+        emit('loadProgress', p)
+      },
+      'home',
+      true,
+      handleStudioHotspot,
+    )
+    townOwner.setScrollProgress(freeRoam.value ? null : progress.value)
+    syncPlayback()
+  } catch (err) {
+    console.error('Failed to mount Codeville town', err)
+    emit('loadProgress', null)
+  }
+}
+
+onMounted(() => {
+  updateVisibility()
+  document.addEventListener('visibilitychange', updateVisibility)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('wheel', cancelTour, { passive: true })
+  window.addEventListener('touchstart', cancelTour, { passive: true })
+  window.addEventListener('resize', onScroll, { passive: true })
+  window.addEventListener('keydown', onKeyDown)
+  readScrollProgress()
+  void startTown()
+})
+
+onBeforeUnmount(() => {
+  if (scrollRaf) cancelAnimationFrame(scrollRaf)
+  document.removeEventListener('visibilitychange', updateVisibility)
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('wheel', cancelTour)
+  window.removeEventListener('touchstart', cancelTour)
+  window.removeEventListener('resize', onScroll)
+  window.removeEventListener('keydown', onKeyDown)
+  townOwner?.dispose()
+  townMountEl?.remove()
+  bookCtrl?.dispose()
+})
+</script>
+
+<template>
+  <div ref="trackRef" class="ot-track" :data-stop="activeStop.id">
+    <div class="ot-sticky" :class="{ 'is-dark': isDarkHud }">
+      <!-- Full-Bleed Codeville 3D Town -->
+      <div
+        class="ot-layer ot-town-layer"
+        :class="{ 'is-diving': bookPortal === 'diving' || bookPortal === 'open' }"
+      >
+        <div ref="townSlotRef" class="ot-town-slot" :class="{ 'is-roaming': freeRoam }">
+          <img
+            class="ot-poster"
+            :class="{ 'is-hidden': townReady }"
+            :src="media('day.jpg')"
+            alt="Codeville 3D 小镇"
+            width="1800"
+            height="1238"
+          />
+        </div>
+      </div>
+
+      <!-- Minimal Frameless Top Bar (Slimmed down: Diegetic UI lives inside the 3D Studio) -->
+      <header class="ot-nav" :class="{ 'is-hidden': isBookOverlayVisible }">
+        <button type="button" class="ot-brand" @click="scrollToStop(STOPS[0])">
+          <strong>JXM</strong>
+          <i aria-hidden="true" />
+          <span>CODEVILLE</span>
+        </button>
+
+        <nav class="ot-nav-links" aria-label="主导航">
+          <button
+            type="button"
+            class="ot-nav-btn accent"
+            :aria-pressed="freeRoam"
+            @click="freeRoam = !freeRoam"
+          >
+            {{ freeRoam ? '退出漫游' : '自由漫游' }}
+          </button>
+          <button type="button" class="ot-nav-btn" @click="openAppsDrawer()">索引 ≡</button>
+          <a
+            class="ot-nav-link"
+            :href="SITE_PROFILE.githubProfile"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub ↗
+          </a>
+        </nav>
+      </header>
+
+      <!-- Unified Frameless Monumental Typography (Pier Gorelli line-clip + Möbius char stagger) -->
+      <div class="ot-type-stage" :class="{ 'is-dark': isDarkHud, 'is-hidden': isBookOverlayVisible }">
+        <Transition name="ot-type" mode="out-in">
+          <div :key="activeStop.id" class="ot-type-block">
+            <div class="ot-kicker-wrap">
+              <span class="ot-kicker">{{ activeStop.kicker }}</span>
+            </div>
+
+            <div class="ot-title-mask">
+              <h1 class="ot-title" :aria-label="activeStop.title">
+                <span
+                  v-for="(ch, i) in activeTitleChars"
+                  :key="activeStop.id + '-' + i"
+                  class="ot-char"
+                  :style="{ '--i': i }"
+                >{{ ch === ' ' ? '\u00A0' : ch }}</span>
+              </h1>
+            </div>
+
+            <div v-if="activeStop.projectId || activeStop.id === 'ST-inside'" class="ot-inline-actions">
+              <template v-if="activeStop.projectId">
+                <button
+                  type="button"
+                  class="ot-inline-link primary"
+                  @click="openAppsDrawer(activeStop.projectId)"
+                >
+                  原位试玩 ↗
+                </button>
+                <span class="ot-inline-sep" aria-hidden="true">/</span>
+                <button type="button" class="ot-inline-link" @click="openDrawer('blog')">
+                  开发手记
+                </button>
+              </template>
+              <template v-else-if="activeStop.id === 'ST-inside'">
+                <button type="button" class="ot-inline-link primary" @click="enterBookPortal">
+                  翻开 ⑤ 《不可见之境》 ↗
+                </button>
+                <span class="ot-inline-sep" aria-hidden="true">/</span>
+                <button type="button" class="ot-inline-link" @click="openAppsDrawer('nexus')">
+                  ① 软件控制台
+                </button>
+                <span class="ot-inline-sep" aria-hidden="true">/</span>
+                <button type="button" class="ot-inline-link" @click="openDrawer('blog')">
+                  ③ 开发手记
+                </button>
+                <span class="ot-inline-sep" aria-hidden="true">/</span>
+                <button type="button" class="ot-inline-link" @click="openDrawer('lab')">
+                  ⑥ 暗房实验
+                </button>
+              </template>
+            </div>
+          </div>
+        </Transition>
+      </div>
+
+      <!-- Minimal Right 1px Progress Rail -->
+      <nav
+        class="ot-rail"
+        :class="{ 'is-dark': isDarkHud, 'is-hidden': isBookOverlayVisible }"
+        aria-label="漫游章节进度"
+      >
+        <button
+          v-for="(stop, idx) in STOPS"
+          :key="stop.id"
+          type="button"
+          class="ot-rail-dot"
+          :class="{ active: idx === activeStopIndex }"
+          :title="stop.label"
+          :aria-label="stop.label"
+          :aria-current="idx === activeStopIndex ? 'step' : undefined"
+          @click="scrollToStop(stop)"
+        >
+          <span class="ot-rail-label">{{ stop.short }}</span>
+          <i class="ot-rail-tick" aria-hidden="true" />
+        </button>
+      </nav>
+
+      <!-- Alice-in-Wonderland Full-Screen 3D Pop-Up Book Theater -->
+      <div
+        class="ot-book-theater"
+        :class="{
+          'is-diving': bookPortal === 'diving',
+          'is-open': isBookOpen,
+          'is-exiting': bookPortal === 'exiting',
+        }"
+        :aria-hidden="!isBookOpen"
+      >
+        <div ref="bookSlotRef" class="ot-book-slot" />
+        <button
+          v-if="isBookOpen"
+          type="button"
+          class="ot-book-back"
+          @click="exitBookPortal"
+        >
+          ← 合书返回工作室
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Slide-Out Drawer for Live Apps, Dev Journal, and Darkroom Lab -->
+    <transition name="ot-drawer">
+      <div v-if="drawer" class="ot-drawer-backdrop" @click.self="closeDrawer">
+        <section
+          class="ot-drawer-panel"
+          :class="{ 'is-dark': drawer === 'lab' }"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="drawer === 'apps' ? '软件试玩展馆' : drawer === 'blog' ? '开发手记' : '暗房实验室'"
+        >
+          <div class="ot-drawer-head">
+            <div class="ot-drawer-tabs">
+              <button
+                type="button"
+                :class="{ active: drawer === 'apps' }"
+                @click="drawer = 'apps'"
+              >
+                01 · 软件试玩
+              </button>
+              <button
+                type="button"
+                :class="{ active: drawer === 'blog' }"
+                @click="drawer = 'blog'"
+              >
+                02 · 开发手记
+              </button>
+              <button
+                type="button"
+                :class="{ active: drawer === 'lab' }"
+                @click="drawer = 'lab'"
+              >
+                03 · 暗房实验
+              </button>
+            </div>
+            <button type="button" class="ot-drawer-close" @click="closeDrawer">
+              返回三维漫游 ✕
+            </button>
+          </div>
+
+          <div class="ot-drawer-body">
+            <template v-if="drawer === 'apps'">
+              <AppWindowFrame :project="activeProject" @reset="demoRef?.reset?.()">
+                <template #tabs>
+                  <ProjectSelector v-model="activeAppId" />
+                </template>
+                <component :is="demoMap[activeAppId]" ref="demoRef" :key="activeAppId" />
+              </AppWindowFrame>
+            </template>
+            <BlogSection v-else-if="drawer === 'blog'" @jump-demo="openAppsDrawer" />
+            <PlaygroundSection v-else-if="drawer === 'lab'" />
+          </div>
+        </section>
+      </div>
+    </transition>
+  </div>
+</template>
+
+<style scoped>
+.ot-track {
+  position: relative;
+  height: 620svh;
+  background: #f4f2ec;
+}
+
+.ot-sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: #f4f2ec;
+  transition: background-color 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ot-sticky.is-dark {
+  background: #162b35;
+}
+
+.ot-layer {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 620ms ease;
+}
+
+.ot-town-layer.is-diving {
+  transform: scale(1.12);
+  filter: brightness(0.72);
+}
+
+.ot-town-slot,
+.ot-book-slot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.ot-town-slot :deep(.cv-root),
+.ot-town-slot :deep(.cv-canvas) {
+  width: 100%;
+  height: 100%;
+}
+
+.ot-town-slot :deep(.controls) {
+  display: none !important;
+}
+
+.ot-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 500ms ease;
+  pointer-events: none;
+}
+
+.ot-poster.is-hidden {
+  opacity: 0;
+}
+
+/* Minimal Awwwards Frameless Top Bar */
+.ot-nav {
+  position: absolute;
+  top: 26px;
+  left: 40px;
+  right: 40px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  transition: opacity 320ms ease, transform 320ms ease;
+}
+
+.ot-nav.is-hidden {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+.ot-brand {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  border: 0;
+  padding: 6px 0;
+  background: transparent;
+  color: #151a20;
+  cursor: pointer;
+  text-shadow: 0 1px 14px rgba(244, 242, 236, 0.9);
+  transition: opacity 200ms ease;
+}
+
+.ot-brand:hover {
+  opacity: 0.72;
+}
+
+.ot-brand strong {
+  font: 700 14px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.16em;
+}
+
+.ot-brand i {
+  display: block;
+  width: 1px;
+  height: 11px;
+  background: currentColor;
+  opacity: 0.34;
+}
+
+.ot-brand span {
+  font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.18em;
+  opacity: 0.72;
+}
+
+.is-dark .ot-brand {
+  color: #efe5cc;
+  text-shadow: 0 2px 14px rgba(8, 16, 24, 0.85);
+}
+
+.ot-nav-links {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(244, 242, 236, 0.44);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.is-dark .ot-nav-links {
+  background: rgba(16, 33, 43, 0.52);
+}
+
+.ot-nav-btn,
+.ot-nav-link {
+  position: relative;
+  font: 500 12px/1 system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.06em;
+  color: #161b21;
+  text-decoration: none;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.ot-nav-btn::after,
+.ot-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ot-nav-btn:hover::after,
+.ot-nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+.ot-nav-btn.accent {
+  color: #b84222;
+}
+
+.ot-nav-btn.accent[aria-pressed='true'] {
+  color: #d94e2a;
+}
+
+.ot-nav-btn.accent[aria-pressed='true']::after {
+  transform: scaleX(1);
+}
+
+.is-dark .ot-nav-btn,
+.is-dark .ot-nav-link {
+  color: rgba(239, 229, 204, 0.92);
+}
+
+.is-dark .ot-nav-btn.accent {
+  color: #dfc48d;
+}
+
+/* Unified Frameless Bottom-Left Kinetic Typography (Pier Gorelli + Möbius) */
+.ot-type-stage {
+  position: absolute;
+  left: 40px;
+  bottom: 34px;
+  z-index: 10;
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+
+.ot-type-stage.is-hidden {
+  opacity: 0;
+}
+
+.ot-type-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ot-kicker-wrap {
+  margin-bottom: 6px;
+}
+
+.ot-kicker {
+  display: inline-block;
+  font: 600 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.18em;
+  color: #d94e2a;
+  text-shadow: 0 1px 12px rgba(244, 242, 236, 0.85);
+}
+
+.ot-type-stage.is-dark .ot-kicker {
+  color: #dfc48d;
+  text-shadow: 0 2px 14px rgba(10, 22, 30, 0.9);
+}
+
+.ot-title-mask {
+  overflow: visible;
+}
+
+.ot-title {
+  margin: 0;
+  display: inline-flex;
+  font-family: Georgia, 'Songti SC', 'STSong', serif;
+  font-weight: 500;
+  font-size: clamp(56px, 8.2vw, 126px);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  color: #14181d;
+  text-shadow: 0 4px 28px rgba(244, 242, 236, 0.78);
+}
+
+.ot-type-stage.is-dark .ot-title {
+  color: #f3ecde;
+  text-shadow: 0 6px 32px rgba(8, 18, 26, 0.85);
+}
+
+.ot-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Inline Frameless Actions Beneath Monumental Title */
+.ot-inline-actions {
+  pointer-events: auto;
+  margin-top: 14px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 0;
+  background: transparent;
+}
+
+.ot-type-stage.is-dark .ot-inline-actions {
+  background: transparent;
+}
+
+.ot-inline-link {
+  position: relative;
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  font: 500 12px/1.2 system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.05em;
+  color: #161b21;
+  cursor: pointer;
+}
+
+.ot-inline-link.primary {
+  color: #b84222;
+  font-weight: 600;
+}
+
+.ot-type-stage.is-dark .ot-inline-link {
+  color: rgba(239, 229, 204, 0.88);
+}
+
+.ot-type-stage.is-dark .ot-inline-link.primary {
+  color: #ebd097;
+}
+
+.ot-inline-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ot-inline-link:hover::after {
+  transform: scaleX(1);
+}
+
+.ot-inline-sep {
+  font-size: 11px;
+  opacity: 0.35;
+  color: #161b21;
+}
+
+.ot-type-stage.is-dark .ot-inline-sep {
+  color: #efe5cc;
+}
+
+/* Unmasked Smooth Staggered Character Entrance & Exit */
+.ot-type-enter-active {
+  transition: opacity 280ms ease;
+}
+.ot-type-leave-active {
+  transition: opacity 260ms ease;
+}
+
+.ot-type-enter-active .ot-kicker {
+  transition: opacity 420ms ease, transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ot-type-enter-from .ot-kicker {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.ot-type-leave-to .ot-kicker {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.ot-type-enter-active .ot-char {
+  transition:
+    transform 620ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 460ms ease;
+  transition-delay: calc(var(--i) * 22ms);
+}
+.ot-type-enter-from .ot-char {
+  opacity: 0;
+  transform: translateY(24px);
+}
+.ot-type-enter-to .ot-char {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ot-type-leave-active .ot-char {
+  transition:
+    transform 260ms cubic-bezier(0.55, 0, 1, 0.45),
+    opacity 220ms ease;
+  transition-delay: calc(var(--i) * 8ms);
+}
+.ot-type-leave-to .ot-char {
+  opacity: 0;
+  transform: translateY(-18px);
+}
+
+.ot-type-enter-active .ot-inline-actions {
+  transition: opacity 420ms ease 180ms, transform 420ms cubic-bezier(0.16, 1, 0.3, 1) 180ms;
+}
+.ot-type-enter-from .ot-inline-actions {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.ot-type-leave-to .ot-inline-actions {
+  opacity: 0;
+}
+
+/* Minimal Right 1px Progress Rail */
+.ot-rail {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  transition: opacity 280ms ease;
+}
+
+.ot-rail.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ot-rail-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  border: 0;
+  background: transparent;
+  color: rgba(22, 26, 31, 0.52);
+  cursor: pointer;
+}
+
+.ot-rail.is-dark .ot-rail-dot {
+  color: rgba(239, 229, 204, 0.5);
+}
+
+.ot-rail-label {
+  font: 500 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  transform: translateX(4px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.ot-rail-dot:hover .ot-rail-label,
+.ot-rail-dot.active .ot-rail-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.ot-rail-tick {
+  display: block;
+  width: 10px;
+  height: 1.5px;
+  background: currentColor;
+  transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1), background-color 220ms ease;
+}
+
+.ot-rail-dot.active {
+  color: #d94e2a;
+}
+
+.ot-rail.is-dark .ot-rail-dot.active {
+  color: #dfc48d;
+}
+
+.ot-rail-dot.active .ot-rail-tick {
+  width: 24px;
+}
+
+/* Alice-in-Wonderland Full-Screen 3D Book Theater */
+.ot-book-theater {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: #162b35;
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ot-book-theater.is-diving {
+  opacity: 0.32;
+  transform: scale(0.96);
+}
+
+.ot-book-theater.is-open {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.ot-book-theater.is-exiting {
+  opacity: 0;
+  transform: scale(0.94);
+  pointer-events: none;
+}
+
+.ot-book-back {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 196, 141, 0.36);
+  background: rgba(16, 33, 43, 0.78);
+  backdrop-filter: blur(10px);
+  color: #f1e6cc;
+  font: 500 12px/1 system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.ot-book-back:hover {
+  background: #dfc48d;
+  border-color: #dfc48d;
+  color: #10212b;
+}
+
+/* Right Slide-Out Drawer */
+.ot-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(9, 15, 22, 0.56);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ot-drawer-panel {
+  width: min(1120px, 94vw);
+  height: 100%;
+  background: #f4f2ec;
+  color: #161a1f;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid rgba(22, 26, 31, 0.14);
+}
+
+.ot-drawer-panel.is-dark {
+  background: #141311;
+  color: #efe5cc;
+  border-left-color: rgba(223, 196, 141, 0.2);
+}
+
+.ot-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(22, 26, 31, 0.12);
+}
+
+.ot-drawer-panel.is-dark .ot-drawer-head {
+  border-bottom-color: rgba(223, 196, 141, 0.16);
+}
+
+.ot-drawer-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.ot-drawer-tabs button,
+.ot-drawer-close {
+  font: 500 12px/1 system-ui, -apple-system, sans-serif;
+  padding: 8px 14px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.72;
+}
+
+.ot-drawer-tabs button.active,
+.ot-drawer-close:hover {
+  opacity: 1;
+  background: #161a1f;
+  color: #f4f2ec;
+  border-color: #161a1f;
+}
+
+.ot-drawer-panel.is-dark .ot-drawer-tabs button.active,
+.ot-drawer-panel.is-dark .ot-drawer-close:hover {
+  background: #dfc48d;
+  color: #141311;
+  border-color: #dfc48d;
+}
+
+.ot-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px 40px;
+}
+
+.ot-drawer-enter-active,
+.ot-drawer-leave-active {
+  transition: opacity 260ms ease;
+}
+
+.ot-drawer-enter-active .ot-drawer-panel,
+.ot-drawer-leave-active .ot-drawer-panel {
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ot-drawer-enter-from,
+.ot-drawer-leave-to {
+  opacity: 0;
+}
+
+.ot-drawer-enter-from .ot-drawer-panel,
+.ot-drawer-leave-to .ot-drawer-panel {
+  transform: translateX(48px);
+}
+
+@media (max-width: 780px) {
+  .ot-nav {
+    top: 14px;
+    left: 16px;
+    right: 16px;
+  }
+  .ot-brand span {
+    display: none;
+  }
+  .ot-type-stage {
+    left: 18px;
+    bottom: 22px;
+    right: 44px;
+  }
+  .ot-rail-label {
+    display: none;
+  }
+}
+</style>

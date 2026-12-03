@@ -29,6 +29,13 @@ export class Studio {
     this.goal = open ? 1 : 0
     this.apply()
   }
+  setProgress(p: number, inside = false) {
+    const clamped = Math.max(0, Math.min(1, p))
+    this.progress = clamped
+    this.goal = clamped
+    this.inside = inside && clamped >= 0.98
+    this.apply()
+  }
   observe() {
     if (this.progress === 1) {
       this.inside = true

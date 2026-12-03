@@ -1,23 +1,10 @@
 <script setup lang="ts">
-import { vArrive } from './arrive'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import SkyVoyageScene from './components/sky-voyage/SkyVoyageScene.vue'
-import GallerySky from './components/sky-voyage/GallerySky.vue'
-import ProjectSelector from './components/ProjectSelector.vue'
-import GardenManifesto from './components/GardenManifesto.vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import PagePreloader from './components/PagePreloader.vue'
-import { PROJECTS, SITE_PROFILE, type ProjectId } from './config/projects'
 import { href } from './catalog'
 import type { TownLoadProgress } from './codeville/scene/model'
 import TownStage from './components/TownStage.vue'
-import AppWindowFrame from './components/AppWindowFrame.vue'
-import BlogSection from './components/BlogSection.vue'
-import PlaygroundSection from './components/PlaygroundSection.vue'
-import NexusMock from './demos/NexusMock.vue'
-import FlowOpsMock from './demos/FlowOpsMock.vue'
-import NewCrispMock from './demos/NewCrispMock.vue'
-import BookhouseMock from './demos/BookhouseMock.vue'
-import ReadFreeMock from './demos/ReadFreeMock.vue'
+import OneTakeStage from './components/OneTakeStage.vue'
 
 const props = defineProps<{
   route: string
@@ -26,175 +13,54 @@ const props = defineProps<{
 const entry = ref<TownLoadProgress | null>({ percent: 0, label: '正在启动三维小镇' })
 const lifting = ref(false)
 const mounted = ref(false)
-// The loader and prerendered poster can change scroll anchors during a reload.
+const resumingHome = ref(false)
+const homeLoadFailed = ref(false)
+
 function rememberReadingPosition() {
   history.replaceState({ ...history.state, townScrollY: window.scrollY }, '')
 }
+function detectReadingPosition() {
+  if (window.scrollY <= 1) return
+  resumingHome.value = true
+  window.removeEventListener('scroll', detectReadingPosition)
+}
 onMounted(() => {
   mounted.value = true
-  if (props.route === '/') window.addEventListener('pagehide', rememberReadingPosition)
-})
-onBeforeUnmount(() => window.removeEventListener('pagehide', rememberReadingPosition))
-function revealPage() {
-  if (props.route === '/') {
-    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-    const savedY = history.state?.townScrollY
-    if (navigation?.type === 'reload' && Number.isFinite(savedY)) {
-      window.scrollTo({ top: savedY, behavior: 'instant' })
-    }
+  if (props.route !== '/') return
+  window.addEventListener('pagehide', rememberReadingPosition)
+  window.addEventListener('scroll', detectReadingPosition, { passive: true })
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+  const savedY = history.state?.townScrollY
+  if (navigation?.type === 'reload' && Number.isFinite(savedY)) {
+    window.scrollTo({ top: savedY, behavior: 'instant' })
   }
+  detectReadingPosition()
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('pagehide', rememberReadingPosition)
+  window.removeEventListener('scroll', detectReadingPosition)
+})
+
+function revealPage() {
+  window.removeEventListener('scroll', detectReadingPosition)
   lifting.value = true
 }
 const homeCovered = computed(() => props.route === '/' && !!entry.value && !lifting.value)
 function updateEntry(progress: TownLoadProgress | null) {
-  if (entry.value) entry.value = progress
-}
-
-const activeAppId = ref<ProjectId>('nexus')
-const demoRef = ref<{ reset?: () => void } | null>(null)
-const wiping = ref(false)
-let wipeTimer: ReturnType<typeof setTimeout> | undefined
-
-const activeProject = computed(
-  () => PROJECTS.find((p) => p.id === activeAppId.value) ?? PROJECTS[0],
-)
-
-const demoMap = {
-  nexus: NexusMock,
-  flowops: FlowOpsMock,
-  newcrisp: NewCrispMock,
-  webtsglxt: BookhouseMock,
-  readfree: ReadFreeMock,
-} as const
-
-watch(activeAppId, () => {
-  wiping.value = false
-  clearTimeout(wipeTimer)
-  requestAnimationFrame(() => {
-    wiping.value = true
-    wipeTimer = setTimeout(() => {
-      wiping.value = false
-    }, 720)
-  })
-})
-
-function handleResetDemo() {
-  demoRef.value?.reset?.()
-}
-
-function jumpToDemo(id: ProjectId) {
-  activeAppId.value = id
-  if (typeof document !== 'undefined') {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    document
-      .getElementById('apps')
-      ?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' })
-  }
-}
-
-// 03 · The Process Gantt Timeline (Staggered Grow + Hover Focus & Dim + Click Jump)
-const processRef = ref<HTMLElement | null>(null)
-const processVisible = ref(false)
-const hoveredMilestone = ref<number | null>(null)
-let processObserver: IntersectionObserver | undefined
-
-const processColumns = [
-  '01 · 前端启蒙',
-  '02 · 桌面与 AI',
-  '03 · 工程闭环',
-  '04 · 三维世界',
-] as const
-
-const processMilestones: {
-  col: number
-  label: string
-  width: string
-  left: string
-  accent?: boolean
-  target: ProjectId | 'world'
-}[] = [
-  { col: 0, label: 'WebTsglxt · 7 态动态天气沉浸书屋', width: '38%', left: '0%', target: 'webtsglxt' },
-  { col: 1, label: 'ReadFree · 液态玻璃 & 六阶段 Agent', width: '38%', left: '20%', target: 'readfree' },
-  { col: 2, label: 'Nexus / FlowOps / NewCrisp 全栈矩阵', width: '40%', left: '38%', target: 'nexus' },
-  { col: 3, label: 'Codeville 3D 云海小镇 & 霜镇夜邮局', width: '40%', left: '60%', accent: true, target: 'world' },
-]
-
-function openMilestone(target: ProjectId | 'world') {
-  if (target === 'world') {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    document.getElementById('world')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' })
+  if (!entry.value) return
+  if (props.route === '/' && progress === null) {
+    homeLoadFailed.value = true
     return
   }
-  jumpToDemo(target)
+  entry.value = progress
 }
-
-// 01 · Plan A Gallery Frame Expansion & Masthead Exit (scroll 0 -> 200px expand, exit before town reaches header)
-const heroExpand = ref(0)
-const navExited = ref(false)
-const navMerged = computed(() => heroExpand.value > 0.72)
-const townWrapRef = ref<HTMLElement | null>(null)
-let heroRaf = 0
-
-function syncHeroScroll() {
-  heroRaf = 0
-  if (typeof window === 'undefined') return
-  const y = Math.max(0, window.scrollY)
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  // Finish expansion early (within 0 -> 100px) well before the #world / #garden seam enters view
-  heroExpand.value = reduced ? 1 : Math.min(1, y / 100)
-  const townTop = townWrapRef.value?.getBoundingClientRect().top
-  const touchingTown = townTop !== undefined && townTop <= 88
-  navExited.value = touchingTown || y > Math.min(340, window.innerHeight * 0.4)
-}
-
-function onHeroScroll() {
-  if (!heroRaf) {
-    heroRaf = requestAnimationFrame(syncHeroScroll)
-  }
-}
-
-onMounted(() => {
-  if (typeof window === 'undefined') return
-  syncHeroScroll()
-  window.addEventListener('scroll', onHeroScroll, { passive: true })
-  window.addEventListener('resize', onHeroScroll, { passive: true })
-
-  if (!processRef.value) return
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-    processVisible.value = true
-    return
-  }
-  processObserver = new IntersectionObserver(
-    (entries) => {
-      const entry = entries[0]
-      if (!entry) return
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.22) {
-        processVisible.value = true
-      } else if (!entry.isIntersecting || entry.intersectionRatio < 0.06) {
-        processVisible.value = false
-        hoveredMilestone.value = null
-      }
-    },
-    { threshold: [0, 0.06, 0.22], rootMargin: '-4% 0px -4% 0px' },
-  )
-  processObserver.observe(processRef.value)
-})
-
-onBeforeUnmount(() => {
-  if (typeof window !== 'undefined') {
-    window.removeEventListener('scroll', onHeroScroll)
-    window.removeEventListener('resize', onHeroScroll)
-    if (heroRaf) cancelAnimationFrame(heroRaf)
-  }
-  processObserver?.disconnect()
-})
 </script>
 
 <template>
   <div class="ed-page" :data-route="route">
     <PagePreloader
       v-if="entry && (route === '/' || route === '/explore/')"
-      :load="entry" :curtain="route === '/'"
+      :load="entry" :curtain="route === '/'" :resume="resumingHome" :failed="homeLoadFailed"
       @reveal="revealPage" @finished="entry = null"
     />
     <!-- Dedicated /explore/ Full 3D Route -->
@@ -211,189 +77,9 @@ onBeforeUnmount(() => {
       </div>
     </main>
 
-    <!-- Main Editorial Gallery Home -->
+    <!-- Main One-Take Spatial Journey Home (Codeville 4 Buildings -> Studio Book -> 5-Chapter Pop-Up Book) -->
     <div v-else :class="{ 'home-covered': homeCovered }" :inert="mounted && route === '/' && !!entry">
-      <!-- 01 · Plan A Gallery Frame Expansion + Editorial Slogan Masthead -->
-      <section
-        id="world"
-        class="sky-hero"
-        :style="{ '--expand': heroExpand }"
-      >
-        <!-- Frameless Editorial Slogan Masthead (keeps .pb-nav-wrap for ProjectSelector) -->
-        <header
-          class="pb-nav-wrap"
-          :class="{ 'is-merged': navMerged, 'is-exited': navExited }"
-        >
-          <div class="ed-nav">
-            <a class="ed-brand" :href="href('/')">
-              <strong>JXM</strong>
-            </a>
-
-            <p class="ed-slogan">
-              CODEVILLE <span class="ed-slogan-dot" aria-hidden="true">·</span> 像素、光影与可把玩的软件
-            </p>
-
-            <div class="ed-nav-actions">
-              <a
-                class="ed-nav-pill"
-                :href="SITE_PROFILE.careerSite"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                求职站 ↗
-              </a>
-              <a
-                class="ed-nav-pill dark"
-                :href="SITE_PROFILE.githubProfile"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GitHub
-              </a>
-            </div>
-          </div>
-        </header>
-
-        <!-- GPU-Composited Expanding Sky Canvas Frame -->
-        <div class="sky-frame">
-          <SkyVoyageScene v-if="route === '/'" :waiting="homeCovered" />
-
-          <div class="pb-shell sky-hero-body">
-            <!-- Oversized Translucent Serif Watermark -->
-            <div class="sky-watermark ed-serif" aria-hidden="true">CODEVILLE</div>
-
-            <!-- Centered Translucent Glass 3D Town Stage -->
-            <div ref="townWrapRef" class="sky-town-wrap">
-              <span class="town-wake lower" aria-hidden="true"></span>
-              <span class="town-wake upper" aria-hidden="true"></span>
-              <TownStage :auto-start="route === '/'" :compact="true" @load-progress="updateEntry" />
-            </div>
-
-            <!-- Restrained Editorial Caption Below Town -->
-            <div class="sky-caption pb-animate-in">
-              <a href="#garden" class="sky-scroll ed-serif">scroll ▾</a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 02 · Warm Sand Parallax Manifesto (Exact Screenshot 2!) -->
-      <div id="garden">
-        <GardenManifesto />
-      </div>
-
-      <!-- 03 · Full-Bleed Restrained Brand Theater (5 Projects) -->
-      <section id="apps" class="theater-band">
-        <GallerySky />
-        <div class="pb-shell">
-          <div v-arrive class="pb-section-head">
-            <div>
-              <span class="pb-kicker">02 · LIVE SOFTWARE GALLERY</span>
-              <h2 class="pb-title">五大软件「免跳转」原风格试玩展馆</h2>
-            </div>
-          </div>
-
-          <AppWindowFrame :project="activeProject" @reset="handleResetDemo">
-            <template #tabs>
-              <ProjectSelector v-model="activeAppId" />
-            </template>
-            <component :is="demoMap[activeAppId]" ref="demoRef" :key="activeAppId" />
-            <div class="wipe-overlay" :class="{ 'wipe-active': wiping }" aria-hidden="true">
-              <div class="wbar b1" />
-              <div class="wbar b2" />
-              <div class="wbar b3" />
-            </div>
-          </AppWindowFrame>
-        </div>
-      </section>
-
-      <!-- 04 · Restrained Swiss Gantt Process Timeline -->
-      <section id="process" class="process-band">
-        <div class="pb-shell">
-          <div v-arrive class="pb-section-head">
-            <div>
-              <span class="pb-kicker">03 · THE PROCESS</span>
-              <h2 class="pb-title">建造历程与技术脉络</h2>
-            </div>
-            <span class="process-year">2025 — 2026</span>
-          </div>
-
-          <div
-            ref="processRef"
-            class="gantt-wrap"
-            :class="{ 'is-visible': processVisible, 'has-hover': hoveredMilestone !== null }"
-            @mouseleave="hoveredMilestone = null"
-          >
-            <div class="gantt-cols">
-              <div
-                v-for="(colLabel, ci) in processColumns"
-                :key="colLabel"
-                class="gantt-col"
-                :class="{ 'is-active': hoveredMilestone === ci }"
-                :style="{ '--col-idx': ci }"
-              >
-                <span>{{ colLabel }}</span>
-              </div>
-            </div>
-            <div class="gantt-bars">
-              <div
-                v-for="(item, idx) in processMilestones"
-                :key="item.label"
-                class="gantt-bar-row"
-                :style="{ '--row-idx': idx, width: item.width, marginLeft: item.left }"
-              >
-                <button
-                  type="button"
-                  class="gantt-bar"
-                  :class="{
-                    accent: item.accent,
-                    'is-focused': hoveredMilestone === idx,
-                    'is-dimmed': hoveredMilestone !== null && hoveredMilestone !== idx,
-                  }"
-                  @mouseenter="hoveredMilestone = idx"
-                  @focus="hoveredMilestone = idx"
-                  @blur="hoveredMilestone = null"
-                  @click="openMilestone(item.target)"
-                >
-                  <span class="gantt-bar-fill" aria-hidden="true" />
-                  <span class="gantt-bar-content">
-                    <span class="gantt-dot" aria-hidden="true" />
-                    <span class="gantt-label">{{ item.label }}</span>
-                    <span class="gantt-arrow" aria-hidden="true">↗</span>
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 05 · Editorial Journal + Full-Bleed Darkroom Spotlight Playground -->
-      <BlogSection @jump-demo="jumpToDemo" />
-
-      <PlaygroundSection />
-
-      <!-- Restrained Darkroom Footer -->
-      <footer class="ed-footer">
-        <div class="pb-shell ed-footer-inner">
-          <div>
-            <strong class="ed-serif">{{ SITE_PROFILE.brand }} · Creative Code Gallery</strong>
-            <p>
-              求职履历请访问
-              <a :href="SITE_PROFILE.careerSite" target="_blank" rel="noopener noreferrer" class="ed-u-link">
-                myxiaomiao.com ↗
-              </a>
-              · 开源主页
-              <a :href="SITE_PROFILE.githubProfile" target="_blank" rel="noopener noreferrer" class="ed-u-link">
-                GitHub ↗
-              </a>
-            </p>
-          </div>
-          <div class="ed-stack-tags">
-            <span v-for="s in SITE_PROFILE.coreStack" :key="s" class="ed-stack-tag">{{ s }}</span>
-          </div>
-        </div>
-      </footer>
+      <OneTakeStage @load-progress="updateEntry" />
     </div>
   </div>
 </template>
