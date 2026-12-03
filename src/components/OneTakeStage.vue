@@ -6,6 +6,7 @@ import { railStops } from '../codeville/scene/railStops'
 import { buildings, type Place, type Hotspot } from '../codeville/content'
 import type { ModelFormat, TownLoadProgress } from '../codeville/scene/model'
 import type { mountTown } from '../codeville/mount'
+import { sceneAssetBase } from '../codeville/content'
 import type { BookController } from '../book/book'
 import '../book/style.css'
 import { useArtifactScroll } from './trials/useArtifactScroll'
@@ -217,7 +218,7 @@ async function loadBook() {
   try {
     const { mountBook } = await import('../book/book.js')
     if (!bookSlotRef.value) return
-    const assetBaseUrl = `${import.meta.env.BASE_URL}book/`
+    const assetBaseUrl = `${sceneAssetBase}book/`
     bookCtrl = mountBook(bookSlotRef.value, {
       initialState: 'cover',
       lockPanorama: true,

@@ -60,33 +60,13 @@ PORTAL_BASE=/portal/ PORTAL_OUT=dist-pages npm run build
 
 运行时来自 Phase 8 源码快照，位于 [src/codeville](src/codeville/)。页面运行不依赖开发者机器上的历史工程。模型、布局及图片按内容版本发布，运行时 CSS 限定于 .cv-root。生产构建不开放诊断探针。
 
-### 小镇模型缓存与分流
+### 小镇与绘本的资源缓存
 
-国内站和 Pages 都优先从浏览器 Cache API 的 `codeville-models` 读取匹配构建版本的模型和布局。首次成功解析后写入缓存。命中时跳过模型下载和地域查询，模型解析与首帧绘制仍然需要时间。缓存不可用或内容损坏时从网络加载。
+GitHub Pages 从项目站的 `town-<内容版本>/` 和 `book/` 目录加载资源。本地预览从构建的基础路径读取同一份文件。`PORTAL_SITE=cn` 构建也从 GitHub Pages 读取这两组资源。
 
-Pages 默认查询 `https://myxiaomiao.com/codeville-region`。该接口按访问 IP 的网络分配地返回 `CN` 或 `OTHER`。只有确认 `CN` 才从 ECS 下载。地域查询失败或超时、ECS 文件不可用时回退到 Pages。GitHub 仓库变量 `TOWN_MIRROR` 可覆盖镜像地址，本地构建可设置 `VITE_TOWN_MIRROR`。在 ECS 构建国内站时使用 `PORTAL_SITE=cn`，模型直接走同源。
+小镇在页面内复用同一个三维场景。首次成功解析后，浏览器会将模型和布局写入 Cache Storage 的 `codeville-models`。刷新时优先读取与内容版本匹配的缓存，重新解析模型并绘制首帧。缓存缺失、损坏或不可用时会重新下载。
 
-ECS 保留构建产物的 `town-<版本>/` 路径。确认 `Town.glb`、`Town.meshopt.glb` 和 `layout.json` 都已上线，再更新 Pages。模型静态文件和地域接口都需要允许来自 `https://jianxiaomiao.github.io` 的跨域读取。成功的模型响应可保留 `Cache-Control: public, max-age=31536000, immutable`。
-
-将 [APNIC 分配数据](https://www.apnic.net/manage-ip/manage-resources/address-status/by-rir/)的 `delegated-apnic-extended-latest` 下载后，用 `python3 scripts/codeville-cn.py < delegated-apnic-extended-latest > codeville-cn.cidr` 生成网段文件。定期更新这份文件。Nginx 的 `http` 作用域加载网段，现有 HTTPS 虚拟主机增加地域接口。
-
-```nginx
-# http
-geo $codeville_region {
-    default OTHER;
-    include /etc/nginx/codeville-cn.cidr;
-}
-
-# myxiaomiao.com HTTPS server
-location = /codeville-region {
-    add_header Access-Control-Allow-Origin https://jianxiaomiao.github.io always;
-    add_header Cache-Control no-store always;
-    default_type text/plain;
-    return 200 "$codeville_region";
-}
-```
-
-在 Nginx 现有模型静态路由里给这三个公开文件加 CORS 响应头，并保留原缓存头。上线前用 `nginx -t` 校验配置。带 `Origin: https://jianxiaomiao.github.io` 请求地域接口及模型文件时，两者都应返回该来源的 CORS 响应头。
+绘本在同一页面收起时休眠，再打开时复用已挂载的实例。翻章时会释放离开的章节和部分纹理。刷新后的模型复用取决于浏览器 HTTP 缓存。
 
 ## 复现回归
 

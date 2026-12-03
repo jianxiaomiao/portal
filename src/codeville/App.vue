@@ -57,7 +57,6 @@ const emit = defineEmits<{
 // Download progress is byte-based. The remaining milestones are reported by the renderer.
 const stagePercent: Record<LoadStage, number> = {
   '正在接收模型': 4,
-  '正在切换备用源': 4,
   '正在尝试压缩模型': 4,
   '正在尝试原版模型': 4,
   '正在准备解码器': 81,

@@ -29,7 +29,6 @@ jobs:
           PORTAL_BASE: /portal/
           PORTAL_OUT: dist-pages
           PORTAL_INSPECT: '0'
-          VITE_TOWN_MIRROR: ${{ vars.TOWN_MIRROR || 'https://myxiaomiao.com/' }}
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

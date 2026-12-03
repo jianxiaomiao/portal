@@ -1,3 +1,5 @@
+import { SITE_PROFILE } from '../config/projects'
+
 export const buildings = {
   NX: {
     name: 'Nexus',
@@ -87,4 +89,5 @@ export const hotspots = {
 export type Hotspot = keyof typeof hotspots
 export const spots = Object.keys(hotspots) as Hotspot[]
 export const demos = ['API 请求', '可靠工单投递', '实时客服通信'] as const
-export const assets = import.meta.env.BASE_URL + __TOWN_DIR__ + '/'
+export const sceneAssetBase = __PORTAL_DOMESTIC__ ? SITE_PROFILE.githubPages : import.meta.env.BASE_URL
+export const assets = sceneAssetBase + __TOWN_DIR__ + '/'
