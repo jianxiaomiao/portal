@@ -52,7 +52,7 @@ export function prepareDrawing(svg: SVGSVGElement, overlay: SVGSVGElement) {
       }
     }
     if (length) {
-      trace.style.strokeDashoffset = String(ms >= timing.travel ? 0 : 1 - clamp(distance / length))
+      trace.style.setProperty('--draw-offset', String(ms >= timing.travel ? 0 : 1 - clamp(distance / length)))
       trace.style.opacity = distance > 0 ? '1' : '0'
       const point = trace.getPointAtLength(distance)
       tip.setAttribute('cx', String(point.x))

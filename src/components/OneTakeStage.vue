@@ -25,9 +25,10 @@ const enteringHome = ref(false)
 let titleTimer: ReturnType<typeof setTimeout> | undefined
 function finishOpening() {
   openingFinished.value = true
-  enteringHome.value = true
+  enteringHome.value = !props.resume && activeStop.value.id === 'home'
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   emit('finished')
-  titleTimer = setTimeout(() => { enteringHome.value = false }, 440)
+  if (enteringHome.value) titleTimer = setTimeout(() => { enteringHome.value = false }, 1150)
 }
 
 interface StageStop {
@@ -159,6 +160,7 @@ const activeStopIndex = computed(() => {
   return 0
 })
 const activeStop = computed(() => STOPS[activeStopIndex.value])
+watch(activeStop, () => { enteringHome.value = false })
 const activeTitleChars = computed(() => Array.from(activeStop.value.title))
 const isDarkHud = computed(() => Boolean(activeStop.value.dark))
 
@@ -692,10 +694,44 @@ onBeforeUnmount(() => {
   .drafting .ot-nav, .drafting .ot-rail, .drafting .ot-type-stage { opacity:1; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .ot-track.entering .ot-type-stage { transition-delay:100ms; }
+  .entering {
+    --arrival-ease: cubic-bezier(.2,.72,.22,1);
+    --title-rise: 16px;
+  }
+  .entering :is(.ot-nav, .ot-rail, .ot-type-stage) { transition: none; }
+  .entering .ot-kicker { animation: home-fade 300ms ease-out 120ms backwards; }
+  .entering .ot-title-mask { animation: home-title-clip 620ms var(--arrival-ease) 200ms backwards; }
+  .entering .ot-char {
+    animation: home-letter 520ms var(--arrival-ease) calc(200ms + var(--i) * 12ms) backwards;
+  }
+  .entering .ot-brand { animation: home-fade 140ms ease-out 340ms backwards; }
+  .entering .ot-brand i { animation: home-rule 300ms var(--arrival-ease) 340ms backwards; }
+  .entering .ot-brand strong, .entering .ot-brand span {
+    animation: home-signature 360ms var(--arrival-ease) 400ms backwards;
+  }
+  .entering .ot-brand strong { --signature-x: 4px; }
+  .entering .ot-brand span { --signature-x: -4px; }
+  .entering .ot-nav-links { animation: home-fade 260ms ease-out 600ms backwards; }
+  .entering .ot-nav-links > * { animation: home-fade 260ms ease-out 660ms backwards; }
+  .entering .ot-nav-links > :nth-child(2) { animation-delay: 700ms; }
+  .entering .ot-nav-links > :nth-child(3) { animation-delay: 740ms; }
+  .entering .ot-rail-dot { animation: home-fade 320ms ease-out 680ms backwards; }
+}
+@keyframes home-fade { from { opacity: 0; visibility: hidden; } }
+@keyframes home-title-clip {
+  from { clip-path: inset(-40px -40px 0); }
+  to { clip-path: inset(-40px); }
+}
+@keyframes home-letter { from { opacity: 0; transform: translateY(var(--title-rise)); } }
+@keyframes home-rule { from { transform: scaleY(0); } }
+@keyframes home-signature { from { opacity: 0; transform: translateX(var(--signature-x)); } }
+@media (max-width:780px) and (prefers-reduced-motion:no-preference) {
+  .entering { --title-rise: 8px; }
+  .entering .ot-brand { animation-duration: 320ms; }
+  .entering .ot-brand :is(strong, i) { animation: none; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .ot-track.entering :is(.ot-nav, .ot-rail, .ot-type-stage) { transition:none; }
+  .ot-track :is(.ot-nav, .ot-rail, .ot-type-stage) { transition:none; }
 }
 
 /* Minimal Awwwards Frameless Top Bar */

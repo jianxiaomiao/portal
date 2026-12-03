@@ -125,10 +125,13 @@ onMounted(() => {
         }
       }
       if (revealAt !== undefined) {
-        const t = Math.max(0, Math.min(1, (elapsed - revealAt - timing.slit) / timing.open))
+        const sinceOpen = elapsed - revealAt
+        const t = Math.max(0, Math.min(1, (sinceOpen - timing.slit) / timing.open))
         const width = slitWidth + (fullWidth - slitWidth) * smooth(t)
         revealStroke.value!.setAttribute('stroke-width', String(width))
-        root.style.setProperty('--trace-opacity', String(1 - smooth((t - 0.86) / 0.14)))
+        // A negative dash offset lifts the starting end; the full mask stays anchored.
+        const withdrawn = sinceOpen / (timing.slit + timing.open)
+        root.style.setProperty('--withdraw-offset', String(-Math.min(1, (withdrawn + smooth(withdrawn)) / 2)))
         if (t === 1) return finish()
       }
     }
@@ -196,9 +199,9 @@ onBeforeUnmount(() => {
 .sheet :deep(svg) { display:block; width:100%; height:100%; overflow:visible; }
 .sheet :deep(path) { stroke-dasharray:1 1; stroke-dashoffset:1; opacity:0; vector-effect:non-scaling-stroke; }
 .sheet :deep(.guide) { display:none; }
-.trace-layer { z-index:1; opacity:var(--trace-opacity,1); }
+.trace-layer { z-index:1; }
 .trace-layer svg { display:block; width:100%; height:100%; overflow:visible; }
-.trace-layer path { opacity:0; stroke-dasharray:1 1; stroke-dashoffset:1; filter:drop-shadow(0 0 0.6px #fff8e9); }
+.trace-layer path { opacity:0; stroke-dasharray:1 1; stroke-dashoffset:var(--withdraw-offset,var(--draw-offset,1)); filter:drop-shadow(0 0 0.6px #fff8e9); }
 .trace-layer circle { opacity:0; }
 .done .trace-layer { visibility:hidden; }
 .portrait { display:none; }
