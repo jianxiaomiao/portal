@@ -939,7 +939,8 @@ onBeforeUnmount(() => {
   transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.ot-nav-btn:hover::after,
+.ot-nav-btn:not(.accent):hover::after,
+.ot-nav-btn:focus-visible::after,
 .ot-nav-link:hover::after {
   transform: scaleX(1);
 }
@@ -1225,14 +1226,21 @@ onBeforeUnmount(() => {
 /* Local backing follows the bounds of each label, leaving the town centre clear. */
 .ot-track:not([data-stop="home"]) { --veil: 247 241 225; }
 .ot-track:not([data-stop="home"]) .is-dark { --veil: 17 32 37; }
-.ot-track:not([data-stop="home"]) :is(.ot-brand,.ot-type-block,.ot-rail)::before {
-  content:""; position:absolute; z-index:-1; pointer-events:none;
-  inset:-20px -28px; background:radial-gradient(ellipse at center,rgb(var(--veil) / .94) 0%,rgb(var(--veil) / .78) 41%,transparent 74%);
+.ot-track:not([data-stop="home"]) :is(.ot-brand, .ot-type-block, .ot-rail-dot.active) {
+  position: relative;
+  isolation: isolate;
 }
-.ot-track:not([data-stop="home"]) :is(.ot-brand,.ot-type-block) { position:relative; isolation:isolate; }
+.ot-track:not([data-stop="home"]) :is(.ot-brand, .ot-type-block, .ot-rail-dot.active)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -22px -50%;
+  background: radial-gradient(ellipse closest-side, rgb(var(--veil) / .93) 15%, rgb(var(--veil) / .68) 40%, rgb(var(--veil) / .19) 58%, transparent 72%);
+}
 .ot-track:not([data-stop="home"]) .ot-type-block::before {
-  inset:-25% -24% -38% -50%;
-  background:radial-gradient(ellipse at 43% 72%,rgb(var(--veil) / .97) 0 32%,rgb(var(--veil) / .84) 47%,transparent 76%);
+  inset: -65% -60%;
+  background: radial-gradient(ellipse closest-side, rgb(var(--veil) / .96) 22%, rgb(var(--veil) / .78) 44%, rgb(var(--veil) / .21) 60%, transparent 72%);
 }
 .ot-track:not([data-stop="home"]) .ot-kicker { color:#9c381e; }
 .ot-track:not([data-stop="home"]) .is-dark .ot-kicker { color:#f2cf91; }

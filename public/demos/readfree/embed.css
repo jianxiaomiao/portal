@@ -9,8 +9,6 @@
   .chat-actions-right > * { flex:none; }
   .chat-input-area { padding:6px 8px!important; }
   .chat-textarea textarea { min-height:44px!important; height:54px; }
-  .welcome-inner { padding:14px; gap:14px; }
-  .welcome-logo { width:40px; height:40px; }
 }
 @media(max-width:1100px) and (min-width:681px) {
   .app-container > .el-splitter > .file-tree-container { flex-basis:160px!important; min-width:0; }
@@ -33,13 +31,14 @@
 .chat-splitter-flex:has(.welcome-screen) > .el-splitter-panel { min-height:0; }
 .chat-input-area { box-sizing:border-box; }
 @container (max-width:690px) {
-  .welcome-inner { gap:10px; padding:12px 8px; }
-  .welcome-brand { gap:4px; }
+  .welcome-inner { gap:7px; padding:8px 8px 14px; }
+  .welcome-brand { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:2px 8px; text-align:left; }
+  .welcome-brand .welcome-logo { grid-row:span 2; width:32px; height:32px; }
   .welcome-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
   .shortcut-card { min-width:0; padding:8px 6px; gap:4px; align-items:flex-start; }
   .shortcut-icon { font-size:16px; }
   .shortcut-body { min-width:0; }
   .shortcut-label { font-size:12px; }
   .shortcut-desc { font-size:11px; }
-  .welcome-brand .welcome-logo { width:32px; height:32px; }
+  .welcome-security-alert { box-sizing:border-box; padding:6px 10px; }
 }
