@@ -17,6 +17,7 @@ import {
   Color,
   HemisphereLight,
   DirectionalLight,
+  PointLight,
   PlaneGeometry,
   BoxGeometry,
   CanvasTexture,
@@ -524,6 +525,45 @@ export class Town {
       y: ((1 - p.y) / 2) * this.canvas.clientHeight,
     }
   }
+  private trialLight = new PointLight(0xffab68, 0, 4)
+  private trialRelease?: () => void
+  private trialPosition = new Vector3()
+  frameTrial(open: boolean) {
+    if (!this.rig) return
+    this.rig.trialOpen = open
+    this.trialRelease?.()
+    this.trialRelease = undefined
+    this.trialLight.intensity = 0
+    if (open) this.scene.add(this.trialLight)
+    else this.trialLight.removeFromParent()
+  }
+  respond(effect: import('./trial').TrialResponse, fraction: number) {
+    if (!this.registry || !this.motion || !this.rig?.trialOpen) return
+    const position = this.trialPosition
+    if (effect === 'parcel' || effect === 'blocked') {
+      this.trialRelease ??= this.motion.claim('mechanics', true)
+      const belt = this.motion.tracks.mechanics
+      const from = this.registry.get('FO.Anchor.Receive').getWorldPosition(position)
+      const end = this.registry.get('FO.Anchor.Process').getWorldPosition(this.trialLight.position)
+      from.lerp(end, fraction).y += .27
+      belt.present(position, fraction * 2, effect === 'blocked', fraction > .8)
+      this.trialLight.intensity = effect === 'blocked' ? 5 : 0
+    } else {
+      const radar = effect === 'radar'
+      this.registry.get(radar ? 'NX.Anchor.Satellite' : 'NC.Anchor.MessageIntake').getWorldPosition(position)
+      if (radar) {
+        this.trialRelease ??= this.motion.claim('buildings', true)
+        const dish = this.motion.tracks.buildings.dish
+        dish.node.quaternion.copy(dish.rotation)
+        if (!this.rig.reduceMotion.matches) dish.node.rotateY(.44 * Math.sin(fraction * Math.PI))
+      }
+      this.trialLight.intensity = 13 * (1 - fraction)
+    }
+    this.trialLight.position.copy(position)
+    this.trialLight.position.y += .35
+    this.trialLight.position.z += .38
+    this.shadow.dirty = true
+  }
   materialCount() {
     const materials = new Set()
     this.scene.traverse(node => {
@@ -575,6 +615,8 @@ export class Town {
     this.endJourney()
     this.clouds?.dispose()
     this.neighborhood?.dispose()
+    this.frameTrial(false)
+    this.trialLight.dispose()
     this.motion?.dispose()
     if (this.unseenBookMesh) {
       this.unseenBookMesh.geometry.dispose()

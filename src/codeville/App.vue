@@ -83,6 +83,12 @@ function toggleTheme() {
   town?.setTheme(theme.value)
 }
 let entrySeen = false
+const trialScene: import('./scene/trial').TrialScene = {
+  locate(anchor) { return town?.rig && town.project(anchor) },
+  frameTrial(open) { town?.frameTrial(open) },
+  respond(effect, fraction) { town?.respond(effect, fraction) },
+}
+defineExpose({ trialScene })
 function firstVisit() {
   if (entrySeen) return false
   entrySeen = true

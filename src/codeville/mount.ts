@@ -1,4 +1,4 @@
-import { createApp, h, reactive } from 'vue'
+import { createApp, h, reactive, shallowRef } from 'vue'
 import type { ModelFormat, TownLoadProgress } from './scene/model'
 import type { Hotspot, Place } from './content'
 import Explore from './App.vue'
@@ -29,11 +29,13 @@ export function mountTown(
     lockControls: initialLockControls,
     diveBook: false,
   })
+  const explore = shallowRef<InstanceType<typeof Explore>>()
   const app = createApp({
-    render: () => h(Explore, { ...state, onLoadProgress, onHotspotPick, onRailProgress, onPlacePick }),
+    render: () => h(Explore, { ...state, ref: explore, onLoadProgress, onHotspotPick, onRailProgress, onPlacePick }),
   })
   app.mount(container)
   return {
+    get trialScene() { return explore.value?.trialScene },
     navigate(preview: boolean) {
       state.compact = preview
       state.navigation++

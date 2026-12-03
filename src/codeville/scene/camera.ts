@@ -81,7 +81,7 @@ export class CameraRig {
   entering = false
   private entryTime = 0
   private entryLast = 0
-  private reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  readonly reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
   enter() {
     this.camera.zoom = .73
     this.camera.position.add(v(-8,5,4))
@@ -219,6 +219,8 @@ export class CameraRig {
     this.entryLast = now
   }
   private curveAspect = 0
+  trialOpen = false
+  private trialShift = 0
   private leftRail = false
   private returnPose?: { eye: Vector3; target: Vector3; top: number; time: number }
   private scrollTarget: number | null = null
@@ -348,6 +350,12 @@ export class CameraRig {
       if (t === 1) this.returnPose = undefined
     }
     this.camera.lookAt(this.controls.target)
+    // Orthographic framing keeps the station pose intact on return.
+    if (this.trialShift) {
+      const narrow = this.controls.domElement!.clientWidth <= 780
+      this.camera.translateX(narrow ? 0 : (this.camera.right - this.camera.left) * .16 * this.trialShift)
+      this.camera.translateY(narrow ? -this.camera.top * .53 * this.trialShift : 0)
+    }
     this.camera.updateMatrixWorld()
     this.controls.dispatchEvent({ type: 'change' })
     this.onRailStep?.(u)
@@ -356,6 +364,9 @@ export class CameraRig {
     if (this.scrollTarget !== null) {
       const dt = Math.min(0.05, Math.max(0.001, (now - this.scrollLast) / 1000))
       this.scrollLast = now
+      const goal = Number(this.trialOpen)
+      this.trialShift += (goal - this.trialShift) * (this.reduceMotion.matches ? 1 : 1 - Math.exp(-dt * 8))
+      if (Math.abs(goal - this.trialShift) < .0005) this.trialShift = goal
       const diff = this.scrollTarget - this.scrollCurrent
       if (this.reduceMotion.matches || Math.abs(diff) < 0.00025) {
         this.scrollCurrent = this.scrollTarget

@@ -1,22 +1,17 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { media } from '../catalog'
-import { PROJECTS, SITE_PROFILE, type ProjectId } from '../config/projects'
+import { SITE_PROFILE, type ProjectId } from '../config/projects'
 import { railStops } from '../codeville/scene/railStops'
 import { buildings, type Place, type Hotspot } from '../codeville/content'
 import type { ModelFormat, TownLoadProgress } from '../codeville/scene/model'
 import type { mountTown } from '../codeville/mount'
 import type { BookController } from '../book/book'
 import '../book/style.css'
-import AppWindowFrame from './AppWindowFrame.vue'
-import ProjectSelector from './ProjectSelector.vue'
 import BlogSection from './BlogSection.vue'
 import PlaygroundSection from './PlaygroundSection.vue'
-import NexusMock from '../demos/NexusMock.vue'
-import FlowOpsMock from '../demos/FlowOpsMock.vue'
-import NewCrispMock from '../demos/NewCrispMock.vue'
-import BookhouseMock from '../demos/BookhouseMock.vue'
-import ReadFreeMock from '../demos/ReadFreeMock.vue'
+import TrialOverlay from './trials/TrialOverlay.vue'
+import { trials } from './trials/catalog'
 import HomeOpening from './home-opening/HomeOpening.vue'
 
 const props = defineProps<{ homeOpening?: boolean; resume?: boolean }>()
@@ -123,20 +118,16 @@ const bookPortal = ref<BookPortalStage>('closed')
 const isBookOpen = computed(() => bookPortal.value === 'open')
 const isBookOverlayVisible = computed(() => bookPortal.value !== 'closed')
 
-type DrawerMode = 'apps' | 'blog' | 'lab' | null
+type DrawerMode = 'blog' | 'lab' | null
 const drawer = ref<DrawerMode>(null)
-const activeAppId = ref<ProjectId>('nexus')
-const demoRef = ref<{ reset?: () => void } | null>(null)
-const activeProject = computed(
-  () => PROJECTS.find((p) => p.id === activeAppId.value) ?? PROJECTS[0],
-)
-const demoMap = {
-  nexus: NexusMock,
-  flowops: FlowOpsMock,
-  newcrisp: NewCrispMock,
-  webtsglxt: BookhouseMock,
-  readfree: ReadFreeMock,
-} as const
+const trialId = ref<ProjectId>()
+const indexOpen = ref(false)
+const trialOpen = computed(() => Boolean(trialId.value || indexOpen.value))
+const settled = ref(false)
+const overlayId = computed(() => trialId.value ?? activeStop.value.projectId)
+const trialScene = () => townOwner?.trialScene
+let returnStop = 0
+let returnFocus: HTMLElement | null = null
 
 let townOwner: ReturnType<typeof mountTown> | undefined
 let townMountEl: HTMLElement | undefined
@@ -163,6 +154,7 @@ function nearestStop(p: number) {
 }
 function syncHud(p: number) {
   const index = requestedStop ?? nearestStop(p)
+  settled.value = Math.abs(p - STOPS[index].targetP) < .0005 && Math.abs(progress.value - STOPS[index].targetP) < .001
   if (Math.abs(p - STOPS[index].targetP) > .012) return
   activeStopIndex.value = index
   if (Math.abs(p - STOPS[index].targetP) < .001) requestedStop = null
@@ -292,7 +284,7 @@ function handleStudioHotspot(hotspot: Hotspot) {
   if (hotspot === 'Notes') {
     void enterBookPortal()
   } else if (hotspot === 'Computer') {
-    openAppsDrawer('nexus')
+    openTrial('webtsglxt')
   } else if (hotspot === 'Board') {
     openJournal('delivery')
   } else if (hotspot === 'Books') {
@@ -309,7 +301,7 @@ function readScrollProgress() {
   const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight)
   const rect = track.getBoundingClientRect()
   const raw = Math.min(1, Math.max(0, -rect.top / maxScroll))
-  if (raw !== progress.value && !freeRoam.value && !drawer.value && !isBookOverlayVisible.value) {
+  if (raw !== progress.value && !trialOpen.value && !freeRoam.value && !drawer.value && !isBookOverlayVisible.value) {
     progress.value = raw
     if (!townReady.value) activeStopIndex.value = nearestStop(raw)
     if (requestedStop === null && openingFinished.value && Math.abs(raw - STOPS[activeStopIndex.value].targetP) > .0005) {
@@ -360,6 +352,7 @@ function scrollToStop(stop: StageStop) {
     roamHint.value = false
   }
   gestureStart = null
+  settled.value = Math.abs(progress.value - stop.targetP) < .0005 && settled.value
   requestedStop = STOPS.indexOf(stop)
   progress.value = stop.targetP
   if (!townReady.value) activeStopIndex.value = requestedStop
@@ -369,19 +362,44 @@ function scrollToStop(stop: StageStop) {
 }
 
 function openJournal(target: ProjectId | 'delivery' | undefined = undefined) {
+  retireTrial()
   journalTarget.value = target === 'newcrisp' || target === 'flowops' || target === 'delivery'
-    ? 'flowops-outbox-and-newcrisp-sync' : ''
+    ? 'flowops-outbox-and-newcrisp-sync' : target === 'webtsglxt' ? 'webtsglxt-weather-glass-ui' : target === 'readfree' ? 'readfree-liquid-glass-and-agent' : ''
   cancelTour()
   drawer.value = 'blog'
 }
 
-function openAppsDrawer(projectId?: ProjectId) {
-  if (projectId) activeAppId.value = projectId
+function openTrial(projectId?: ProjectId) {
+  if (!trialOpen.value) {
+    returnStop = activeStopIndex.value
+    returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  }
+  drawer.value = null
   cancelTour()
-  drawer.value = 'apps'
+  indexOpen.value = !projectId
+  trialId.value = projectId
+  if (projectId) {
+    scrollToStop(STOPS.find(stop => stop.id === trials[projectId].stop)!)
+    trialScene()?.frameTrial(true)
+  }
+}
+function retireTrial() {
+  if (!trialOpen.value) return
+  trialScene()?.frameTrial(false)
+  indexOpen.value = false
+  trialId.value = undefined
+}
+async function closeTrial() {
+  retireTrial()
+  scrollToStop(STOPS[returnStop])
+  await nextTick()
+  const fallbackSelector = returnFocus?.matches('.trial-label') ? '.trial-label' : '.ot-nav-btn:not(.accent)'
+  const target = returnFocus?.isConnected ? returnFocus : trackRef.value?.querySelector<HTMLElement>(fallbackSelector)
+  target?.focus({preventScroll:true})
 }
 
 function openDrawer(mode: DrawerMode) {
+  retireTrial()
   cancelTour()
   drawer.value = mode
 }
@@ -393,7 +411,8 @@ function closeDrawer() {
 
 function onKeyDown(e: KeyboardEvent) {
   if (e.key === 'Escape') {
-    if (drawer.value) closeDrawer()
+    if (trialOpen.value) void closeTrial()
+    else if (drawer.value) closeDrawer()
     else if (bookPortal.value === 'open') void exitBookPortal()
     else if (pickedPlace.value) pickedPlace.value = null
     else if (freeRoam.value) toggleRoam()
@@ -422,6 +441,7 @@ async function startTown() {
       false,
       (p) => {
         townLoad.value = p
+        if (p?.percent === 100 && trialId.value) trialScene()?.frameTrial(true)
         emit('loadProgress', p)
       },
       'home',
@@ -490,11 +510,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="trackRef" class="ot-track" :data-stop="activeStop.id" :data-locked="Boolean(drawer || freeRoam || isBookOverlayVisible)" :class="{ drafting: homeOpening && !openingFinished, entering: enteringHome }">
-    <div class="ot-sticky" :inert="Boolean(drawer)" :class="{ 'is-dark': isDarkHud }">
+  <div ref="trackRef" class="ot-track" :data-stop="activeStop.id" :data-locked="Boolean(drawer || trialOpen || freeRoam || isBookOverlayVisible)" :class="{ drafting: homeOpening && !openingFinished, entering: enteringHome }">
+    <div class="ot-sticky" :inert="Boolean(drawer)" :class="{ 'is-dark': isDarkHud, 'trial-active': trialOpen }">
       <!-- Full-Bleed Codeville 3D Town -->
       <div
-        class="ot-layer ot-town-layer"
+        class="ot-layer ot-town-layer" :inert="trialOpen"
         :class="{ 'is-diving': bookPortal === 'diving' || bookPortal === 'open' }"
       >
         <div ref="townSlotRef" class="ot-town-slot" :class="{ 'is-roaming': freeRoam }">
@@ -512,7 +532,7 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Minimal Frameless Top Bar (Slimmed down: Diegetic UI lives inside the 3D Studio) -->
-      <header class="ot-nav" :class="{ 'is-hidden': isBookOverlayVisible }">
+      <header :inert="trialOpen" class="ot-nav" :class="{ 'is-hidden': isBookOverlayVisible }">
         <button type="button" class="ot-brand" @click="scrollToStop(STOPS[0])">
           <strong>JXM</strong>
           <i aria-hidden="true" />
@@ -528,7 +548,7 @@ onBeforeUnmount(() => {
           >
             {{ freeRoam ? '退出漫游' : '自由漫游' }}
           </button>
-          <button type="button" class="ot-nav-btn" @click="openAppsDrawer()">索引 ≡</button>
+          <button type="button" class="ot-nav-btn" @click="openTrial()">索引 ≡</button>
           <a
             class="ot-nav-link"
             :href="SITE_PROFILE.githubProfile"
@@ -541,7 +561,7 @@ onBeforeUnmount(() => {
       </header>
 
       <!-- Unified Frameless Monumental Typography (Pier Gorelli line-clip + Möbius char stagger) -->
-      <div class="ot-type-stage" :inert="freeRoam || isBookOverlayVisible" :class="{ 'is-dark': isDarkHud, 'is-hidden': freeRoam || isBookOverlayVisible }" >
+      <div class="ot-type-stage" :inert="trialOpen || freeRoam || isBookOverlayVisible" :class="{ 'is-dark': isDarkHud, 'is-hidden': freeRoam || isBookOverlayVisible }" >
 
           <div :key="activeStop.id" class="ot-type-block" :class="{ arriving: chapterChanged }">
             <div class="ot-kicker-wrap">
@@ -564,7 +584,7 @@ onBeforeUnmount(() => {
                 <button
                   type="button"
                   class="ot-inline-link primary"
-                  @click="openAppsDrawer(activeStop.projectId)"
+                  @click="openTrial(activeStop.projectId)"
                 >
                   原位试玩 ↗
                 </button>
@@ -578,7 +598,7 @@ onBeforeUnmount(() => {
                   翻开 ⑤ 《不可见之境》 ↗
                 </button>
                 <span class="ot-inline-sep" aria-hidden="true">/</span>
-                <button type="button" class="ot-inline-link" @click="openAppsDrawer('nexus')">
+                <button type="button" class="ot-inline-link" @click="openTrial('webtsglxt')">
                   ① 软件控制台
                 </button>
                 <span class="ot-inline-sep" aria-hidden="true">/</span>
@@ -595,9 +615,14 @@ onBeforeUnmount(() => {
 
       </div>
 
+      <TrialOverlay v-if="trialOpen || (overlayId && openingFinished && !freeRoam && !drawer && !isBookOverlayVisible)"
+        :id="overlayId" :open="Boolean(trialId)" :index="indexOpen" :scene="trialScene"
+        :settled="townReady ? settled && (!trialId || activeStop.id === trials[trialId].stop) : townLoad === null && Boolean(trialId)"
+        :fallback="townLoad === null" @open="openTrial" @close="closeTrial" @journal="openJournal" @lab="openDrawer('lab')" />
+
       <!-- Minimal Right 1px Progress Rail -->
       <nav
-        class="ot-rail" :inert="freeRoam || isBookOverlayVisible"
+        class="ot-rail" :inert="trialOpen || freeRoam || isBookOverlayVisible"
         :class="{ 'is-dark': isDarkHud, 'is-hidden': freeRoam || isBookOverlayVisible }"
         aria-label="漫游章节进度"
       >
@@ -617,11 +642,11 @@ onBeforeUnmount(() => {
         </button>
       </nav>
 
-      <button v-if="openingFinished && activeStopIndex < STOPS.length - 1 && !freeRoam && !drawer && !isBookOverlayVisible"
+      <button v-if="openingFinished && activeStopIndex < STOPS.length - 1 && !freeRoam && !trialOpen && !drawer && !isBookOverlayVisible"
         type="button" class="ot-explore-cue" @click="scrollToStop(STOPS[activeStopIndex + 1])">
         {{ activeStopIndex + 1 }} / {{ STOPS.length }} · 向下探索 <span aria-hidden="true">↓</span>
       </button>
-      <small v-else-if="openingFinished && !freeRoam && !drawer && !isBookOverlayVisible" class="ot-explore-cue">6 / 6</small>
+      <small v-else-if="openingFinished && !freeRoam && !trialOpen && !drawer && !isBookOverlayVisible" class="ot-explore-cue">6 / 6</small>
       <Transition name="roam-note">
         <div v-if="freeRoam && (roamHint || pickedPlace)" class="ot-roam-note" role="status">
           <template v-if="pickedPlace">
@@ -655,7 +680,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- Right Slide-Out Drawer for Live Apps, Dev Journal, and Darkroom Lab -->
+    <!-- Archive drawer for the journal and darkroom. -->
     <transition name="ot-drawer">
       <div v-if="drawer" class="ot-drawer-backdrop" @click.self="closeDrawer">
         <section
@@ -663,14 +688,13 @@ onBeforeUnmount(() => {
           :class="{ 'is-dark': drawer === 'lab' }"
           role="dialog"
           aria-modal="true"
-          :aria-label="drawer === 'apps' ? '软件试玩展馆' : drawer === 'blog' ? '开发手记' : '暗房实验室'"
+          :aria-label="drawer === 'blog' ? '开发手记' : '暗房实验室'"
         >
           <div class="ot-drawer-head">
             <div class="ot-drawer-tabs">
               <button
                 type="button"
-                :class="{ active: drawer === 'apps' }"
-                @click="drawer = 'apps'"
+                @click="openTrial()"
               >
                 01 · 软件试玩
               </button>
@@ -695,15 +719,7 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="ot-drawer-body">
-            <template v-if="drawer === 'apps'">
-              <AppWindowFrame :project="activeProject" @reset="demoRef?.reset?.()">
-                <template #tabs>
-                  <ProjectSelector v-model="activeAppId" />
-                </template>
-                <component :is="demoMap[activeAppId]" ref="demoRef" :key="activeAppId" />
-              </AppWindowFrame>
-            </template>
-            <BlogSection v-else-if="drawer === 'blog'" :target-slug="journalTarget" @jump-demo="openAppsDrawer" />
+            <BlogSection v-if="drawer === 'blog'" :target-slug="journalTarget" @jump-demo="openTrial" />
             <PlaygroundSection v-else-if="drawer === 'lab'" />
           </div>
         </section>
@@ -724,7 +740,7 @@ onBeforeUnmount(() => {
   top: 0;
   width: 100%;
   height: 100svh;
-  overflow: hidden;
+  overflow: clip;
   background: #f4f2ec;
   transition: background-color 650ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1265,6 +1281,10 @@ onBeforeUnmount(() => {
  .ot-drawer-panel .ot-drawer-tabs button,.ot-drawer-panel .ot-drawer-close { padding:8px; }
  .ot-track:not([data-stop="home"]) .ot-explore-cue { bottom:auto; top:62px; }
 }
+.trial-active .ot-rail, .trial-active .ot-inline-actions, .trial-active .ot-nav-links { opacity:0; }
+.trial-active .ot-type-stage { opacity:.38; }
+.trial-active .ot-town-slot :deep(.pin) { visibility:hidden; }
+@media(max-width:780px){ .trial-active .ot-type-stage {opacity:0;} }
 /* Right Slide-Out Drawer */
 .ot-drawer-backdrop {
   position: fixed;
