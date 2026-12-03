@@ -120,10 +120,11 @@ const isBookOverlayVisible = computed(() => bookPortal.value !== 'closed')
 const archive = ref<'blog' | 'lab' | null>(null)
 const showSections = ref(false)
 const trialId = ref<ProjectId>()
+const pendingTrial = ref<ProjectId>()
 const indexOpen = ref(false)
-const trialOpen = computed(() => Boolean(trialId.value || indexOpen.value || archive.value))
+const trialOpen = computed(() => Boolean(trialId.value || pendingTrial.value || indexOpen.value || archive.value))
 const settled = ref(false)
-const overlayId = computed(() => trialId.value ?? (freeRoam.value || isBookOverlayVisible.value ? undefined : activeStop.value.projectId))
+const overlayId = computed(() => trialId.value ?? (pendingTrial.value || freeRoam.value || isBookOverlayVisible.value ? undefined : activeStop.value.projectId))
 const trialScene = () => townOwner?.trialScene
 let returnStop = 0
 let returnFocus: HTMLElement | null = null
@@ -156,6 +157,10 @@ function syncHud(p: number) {
   settled.value = Math.abs(p - STOPS[index].targetP) < .0005 && Math.abs(progress.value - STOPS[index].targetP) < .001
   if (Math.abs(p - STOPS[index].targetP) > .012) return
   activeStopIndex.value = index
+  if (settled.value && pendingTrial.value && trials[pendingTrial.value].stop === STOPS[index].id) {
+    trialId.value = pendingTrial.value
+    pendingTrial.value = undefined
+  }
   if (Math.abs(p - STOPS[index].targetP) < .001) requestedStop = null
 }
 function toggleRoam() {
@@ -337,7 +342,7 @@ function onScroll() {
 }
 
 function onTourInput(event: Event) {
-  if (!event.defaultPrevented && !trialOpen.value) cancelTour()
+  if (!event.defaultPrevented && !trialOpen.value && !wheelCooling.value) cancelTour()
 }
 
 function cancelTour() {
@@ -383,17 +388,25 @@ function openTrial(projectId?: ProjectId) {
   archive.value = null
   cancelTour()
   indexOpen.value = !projectId
-  trialId.value = projectId
+  pendingTrial.value = undefined
   trialScene()?.frameTrial(Boolean(projectId))
-  if (projectId) {
-    scrollToStop(STOPS.find(stop => stop.id === trials[projectId].stop)!)
+  if (!projectId) {
+    trialId.value = undefined
+    return
   }
+  const destination = STOPS.find(stop => stop.id === trials[projectId].stop)!
+  if (townReady.value && (activeStop.value !== destination || !settled.value)) {
+    trialId.value = undefined
+    pendingTrial.value = projectId
+  } else trialId.value = projectId
+  scrollToStop(destination)
 }
 function retireTrial() {
   if (!trialOpen.value) return
   trialScene()?.frameTrial(false)
   archive.value = null
   indexOpen.value = false
+  pendingTrial.value = undefined
   trialId.value = undefined
 }
 async function closeTrial() {
@@ -409,12 +422,20 @@ function openArchive(section: 'blog' | 'lab') {
   rememberEntry()
   showSections.value = true
   cancelTour()
+  pendingTrial.value = undefined
   trialId.value = undefined
   indexOpen.value = false
   archive.value = section
   trialScene()?.frameTrial(true)
 }
-useArtifactScroll(trialOpen, closeTrial)
+const wheelCooling = useArtifactScroll(trialOpen, closeTrial)
+
+watch(townReady, (ready) => {
+  if (!ready && pendingTrial.value) {
+    trialId.value = pendingTrial.value
+    pendingTrial.value = undefined
+  }
+})
 
 function onKeyDown(e: KeyboardEvent) {
   if (e.key === 'Escape') {
@@ -516,7 +537,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="trackRef" class="ot-track" :data-stop="activeStop.id" :data-locked="Boolean(trialOpen || freeRoam || isBookOverlayVisible)" :class="{ drafting: homeOpening && !openingFinished, entering: enteringHome }">
+  <div ref="trackRef" class="ot-track" :data-stop="activeStop.id" :data-wheel-cooldown="wheelCooling || undefined" :data-locked="Boolean(trialOpen || freeRoam || isBookOverlayVisible)" :class="{ drafting: homeOpening && !openingFinished, entering: enteringHome }">
     <div class="ot-sticky" :class="{ 'is-dark': isDarkHud, 'trial-active': trialOpen }">
       <!-- Full-Bleed Codeville 3D Town -->
       <div
@@ -622,9 +643,10 @@ onBeforeUnmount(() => {
       </div>
 
       <TrialOverlay v-if="openingFinished || trialOpen"
+        :traveling="Boolean(pendingTrial)"
         :archive="archive" :target-slug="journalTarget" :show-sections="showSections" :id="overlayId" :open="Boolean(trialId)" :index="indexOpen" :scene="trialScene"
-        :settled="townReady ? settled && (!trialId || activeStop.id === trials[trialId].stop) : townLoad === null && Boolean(trialId)"
-        :fallback="townLoad === null" @index="openTrial()" @open="openTrial" @close="closeTrial" @journal="openJournal" @lab="openArchive('lab')" />
+        :settled="townReady ? settled && (!trialId || activeStop.id === trials[trialId].stop) : Boolean(trialId)"
+        :fallback="!townReady" @index="openTrial()" @open="openTrial" @close="closeTrial" @journal="openJournal" @lab="openArchive('lab')" />
 
       <!-- Minimal Right 1px Progress Rail -->
       <nav
@@ -1265,5 +1287,5 @@ onBeforeUnmount(() => {
 html:has(.ed-page[data-route="/"] .ot-track) { scrollbar-width:none; }
 html:has(.ed-page[data-route="/"] .ot-track)::-webkit-scrollbar { display:none; }
 html:has(.ot-track) body { overflow-x:clip; overflow-y:visible; }
-html:has(.ot-track[data-locked="true"]) { overflow:hidden; }
+html:has(.ot-track[data-locked="true"], .ot-track[data-wheel-cooldown]) { overflow:hidden; }
 </style>

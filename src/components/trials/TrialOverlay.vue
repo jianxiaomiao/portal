@@ -13,6 +13,7 @@ import StudioCard from './StudioCard.vue'
 const props = defineProps<{
   id?: ProjectId
   open: boolean
+  traveling: boolean
   archive: 'blog' | 'lab' | null
   targetSlug: string
   showSections: boolean
@@ -118,7 +119,7 @@ watch(tracking, (enabled) => {
     dot.value = undefined
     tip.value = undefined
   }
-})
+}, { flush: 'post' })
 onMounted(() => {
   if (tracking.value) position()
   focusCard()
@@ -126,8 +127,9 @@ onMounted(() => {
 onBeforeUnmount(() => cancelAnimationFrame(raf))
 async function focusCard() {
   await nextTick()
-  if (expanded.value && !(props.archive === 'blog' && props.targetSlug))
-    card.value?.focus({ preventScroll: true })
+  if (expanded.value && card.value && !card.value.contains(document.activeElement) &&
+      !(props.archive === 'blog' && props.targetSlug))
+    card.value.focus({ preventScroll: true })
 }
 watch(
   () => [props.open, props.index, props.id, props.archive],
@@ -164,8 +166,8 @@ function respond(effect: TrialResponse, fraction: number) {
 </script>
 
 <template>
-  <div ref="wrap" class="trial-layer" :class="{ expanded }">
-    <div v-if="expanded" class="trial-dismiss" @click="emit('close')" />
+  <div ref="wrap" class="trial-layer" :class="{ expanded: expanded || traveling }">
+    <div v-if="expanded || traveling" class="trial-dismiss" @click="emit('close')" />
     <svg
       v-if="info && !index && !archive"
       class="trial-wire"
@@ -288,8 +290,8 @@ function respond(effect: TrialResponse, fraction: number) {
           </div>
           <StudioCard
             v-if="id === 'webtsglxt' || id === 'readfree'"
-            :key="id"
             :id="id"
+            @book-light="scene()?.glowStudioBook()"
           />
           <component
             v-else

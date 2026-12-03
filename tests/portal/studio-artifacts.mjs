@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+
+const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const nexusFile = page.locator('.file-list button').filter({hasText: 'Nexus'})
+  await page.goto(process.env.PORTAL_URL || 'http://127.0.0.1:4197/')
+  await page.waitForSelector('.home-art.hidden', { state: 'attached' })
+  await button('工作室室内 · 案头藏书').click()
+  await page.locator('.ot-track[data-stop="ST-inside"]').waitFor()
+  await button('电脑热点').waitFor()
+
+  // Dismissing a pending destination must also cancel the arrival action.
+  await button('索引 ≡').click()
+  await nexusFile.click()
+  await page.waitForTimeout(250)
+  assert.equal(await page.locator('.trial-card.nexus').count(), 0)
+  await page.keyboard.press('Escape')
+  await page.locator('.ot-track[data-stop="ST-inside"][data-locked="false"]').waitFor()
+  await button('索引 ≡').click()
+  await nexusFile.click()
+  await page.waitForTimeout(250)
+  assert.equal(await page.locator('.trial-card.nexus').count(), 0)
+  await page.locator('.trial-card.nexus').waitFor()
+  assert.equal(await page.locator('.ot-track').getAttribute('data-stop'), 'NX')
+  assert.ok(await button('抓取小镇首页').isEnabled())
+  assert.match(await page.locator('.trial-wire path').getAttribute('d'), /^M /)
+  await page.keyboard.press('Escape')
+  await button('电脑热点').click()
+
+  await button('切换天气').click()
+  await button('使用访客证登录').click()
+  await button('阅读任务笺').click()
+  await button('拆解当前章节').click()
+  await button('整理引用线索').click()
+  assert.equal(await button('拆解当前章节').getAttribute('aria-pressed'), 'false')
+  await button('书屋借阅证').click()
+  assert.match(await page.locator('.library-window').innerText(), /暮色/)
+  await button('借阅此书').click()
+  await page.getByText('已借出', {exact: true}).waitFor()
+  await button('阅读任务笺').click()
+  assert.equal(await button('整理引用线索').getAttribute('aria-pressed'), 'true')
+  await page.getByText('生成摘录清单', {exact: true}).waitFor()
+  await button('书屋借阅证').click()
+  assert.ok(await button('借阅此书').isDisabled())
+  assert.ok(await page.locator('.loan-stamp').isVisible())
+  assert.deepEqual(errors, [])
+} finally {
+  await browser.close()
+}

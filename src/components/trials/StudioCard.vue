@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 defineProps<{ id: 'readfree' | 'webtsglxt' }>()
+const emit = defineEmits<{ bookLight: [] }>()
 const base = import.meta.env.BASE_URL
 const weather = ref(0),
   member = ref(false),
@@ -11,6 +12,18 @@ const views = ['day', 'dusk', 'night']
 const tasks: Record<string, string[]> = {
   拆解当前章节: ['定位章节', '提取人物与事件', '整理阅读提纲'],
   整理引用线索: ['检索原文', '标记引用出处', '生成摘录清单'],
+}
+function changeWeather() {
+  weather.value = (weather.value + 1) % skies.length
+  emit('bookLight')
+}
+function borrow() {
+  borrowed.value = true
+  emit('bookLight')
+}
+function selectTask(task: string) {
+  prompt.value = task
+  emit('bookLight')
 }
 </script>
 <template>
@@ -27,14 +40,14 @@ const tasks: Record<string, string[]> = {
       </div>
       <div class="loan-row">
         <strong>《不可见之境》</strong>
-        <small role="status">
-          {{ borrowed ? '借阅成功' : member ? '访客证已登记' : '可借阅' }}
+        <small role="status" :class="{ 'loan-stamp': borrowed }">
+          {{ borrowed ? '已借出' : member ? '访客证已登记' : '可借阅' }}
         </small>
       </div>
       <div class="slips">
-        <button @click="weather = (weather + 1) % 3">切换天气</button>
+        <button @click="changeWeather">切换天气</button>
         <button v-if="!member" @click="member = true">使用访客证登录</button>
-        <button v-else :disabled="borrowed" @click="borrowed = true">
+        <button v-else :disabled="borrowed" @click="borrow">
           借阅此书
         </button>
       </div>
@@ -45,7 +58,7 @@ const tasks: Record<string, string[]> = {
         <small>《不可见之境》</small>
       </div>
       <div class="slips">
-        <button v-for="(_, q) in tasks" :key="q" @click="prompt = q">
+        <button v-for="(_, q) in tasks" :key="q" :aria-pressed="prompt === q" @click="selectTask(q)">
           {{ q }}
         </button>
       </div>

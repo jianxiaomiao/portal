@@ -125,6 +125,8 @@ export class Town {
   private slowFrames = 0
   private shedScenery = false
   private unseenBookMesh?: Mesh
+  private bookCover?: MeshStandardMaterial
+  private bookGlowUntil = 0
   private mountUnseenRealmCover(layout: Layout) {
     const anchor = layout.anchors['ST.Anchor.Notes']
     if (!anchor) return
@@ -176,7 +178,11 @@ export class Town {
     }
     const tex = new CanvasTexture(c)
     tex.colorSpace = SRGBColorSpace
-    const coverMat = new MeshStandardMaterial({ map: tex, roughness: 0.58, metalness: 0.14 })
+    const coverMat = new MeshStandardMaterial({
+      map: tex, roughness: 0.58, metalness: 0.14,
+      emissive: 0xe5bc79, emissiveIntensity: 0, emissiveMap: tex,
+    })
+    this.bookCover = coverMat
     const spineMat = new MeshStandardMaterial({ color: '#142932', roughness: 0.72 })
     const pageMat = new MeshStandardMaterial({ color: '#e6d7b7', roughness: 0.85 })
     const book = new Mesh(new BoxGeometry(0.68, 0.065, 0.86), [
@@ -502,6 +508,11 @@ export class Town {
     this.atmosphere.step(dt/1000,motion.active)
     this.rig.follow(motion.tracks.vehicle.rest.node.position)
     this.rig.update(now)
+    if (this.bookGlowUntil && this.bookCover) {
+      const remaining = Math.max(0, Math.min(1, (this.bookGlowUntil - now) / 600))
+      this.bookCover.emissiveIntensity = this.rig.reduceMotion.matches && remaining > 0 ? .27 : .8 * remaining
+      if (!remaining) this.bookGlowUntil = 0
+    }
     this.chat?.faceCamera()
     if (this.studio.step(Math.min(0.15, dt / 1000))) this.shadow.dirty = true
     this.shadow.render(this.renderer, this.scene, this.floor)
@@ -534,8 +545,13 @@ export class Town {
     this.trialRelease?.()
     this.trialRelease = undefined
     this.trialLight.intensity = 0
+    this.bookGlowUntil = 0
+    if (this.bookCover) this.bookCover.emissiveIntensity = 0
     if (open) this.scene.add(this.trialLight)
     else this.trialLight.removeFromParent()
+  }
+  glowStudioBook() {
+    if (this.rig?.trialOpen && this.studio?.inside) this.bookGlowUntil = performance.now() + 600
   }
   respond(effect: import('./trial').TrialResponse, fraction: number) {
     if (!this.registry || !this.motion || !this.rig?.trialOpen) return

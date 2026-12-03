@@ -259,7 +259,7 @@
   }
   .mailbag {
     max-height: 162px;
-    overflow: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
   }
@@ -281,6 +281,7 @@
   }
   .pending,
   .postmark {
+    right: 8px;
     position: absolute;
     right: 3px;
     top: 10px;
@@ -510,6 +511,23 @@
   .loan-row {
     margin-top: 10px;
   }
+  .loan-row .loan-stamp {
+    margin-inline-end: 4px;
+    padding: 1px 9px;
+    color: var(--rust);
+    border: 3px double currentColor;
+    border-radius: 2px;
+    font: 600 14px/1.35 var(--font-serif);
+    letter-spacing: .14em;
+    transform: rotate(-6deg);
+    animation: stamp-in .24s ease-out;
+  }
+  .studio-task .slips [aria-pressed='true'] {
+    color: var(--rust);
+    background: #e8d0ba;
+    border-color: currentColor;
+    box-shadow: inset 0 -2px currentColor;
+  }
   .live-demo {
     display: inline-block;
     text-decoration: none;
@@ -523,6 +541,12 @@
     .viewfinder,
     .library-window {
       height: 100px;
+    }
+    .webtsglxt .library-window {
+      height: clamp(72px, 10svh, 100px);
+    }
+    .studio-task .slips {
+      margin-block: 8px 10px;
     }
   }
   .trial-card {
@@ -542,6 +566,15 @@
   }
   .trial-card.newcrisp {
     border-top: 3px solid #b86440;
+  }
+  .trial-card:is(.newcrisp, .nexus),
+  .trial-card:is(.newcrisp, .nexus) .trial-actions,
+  .trial-card.newcrisp .mailbag {
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+  .nexus .trial-actions {
+    padding: 3px 2px;
   }
   .flowops:before {
     content: '';

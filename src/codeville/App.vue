@@ -86,6 +86,7 @@ let entrySeen = false
 const trialScene: import('./scene/trial').TrialScene = {
   locate(anchor) { return town?.rig && town.project(anchor) },
   frameTrial(open) { town?.frameTrial(open) },
+  glowStudioBook() { town?.glowStudioBook() },
   respond(effect, fraction) { town?.respond(effect, fraction) },
 }
 defineExpose({ trialScene })

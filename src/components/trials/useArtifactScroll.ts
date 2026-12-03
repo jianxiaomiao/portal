@@ -1,13 +1,14 @@
-import { onBeforeUnmount, watch, type Ref } from 'vue'
+import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
 
 /** Keep the gesture that folds a sheet from also advancing the camera rail. */
 export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
   const gestureGap = 190
+  const wheelQuietPeriod = 420
+  const wheelCooling = ref(false)
   let controller: AbortController | undefined
-  let cleanupTimer: ReturnType<typeof setTimeout> | undefined
+  let wheelTimer: ReturnType<typeof setTimeout> | undefined
   let overflow = 0
   let lastInput = 0
-  let tail = false
   let lastX = 0,
     lastY = 0
   let touching = false
@@ -16,8 +17,17 @@ export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
 
   function clear() {
     overflow = 0
-    tail = false
     lastCard = null
+  }
+
+  // Re-arm on each packet, including packets delivered to the stage after the sheet unmounts.
+  function holdWheel() {
+    wheelCooling.value = true
+    clearTimeout(wheelTimer)
+    wheelTimer = setTimeout(() => {
+      wheelCooling.value = false
+      if (!active.value && !touching) detach()
+    }, wheelQuietPeriod)
   }
 
   function handle(
@@ -29,13 +39,7 @@ export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
     const now = performance.now()
     if (!nativeTouch && now - lastInput > gestureGap) clear()
     lastInput = now
-    if (tail && !active.value) {
-      settleTail()
-      if (event.cancelable) event.preventDefault()
-      return
-    }
     if (!active.value || !(target instanceof Element) || !dy) return
-    tail = false
     const card = target.closest<HTMLElement>('.trial-card')
     if (card !== lastCard || Math.sign(overflow) !== Math.sign(dy)) overflow = 0
     lastCard = card
@@ -84,13 +88,19 @@ export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
       overflow += dy
       if (nativeTouch && Math.abs(overflow) < 14) return
     }
-    tail = true
+    if (!nativeTouch) holdWheel()
     close()
   }
 
   function wheel(event: WheelEvent) {
-    if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX))
+    if (event.ctrlKey) return
+    if (wheelCooling.value && event.deltaY) {
+      if (event.cancelable) event.preventDefault()
+      event.stopPropagation()
+      holdWheel()
       return
+    }
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
     const unit =
       event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1
     handle(event.target, event.deltaY * unit, event, false)
@@ -104,6 +114,10 @@ export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
   }
   function move(event: TouchEvent) {
     if (!touching || event.touches.length !== 1) return
+    if (!active.value) {
+      if (event.cancelable) event.preventDefault()
+      return
+    }
     const { clientX, clientY } = event.touches[0]
     const dx = lastX - clientX,
       dy = lastY - clientY
@@ -114,25 +128,21 @@ export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
   function end() {
     touching = false
     clear()
-    if (!active.value) detach()
+    if (!active.value && !wheelCooling.value) detach()
   }
   function detach() {
-    clearTimeout(cleanupTimer)
+    clearTimeout(wheelTimer)
     controller?.abort()
     controller = undefined
     clear()
   }
-  function settleTail() {
-    clearTimeout(cleanupTimer)
-    cleanupTimer = setTimeout(detach, gestureGap + 40)
-  }
   watch(active, (open) => {
-    clearTimeout(cleanupTimer)
     if (!open) {
-      if (tail) settleTail()
-      else detach()
+      if (!wheelCooling.value && !touching) detach()
       return
     }
+    clearTimeout(wheelTimer)
+    wheelCooling.value = false
     clear()
     if (controller) return
     controller = new AbortController()
@@ -144,4 +154,5 @@ export function useArtifactScroll(active: Ref<boolean>, close: () => void) {
     window.addEventListener('touchcancel', end, opts)
   })
   onBeforeUnmount(detach)
+  return wheelCooling
 }

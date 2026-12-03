@@ -15,28 +15,43 @@ try {
   await page.locator('.ot-rail-dot').nth(3).click()
   const entry = page.getByRole('button', { name: '寄一条访客消息 ↗' })
   await entry.click()
+  await page.getByRole('button', { name: '预约参观小镇 ↗' }).evaluate((button) => {
+    for (let i = 0; i < 7; i++) button.click()
+  })
+  await page.locator('.postmark').nth(6).waitFor()
   // A high-resolution wheel changes direction, then overtravels in small increments.
-  const open = await page
-    .locator('.newcrisp .paper-title')
-    .evaluate(async (title) => {
-      const samples = []
-      for (const deltaY of [22, -20, -18, -12]) {
-        title.dispatchEvent(
+  const {open, swallowed, top} = await page
+    .locator('.mailbag')
+    .evaluate(async (bag) => {
+      if (bag.scrollHeight <= bag.clientHeight) throw Error('Mailbag must overflow')
+      bag.scrollTop = bag.scrollHeight
+      const open = []
+      const swallowed = []
+      const top = window.scrollY
+      for (const deltaY of [-2, 2, 22, 18, 12]) {
+        bag.dispatchEvent(
           new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY }),
         )
         await Promise.resolve()
-        samples.push(document.querySelector('.ot-track').dataset.locked)
+        open.push(document.querySelector('.ot-track').dataset.locked)
       }
-      return samples
+      // Dispatch on the stage after the closing sheet is gone. Schedule the spaced
+      // packets in the renderer so transport and GPU delays don't become wheel gaps.
+      const stage = document.querySelector('.ot-sticky')
+      for (const deltaY of [145, 96, 54]) {
+        await new Promise(resolve => setTimeout(resolve, 275))
+        const wheel = new WheelEvent('wheel', {bubbles: true, cancelable: true, deltaY})
+        stage.dispatchEvent(wheel)
+        swallowed.push(wheel.defaultPrevented)
+      }
+      return {open, swallowed, top}
     })
-  assert.deepEqual(open, ['true', 'true', 'true', 'false'])
-  await entry.waitFor()
-  const top = await page.evaluate(() => scrollY)
-  await page.mouse.move(90, 200)
-  await page.mouse.wheel(0, -70)
-  await page.waitForTimeout(100)
+  assert.deepEqual(open, ['true', 'true', 'true', 'true', 'false'])
+  assert.deepEqual(swallowed, [true, true, true])
+  await page.waitForSelector('[data-wheel-cooldown]', {state: 'detached'})
+  assert.equal(await page.locator('.ot-track').getAttribute('data-stop'), 'NC')
   assert.equal(await page.evaluate(() => scrollY), top)
-  await page.waitForTimeout(260)
+  await page.mouse.move(90, 200)
   await page.mouse.wheel(0, 720)
   await page.waitForFunction(
     () => document.querySelector('.ot-track').dataset.stop === 'ST',
