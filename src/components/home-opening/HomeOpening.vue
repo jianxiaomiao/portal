@@ -53,6 +53,7 @@ function skipIfNeeded() {
   if (props.resume || reduced?.matches) finish()
 }
 watch(() => props.resume, skipIfNeeded)
+watch(() => props.load, load => { if (load === null) finish() })
 
 onMounted(() => {
   const root = art.value!

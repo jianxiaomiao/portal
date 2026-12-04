@@ -216,6 +216,10 @@ export class Town {
     private events: Events,
     private world: WorldState,
   ) {
+    // Acquire the actual rendering context once, so an unavailable GPU can
+    // take the static reading path before Three.js initialises its renderer.
+    const context = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance' })
+    if (!context) throw new Error('WebGL 2 unavailable')
     this.renderer = new WebGLRenderer({
       canvas,
       antialias: true,

@@ -12,7 +12,6 @@ const props = defineProps<{
 
 const entry = ref<TownLoadProgress | null>({ percent: 0, label: '正在启动三维小镇' })
 const lifting = ref(false)
-const mounted = ref(false)
 const resumingHome = ref(false)
 
 function rememberReadingPosition() {
@@ -24,7 +23,6 @@ function detectReadingPosition() {
   window.removeEventListener('scroll', detectReadingPosition)
 }
 onMounted(() => {
-  mounted.value = true
   if (props.route !== '/') return
   window.addEventListener('pagehide', rememberReadingPosition)
   window.addEventListener('scroll', detectReadingPosition, { passive: true })
@@ -73,7 +71,7 @@ function updateEntry(progress: TownLoadProgress | null) {
     </main>
 
     <!-- Main One-Take Spatial Journey Home (Codeville 4 Buildings -> Studio Book -> 5-Chapter Pop-Up Book) -->
-    <div v-else :class="{ 'home-covered': homeCovered }" :inert="mounted && route === '/' && !!entry">
+    <div v-else :class="{ 'home-covered': homeCovered }">
       <OneTakeStage :home-opening="route === '/'" :resume="resumingHome"
         @load-progress="updateEntry" @reveal="revealPage" @finished="entry = null" />
     </div>

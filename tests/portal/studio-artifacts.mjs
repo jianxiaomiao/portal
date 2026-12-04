@@ -16,13 +16,13 @@ try {
   await button('电脑热点').waitFor()
 
   // Dismissing a pending destination must also cancel the arrival action.
-  await button('索引 ≡').click()
+  await button('作品 ≡').click()
   await nexusFile.click()
   await page.waitForTimeout(250)
   assert.equal(await page.locator('.trial-card.nexus').count(), 0)
   await page.keyboard.press('Escape')
   await page.locator('.ot-track[data-stop="ST-inside"][data-locked="false"]').waitFor()
-  await button('索引 ≡').click()
+  await button('作品 ≡').click()
   await nexusFile.click()
   await page.waitForTimeout(250)
   assert.equal(await page.locator('.trial-card.nexus').count(), 0)
@@ -31,6 +31,7 @@ try {
   assert.ok(await button('抓取小镇首页').isEnabled())
   assert.match(await page.locator('.trial-wire path').getAttribute('d'), /^M /)
   await page.keyboard.press('Escape')
+  await button('工作室室内 · 案头藏书').click()
   await button('电脑热点').click()
 
   await button('切换天气').click()

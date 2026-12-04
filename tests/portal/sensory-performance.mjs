@@ -16,7 +16,7 @@ try {
     await page.evaluate(()=>window.__cv.rig().go('hub'))
     await page.waitForFunction(()=>!window.__cv.rig().moving)
     await page.evaluate(()=>window.WorldState.set({season:'winter',timeOfDay:'night',weather:'snow',festival:'christmas'}))
-    if(version==='5-5'){
+    if(version==='5-5'||version==='6'){
       await page.getByRole('button',{name:'开启小镇声音'}).click()
       await page.waitForFunction(()=>window.WorldState.sound.beds.has('night'))
     }
@@ -25,7 +25,7 @@ try {
       const {fps,p95FrameMs,callsRange,gpu,buffer}=await page.evaluate(()=>window.__cv.sample(3000))
       rows.push({width,pass:i+1,fps,p95FrameMs,callsRange,gpu,buffer})
     }
-    if(width===1440 && version!=='5-5'){
+    if(width===1440 && version!=='5-5' && version!=='6'){
       const shot=await page.evaluate(()=>{const t=window.__cv.owner();t.clouds.render(t.renderer,t.scene,t.rig.camera);return t.canvas.toDataURL('image/jpeg',.95).split(',')[1]})
       await writeFile(out+'/glow-phase-'+version+'.jpg',Buffer.from(shot,'base64'))
     }

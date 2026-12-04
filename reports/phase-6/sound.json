@@ -1,0 +1,162 @@
+{
+  "views": [
+    {
+      "width": 390,
+      "layout": {
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px",
+        "radius": "0px",
+        "gap": 83.390625,
+        "outer": 16,
+        "button": 32,
+        "coldRequests": 0
+      },
+      "subtitle": {
+        "x": 18,
+        "y": 805.5,
+        "width": 147.84375,
+        "height": 16.5
+      },
+      "townAudioRequests": [
+        "http://127.0.0.1:4694/audio/ambience-day.mp3",
+        "http://127.0.0.1:4694/audio/sfx-water.mp3"
+      ]
+    },
+    {
+      "width": 1440,
+      "layout": {
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px",
+        "radius": "0px",
+        "gap": 955.953125,
+        "outer": 40,
+        "button": 36,
+        "coldRequests": 0
+      },
+      "subtitle": {
+        "x": 40,
+        "y": 847,
+        "width": 170.296875,
+        "height": 19
+      },
+      "townAudioRequests": [
+        "http://127.0.0.1:4694/audio/ambience-day.mp3",
+        "http://127.0.0.1:4694/audio/ambience-rain.mp3",
+        "http://127.0.0.1:4694/audio/sfx-water.mp3",
+        "http://127.0.0.1:4694/audio/ambience-night.mp3",
+        "http://127.0.0.1:4694/audio/sfx-chime.mp3",
+        "http://127.0.0.1:4694/audio/sfx-page.mp3",
+        "http://127.0.0.1:4694/audio/sfx-stamp.mp3"
+      ]
+    }
+  ],
+  "errors": [],
+  "sound": [
+    {
+      "enabled": true,
+      "ducked": true,
+      "state": "running",
+      "gain": 0
+    },
+    {
+      "enabled": true,
+      "ducked": false,
+      "state": "running",
+      "gain": 0.6583648324012756
+    },
+    {
+      "cues": [
+        "water",
+        "festival",
+        "page",
+        "page",
+        "page",
+        "page",
+        "page",
+        "stamp",
+        "page",
+        "page",
+        "page",
+        "page",
+        "page",
+        "page"
+      ]
+    },
+    {
+      "context": "closed",
+      "nodes": 0,
+      "buffers": 0
+    },
+    {
+      "recoveredFromInvalidSample": true
+    },
+    {
+      "standaloneRain": 0.8144958019256592,
+      "clearRain": 0
+    }
+  ],
+  "gestures": {
+    "wave": [
+      0.4826754927635193,
+      0.20373503863811493,
+      0.023782800883054733,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "audioCuesInRecording": [
+      "water",
+      "festival",
+      "page",
+      "page",
+      "page",
+      "page",
+      "page",
+      "stamp"
+    ],
+    "cues": [
+      "water",
+      "festival",
+      "page",
+      "page",
+      "page",
+      "page",
+      "page",
+      "stamp"
+    ]
+  },
+  "loops": [
+    {
+      "id": "day",
+      "seconds": 10,
+      "channels": 2,
+      "joins": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rain",
+      "seconds": 10,
+      "channels": 2,
+      "joins": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "night",
+      "seconds": 10,
+      "channels": 2,
+      "joins": [
+        0,
+        0
+      ]
+    }
+  ]
+}

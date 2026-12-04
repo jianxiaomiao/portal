@@ -4,7 +4,7 @@ export const trials = {
   newcrisp: {
     stop: 'NC',
     anchor: 'NC.Anchor.MessageIntake',
-    action: '寄一条访客消息 ↗',
+    action: '寄一封测试信 ↗',
     title: '挂号信回执',
     serial: 'NC · 03',
     english: 'REGISTERED POST',
@@ -12,7 +12,7 @@ export const trials = {
   flowops: {
     stop: 'FO',
     anchor: 'FO.Anchor.Dispatch',
-    action: '派发一张工单 ↗',
+    action: '模拟一次工单重试 ↗',
     title: '车间派工联单',
     serial: 'FO · 02',
     english: 'DISPATCH ORDER',
@@ -20,7 +20,7 @@ export const trials = {
   nexus: {
     stop: 'NX',
     anchor: 'NX.Anchor.Satellite',
-    action: '发起截图请求 ↗',
+    action: '发起一次截图请求 ↗',
     title: '暗房显影测试卡',
     serial: 'NX · 01',
     english: 'EXPOSURE TEST',

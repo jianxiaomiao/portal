@@ -48,3 +48,13 @@
 
 /* Text equivalents for the five marks printed in the WebGL right-page margin. */
 .unseen-book-root .book-register-labels{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.unseen-book-root .book-crank-key {display:none}
+@media(max-width:650px) {
+  .unseen-book-root .book-crank-key:not([hidden]) {display:inline-flex;align-items:center;min-height:44px;pointer-events:auto}
+  .unseen-book-root :is(.book-post-key,.book-time-key,.book-scope-key,.book-star-keys button):not([hidden]):not(:focus-visible) {
+    position:static;width:auto;height:auto;min-height:44px;clip-path:none;overflow:visible;pointer-events:auto;
+  }
+  .unseen-book-root .book-time-key:not([hidden]) {width:11rem;accent-color:#dfb36b}
+  .unseen-book-root .book-hint {color:#e4dfcc}
+}

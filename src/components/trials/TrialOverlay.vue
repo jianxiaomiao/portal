@@ -19,6 +19,7 @@ const props = defineProps<{
   showSections: boolean
   index: boolean
   settled: boolean
+  reading: boolean
   fallback: boolean
   scene: () => TrialScene | undefined
 }>()
@@ -83,7 +84,7 @@ function position() {
   } else if (tag.value) {
     const width = tag.value.offsetWidth
     // Reserve the mobile rail's 18px inset, 32px active button and a 12px gutter.
-    const safeRight = narrow ? 62 : 14
+    const safeRight = narrow ? 64 : 14
     endX = Math.max(14, Math.min(rect.width - width - safeRight, x + 48))
     endY = Math.max(72, Math.min(rect.height - 94, y - 54))
     const left = endX + 'px',
@@ -264,7 +265,7 @@ function respond(effect: TrialResponse, fraction: number) {
         </template>
         <template v-else-if="info && project && id">
           <header class="paper-title">
-            <small>{{ info.serial }} / {{ project.name }}</small>
+            <small>{{ info.serial }} / {{ project.name }} · 交互模拟</small>
             <h2 id="trial-title">{{ info.title }}</h2>
             <div v-if="id === 'newcrisp'" class="postage" aria-hidden="true">
               <svg viewBox="0 0 48 44">
@@ -277,6 +278,7 @@ function respond(effect: TrialResponse, fraction: number) {
               <b>CODEVILLE</b>
             </div>
           </header>
+          <p v-if="reading" class="project-summary">{{ project.tagline }}</p>
           <div
             v-if="id === 'webtsglxt' || id === 'readfree'"
             class="station-tabs"

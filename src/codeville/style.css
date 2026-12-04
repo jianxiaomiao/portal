@@ -882,3 +882,15 @@ ul {
 /* Stationary two-ink paper grain, shared by the town and its paper overlays. */
 body:has(.ot-track, .cv-root)::after { content:''; position:fixed; inset:0; z-index:2147483640; pointer-events:none; opacity:.021; background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAQMAAACQp+OdAAAABlBMVEVFMB7/+OFe5TeMAAACS0lEQVR4nAFAAr/9ADmdx6w4n0GUANlRwByUVDX2AAEZjKjv2LRNAL9kJWSTMUwRADXJYO6PKKFjAOKWaMNYN0ypACXx5xTwA+NGANfXEKowbTvvALa6vzGkMd9QAPxibjroZQZNAP1YP6KnLFMzACzY281vTrxQABSKrzXSCPP6ABMDR75n5TqeAPrybLi7vWPVAEMC926Ux4zaAOGjAzGuE0VQAALmibMoM5klAO/8WlFPO207APGQigkKW0YPAHgvtitckLnvACqrq65irvM+AM5mt1OpYQLDAPagURLsWwvOANDI/VJa9LoSAFXmnVqGU3pZAN29DALpXg7YAH01sFW+mArMALmVrKuNN5uJALNFQX9D3ZpaAIUEu3EQKfspAFyXc6CGyIDbAPsOyx73uIDYANhccf1YJZRsANMVRO0SB922APswBqBxunswAPBRFAYZ+NMkAP4W4fxAVfOcALn7zAgXkXIJAGHrM0QNPZ+nAM/wZnNF4CG8AP0CnB5lpbU+AOW/Bx7Pn/oqAKVmmS0uOPGxAFX6gsR1gS5kAEW/VHafxAdwAJ6b7bldUPRrAMUgasxGMIQgAEigeUctUr88AONAmTD9Hes0AGrEFhOdnbTlALQOIj1g69bVAN4P6mXoV0zfAP1SaibFCsp1ACjcydloY333AFJMO5OrXqL9AGfkb+bbDWgbAN9wa3cJm7+uAOy4P9YWA451AAlCxoINKGCtAA3vu9KM71MSAOCsY1iZd9AHAPWfbyEBUz4YAECsvZnq/6ShvOQA0ixeG04AAAAASUVORK5CYII=); }
 .resident-reply { position:absolute; z-index:8; pointer-events:none; transform:translate(-50%,-100%); padding:2px 7px; border-radius:9px 9px 9px 2px; background:#faf2dbef; box-shadow:0 1px 3px #3f463943; color:#4b554b; font:14px/1.4 system-ui; }
+
+@media(max-width:780px) {
+  .cv-root .map-stage .pin {
+    display:grid;place-items:center;width:44px;height:44px;padding:0;
+    background:transparent;border:0;box-shadow:none;
+  }
+  .cv-root .map-stage .pin span {
+    display:grid;place-items:center;width:26px;height:26px;box-sizing:border-box;border-radius:50%;
+    background:#fcf8dd;border:2px solid #3b6450;pointer-events:none;
+  }
+  .cv-root .map-stage .pin.active span {background:#3b6450;color:white}
+}

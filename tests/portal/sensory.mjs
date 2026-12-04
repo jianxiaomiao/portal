@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {execFileSync} from 'node:child_process'
 import {chromium} from 'playwright'
 
-const url=process.env.PORTAL_URL || 'http://127.0.0.1:4684/', out='reports/phase-5-5'
+const url=process.env.PORTAL_URL || 'http://127.0.0.1:4684/', out=process.env.CAPTURE_DIR || 'reports/phase-6'
 const browser=await chromium.launch({channel:'chrome'})
 const scratch=await mkdtemp(join(tmpdir(),'codeville-recording-'))
 const report={views:[],errors:[],sound:[],gestures:{}}
@@ -23,7 +23,7 @@ try {
     await page.waitForTimeout(1400)
     assert.ok(await page.evaluate(()=>!window.WorldState.sound.ctx))
     assert.deepEqual(audioRequests,[])
-    assert.deepEqual(await page.locator('.ot-nav-links > *').allTextContents().then(a=>a.map(s=>s.trim())),['自由漫游','索引 ≡','GitHub ↗'])
+    assert.deepEqual(await page.locator('.ot-nav-links > *').allTextContents().then(a=>a.map(s=>s.trim())),['自由漫游','作品 ≡','GitHub ↗'])
     const layout=await page.evaluate(()=>{
       const style=getComputedStyle(document.querySelector('.ot-subtitle'))
       const bounds=s=>document.querySelector(s).getBoundingClientRect()
@@ -133,7 +133,7 @@ try {
       await tap('bird')
       assert.ok(await page.evaluate(()=>window.__cv.owner().neighborhood.flight>=0))
       await page.getByRole('button',{name:'退出漫游'}).click()
-      await page.getByRole('button',{name:'索引 ≡'}).click()
+      await page.getByRole('button',{name:'作品 ≡'}).click()
       await page.locator('.file-list button').filter({hasText:'NewCrisp'}).click()
       const post=page.locator('.trial-card.newcrisp')
       await post.locator('input').fill('雨停了，河灯亮了。')
@@ -180,7 +180,7 @@ try {
       await page.getByRole('button',{name:'← 合书返回工作室'}).click()
       await page.waitForFunction(()=>!window.WorldState.sound.ducked && window.WorldState.sound.bus.gain.value>.6)
       report.sound.push(await sound())
-      await page.getByRole('button',{name:'索引 ≡'}).click()
+      await page.getByRole('button',{name:'作品 ≡'}).click()
       await page.locator('.file-list button').filter({hasText:'NewCrisp'}).click()
       const card=page.locator('.trial-card.newcrisp')
       await card.waitFor()

@@ -5,6 +5,7 @@ const followLocalTime = new WeakSet<WorldState>()
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import type { WorldState, WorldSnapshot } from './worldState'
 
+const emit = defineEmits<{ plaza: [] }>()
 const props = defineProps<{ world: WorldState; rememberRoam?: boolean }>()
 const state = shallowRef(props.world.state)
 const unsubscribe = props.world.subscribe((next) => {
@@ -141,16 +142,18 @@ onBeforeUnmount(() => {
           </button>
         </div>
       </fieldset>
-      <button
-        v-if="festival"
-        class="festival-recommend"
-        type="button"
-        aria-label="采用节日推荐环境"
-        @click="choose(festival.recommended)"
-      >
-        推荐 · {{ seasons[festival.recommended.season] }} · {{ skies[festival.recommended.weather] }} ·
-        {{ hours[festival.recommended.timeOfDay] }} ↗
-      </button>
+      <div v-if="festival" class="festival-actions">
+        <button
+          class="festival-recommend"
+          type="button"
+          aria-label="采用节日推荐环境"
+          @click="choose(festival.recommended)"
+        >
+          推荐 · {{ seasons[festival.recommended.season] }} · {{ skies[festival.recommended.weather] }} ·
+          {{ hours[festival.recommended.timeOfDay] }} ↗
+        </button>
+        <button type="button" class="festival-recommend" @click="emit('plaza')">看广场 ↗</button>
+      </div>
       <label
         ><input
           type="checkbox"
@@ -260,9 +263,10 @@ onBeforeUnmount(() => {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+.festival-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .environment-panel .festival-recommend {
   display: block;
-  margin: 0 0 7px auto;
+  margin: 0 0 7px;
   border: 0;
   background: transparent;
   color: #57694f;
@@ -308,7 +312,7 @@ onBeforeUnmount(() => {
     font-size: 11px;
   }
   .environment-panel .festival-recommend {
-    margin: 2px 0 3px auto;
+    margin: 2px 0 3px;
     min-height: 23px;
   }
 }

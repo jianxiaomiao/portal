@@ -10,7 +10,7 @@ try {
   await page.goto(process.env.PORTAL_URL || 'http://127.0.0.1:4197/')
   await page.waitForSelector('.home-art.hidden', { state: 'attached' })
   await page.getByRole('button', { name: 'NewCrisp 通信邮局' }).click()
-  const entry = page.getByRole('button', { name: '寄一条访客消息 ↗' })
+  const entry = page.locator('.trial-label')
   await entry.click()
   const preset = page.getByRole('button', { name: '预约参观小镇 ↗' })
   const connection = page.getByRole('switch')

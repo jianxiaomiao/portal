@@ -1,0 +1,48 @@
+{
+  "mode": "fallback",
+  "errors": [],
+  "accessMs": 610,
+  "reading": {
+    "entries": [
+      {
+        "id": "nexus",
+        "summary": "模块化单体开发者 API 平台，集中管理应用凭证、API Key、配额限速、用量统计、异步网页截图与 Webhook 回调。",
+        "links": [
+          "https://nexus.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/Nexus"
+        ]
+      },
+      {
+        "id": "flowops",
+        "summary": "融合植物系毛玻璃 UI、SLA 原子超时扫描、Transactional Outbox 异步可靠投递与 Milvus 相似知识召回。",
+        "links": [
+          "https://flowops.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/flowOps"
+        ]
+      },
+      {
+        "id": "newcrisp",
+        "summary": "一行 script 挂载 Shadow DOM 悬浮窗，支持 WebSocket 双向实时对话、已读回执、内部协作备注与断线增量补拉。",
+        "links": [
+          "https://chat.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/newCrisp"
+        ]
+      },
+      {
+        "id": "webtsglxt",
+        "summary": "最初因“前端一定要好看、交互一定要丰富”而生的全栈书屋：6 态动态天气玻璃 UI、AI 伴读、知识图谱、实时共读与漂流瓶。",
+        "links": [
+          "https://github.com/jianxiaomiao/WebTsglxt"
+        ]
+      },
+      {
+        "id": "readfree",
+        "summary": "Electron 33 + Vue 3.5 三栏悬浮液态玻璃桌面端，内置六阶段 Agent 状态机、MCP 工具生态、Milvus 知识库与桌面宠物。",
+        "links": [
+          "https://github.com/jianxiaomiao/Read"
+        ]
+      }
+    ],
+    "notes": 4
+  }
+}

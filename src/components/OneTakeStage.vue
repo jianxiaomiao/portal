@@ -24,7 +24,7 @@ const enteringHome = ref(false)
 let titleTimer: ReturnType<typeof setTimeout> | undefined
 function finishOpening() {
   openingFinished.value = true
-  enteringHome.value = !props.resume && activeStop.value.id === 'home'
+  enteringHome.value = townReady.value && !props.resume && activeStop.value.id === 'home'
     && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   emit('finished')
   if (props.resume && trackRef.value) {
@@ -111,6 +111,7 @@ const progress = ref(0)
 const townLoad = ref<TownLoadProgress | null>({ percent: 0, label: '正在准备三维小镇' })
 const townReady = computed(() => townLoad.value?.percent === 100)
 const bookReady = ref(false)
+const bookUnavailable = ref(false)
 const freeRoam = ref(false)
 const hidden = ref(false)
 
@@ -124,7 +125,18 @@ const archive = ref<'blog' | 'lab' | null>(null)
 const showSections = ref(false)
 const trialId = ref<ProjectId>()
 const pendingTrial = ref<ProjectId>()
+const readingProject = ref(false)
 const indexOpen = ref(false)
+const stopsOpen = ref(false)
+const stopsTrigger = ref<HTMLButtonElement>()
+function selectStop(stop: StageStop) {
+  stopsOpen.value = false
+  stopsTrigger.value?.focus({ preventScroll: true })
+  scrollToStop(stop)
+}
+function dismissStops(event: PointerEvent) {
+  if (!(event.target instanceof Element && event.target.closest('.ot-rail'))) stopsOpen.value = false
+}
 const trialOpen = computed(() => Boolean(trialId.value || pendingTrial.value || indexOpen.value || archive.value))
 const settled = ref(false)
 const overlayId = computed(() => trialId.value ?? (pendingTrial.value || freeRoam.value || isBookOverlayVisible.value ? undefined : activeStop.value.projectId))
@@ -160,15 +172,14 @@ function nearestStop(p: number) {
 }
 function syncHud(p: number) {
   if (!townReady.value) return
-  const index = requestedStop ?? nearestStop(p)
+  const index = nearestStop(p)
   settled.value = Math.abs(p - STOPS[index].targetP) < .0005 && Math.abs(progress.value - STOPS[index].targetP) < .001
-  if (Math.abs(p - STOPS[index].targetP) > .012) return
   activeStopIndex.value = index
   if (settled.value && pendingTrial.value && trialScene()?.framed && trials[pendingTrial.value].stop === STOPS[index].id) {
     trialId.value = pendingTrial.value
     pendingTrial.value = undefined
   }
-  if (Math.abs(p - STOPS[index].targetP) < .001) requestedStop = null
+  if (requestedStop === index && settled.value) requestedStop = null
 }
 function toggleRoam() {
   clearTimeout(hintTimer)
@@ -236,12 +247,14 @@ async function loadBook() {
     })
     if (bookSleeping.value) bookCtrl.sleep()
     await bookCtrl.ready
+    bookUnavailable.value = false
     bookReady.value = true
     syncPlayback()
   } catch (err) {
     bookCtrl?.dispose()
     bookCtrl = undefined
-    console.error('Failed to mount 3D pop-up book', err)
+    bookUnavailable.value = true
+    console.warn('绘本暂时无法展开', err)
   } finally {
     bookMounting = false
     bookLoad = undefined
@@ -327,7 +340,7 @@ function readScrollProgress() {
   const raw = Math.min(1, Math.max(0, -rect.top / maxScroll))
   if (raw !== progress.value && !trialOpen.value && !freeRoam.value && !isBookOverlayVisible.value) {
     progress.value = raw
-    if (townLoad.value === null) activeStopIndex.value = nearestStop(raw)
+    if (townLoad.value === null) return
     if (requestedStop === null && openingFinished.value && Math.abs(raw - STOPS[activeStopIndex.value].targetP) > .0005) {
       gestureStart ??= activeStopIndex.value
       clearTimeout(snapTimer)
@@ -341,7 +354,7 @@ function readScrollProgress() {
     }
   }
   // Silently preload the 5-chapter pop-up book once user passes NewCrisp
-  if (townReady.value && raw >= 0.45 && !bookCtrl && !bookMounting) {
+  if (townReady.value && raw >= 0.45 && !bookUnavailable.value && !bookCtrl && !bookMounting) {
     void ensureBookMounted()
   }
 }
@@ -372,7 +385,7 @@ function cancelTour() {
 
 function scrollToStop(stop: StageStop) {
   const track = trackRef.value
-  if (!track) return
+  if (!track || townLoad.value === null) return
   clearTimeout(snapTimer)
   if (freeRoam.value) {
     freeRoam.value = false
@@ -383,7 +396,6 @@ function scrollToStop(stop: StageStop) {
   settled.value = Math.abs(progress.value - stop.targetP) < .0005 && settled.value
   requestedStop = STOPS.indexOf(stop)
   progress.value = stop.targetP
-  if (townLoad.value === null) activeStopIndex.value = requestedStop
   const top = track.getBoundingClientRect().top + window.scrollY
     + Math.max(1, track.offsetHeight - window.innerHeight) * stop.targetP
   window.scrollTo({ top, behavior: 'instant' })
@@ -407,6 +419,7 @@ function openTrial(projectId?: ProjectId) {
   if (!projectId) showSections.value = true
   archive.value = null
   cancelTour()
+  readingProject.value = Boolean(projectId && (indexOpen.value || !townReady.value))
   indexOpen.value = !projectId
   pendingTrial.value = undefined
   trialScene()?.frameTrial(Boolean(projectId))
@@ -416,7 +429,7 @@ function openTrial(projectId?: ProjectId) {
   }
   const destination = STOPS.find(stop => stop.id === trials[projectId].stop)!
   const alreadyFramed = townReady.value && activeStop.value === destination && settled.value && trialScene()?.framed
-  if (townLoad.value !== null && !alreadyFramed) {
+  if (townReady.value && !alreadyFramed) {
     trialId.value = undefined
     pendingTrial.value = projectId
   } else trialId.value = projectId
@@ -431,8 +444,9 @@ function retireTrial() {
   trialId.value = undefined
 }
 async function closeTrial() {
+  const station = trialId.value && STOPS.find(stop => stop.id === trials[trialId.value!].stop)
   retireTrial()
-  scrollToStop(STOPS[returnStop])
+  scrollToStop(station || STOPS[returnStop])
   await nextTick()
   const fallbackSelector = returnFocus?.matches('.trial-label') ? '.trial-label' : '.ot-index-btn'
   const target = returnFocus?.isConnected ? returnFocus : trackRef.value?.querySelector<HTMLElement>(fallbackSelector)
@@ -460,6 +474,7 @@ watch(townLoad, (load) => {
 
 function onKeyDown(e: KeyboardEvent) {
   if (e.key === 'Escape') {
+    if (stopsOpen.value) { stopsOpen.value = false; stopsTrigger.value?.focus(); return }
     if (trialOpen.value) void closeTrial()
     else if (bookPortal.value === 'open') void exitBookPortal()
     else if (pickedPlace.value) pickedPlace.value = null
@@ -502,13 +517,14 @@ async function startTown() {
     syncPlayback()
   } catch (err) {
     townLoad.value = null
-    console.error('Failed to mount Codeville town', err)
+    console.warn('小镇已切换为静态封面', err)
     emit('loadProgress', null)
   }
 }
 
 onMounted(() => {
   updateVisibility()
+  document.addEventListener('pointerdown', dismissStops)
   document.addEventListener('visibilitychange', updateVisibility)
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('wheel', onTourInput, { passive: true })
@@ -545,6 +561,7 @@ onBeforeUnmount(() => {
   clearTimeout(titleTimer)
   cancelAnimationFrame(resizeRaf)
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
+  document.removeEventListener('pointerdown', dismissStops)
   document.removeEventListener('visibilitychange', updateVisibility)
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('wheel', onTourInput)
@@ -558,7 +575,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="trackRef" class="ot-track" :data-stop="activeStop.id" :data-wheel-cooldown="wheelCooling || undefined" :data-locked="Boolean(trialOpen || freeRoam || isBookOverlayVisible)" :class="{ drafting: homeOpening && !openingFinished, entering: enteringHome }">
+  <div ref="trackRef" class="ot-track" :data-stop="activeStop.id" :data-settled="settled" :data-wheel-cooldown="wheelCooling || undefined" :data-locked="Boolean(trialOpen || freeRoam || isBookOverlayVisible)" :class="{ 'static-cover': townLoad === null, drafting: homeOpening && !openingFinished, entering: enteringHome }">
     <div class="ot-sticky" :class="{ 'is-dark': isDarkHud, 'trial-active': trialOpen }">
       <!-- Full-Bleed Codeville 3D Town -->
       <div
@@ -598,7 +615,7 @@ onBeforeUnmount(() => {
             >
               {{ freeRoam ? '退出漫游' : '自由漫游' }}
             </button>
-            <button type="button" class="ot-nav-btn ot-index-btn" @click="openTrial()">索引 ≡</button>
+            <button type="button" class="ot-nav-btn ot-index-btn" @click="openTrial()">作品 ≡</button>
             <a
               class="ot-nav-link"
               :href="SITE_PROFILE.githubProfile"
@@ -639,7 +656,7 @@ onBeforeUnmount(() => {
                   class="ot-inline-link primary"
                   @click="openTrial(activeStop.projectId)"
                 >
-                  原位试玩 ↗
+                  {{ trials[activeStop.projectId].action }}
                 </button>
                 <span class="ot-inline-sep" aria-hidden="true">/</span>
                 <button type="button" class="ot-inline-link" @click="openJournal(activeStop.projectId)">
@@ -669,17 +686,30 @@ onBeforeUnmount(() => {
       </div>
 
       <TrialOverlay v-if="openingFinished || trialOpen"
-        :traveling="Boolean(pendingTrial)"
+        :reading="readingProject || townLoad === null" :traveling="Boolean(pendingTrial)"
         :archive="archive" :target-slug="journalTarget" :show-sections="showSections" :id="overlayId" :open="Boolean(trialId)" :index="indexOpen" :scene="trialScene"
         :settled="townReady ? settled && (!trialId || activeStop.id === trials[trialId].stop) : Boolean(trialId)"
         :fallback="townLoad === null" @index="openTrial()" @open="openTrial" @close="closeTrial" @journal="openJournal" @lab="openArchive('lab')" />
 
+      <small v-if="bookUnavailable && activeStop.id === 'ST-inside' && !trialOpen" class="ot-load-note" role="status">绘本暂时无法展开，可阅读工作室手记</small>
+      <small v-if="!townReady && !trialOpen" class="ot-load-note" role="status">{{
+        townLoad === null ? '静态小镇 · 可从「作品」阅读项目与手记' :
+        townLoad.percent >= 80 ? '正在展开小镇…' : '正在载入小镇 · ' + townLoad.percent + '%'
+      }}</small>
       <!-- Minimal Right 1px Progress Rail -->
-      <nav
+      <nav v-if="townLoad !== null"
         class="ot-rail" :inert="trialOpen || freeRoam || isBookOverlayVisible"
         :class="{ 'is-dark': isDarkHud, 'is-hidden': freeRoam || isBookOverlayVisible }"
         aria-label="漫游章节进度"
       >
+        <button ref="stopsTrigger" type="button" class="stop-picker" aria-label="选择导览站点"
+          :aria-expanded="stopsOpen" :disabled="!townReady" @click="stopsOpen = !stopsOpen">
+          <i v-for="(_, idx) in STOPS" :key="idx" :class="{current: idx === activeStopIndex}" aria-hidden="true" />
+        </button>
+        <div v-if="stopsOpen" class="stop-list" aria-label="导览站点">
+          <button v-for="(station, idx) in STOPS" :key="station.id" type="button"
+            :aria-current="idx === activeStopIndex ? 'step' : undefined" @click="selectStop(station)">{{ station.label }}</button>
+        </div>
         <button
           v-for="(stop, idx) in STOPS"
           :key="stop.id"
@@ -696,12 +726,12 @@ onBeforeUnmount(() => {
         </button>
       </nav>
 
-      <button v-if="openingFinished && activeStopIndex < STOPS.length - 1 && !freeRoam && !trialOpen && !isBookOverlayVisible"
+      <button v-if="townReady && openingFinished && activeStopIndex < STOPS.length - 1 && !freeRoam && !trialOpen && !isBookOverlayVisible"
         type="button" class="ot-explore-cue" @click="scrollToStop(STOPS[activeStopIndex + 1])">
-        {{ activeStopIndex + 1 }} / {{ STOPS.length }} · 向下探索 <span aria-hidden="true">↓</span>
+        {{ activeStopIndex + 1 }} / {{ STOPS.length }} · {{ activeStopIndex === 0 ? '开始导览' : '向下探索' }} <span aria-hidden="true">↓</span>
       </button>
-      <small v-else-if="openingFinished && !freeRoam && !trialOpen && !isBookOverlayVisible" class="ot-explore-cue">6 / 6</small>
-      <EnvironmentPanel v-if="freeRoam && !trialOpen && !isBookOverlayVisible && townOwner?.world" remember-roam :world="townOwner.world" />
+      <small v-else-if="townReady && openingFinished && !freeRoam && !trialOpen && !isBookOverlayVisible" class="ot-explore-cue">6 / 6</small>
+      <EnvironmentPanel v-if="freeRoam && !trialOpen && !isBookOverlayVisible && townOwner?.world" remember-roam :world="townOwner.world" @plaza="townOwner.lookAtPlaza()" />
       <Transition name="roam-note">
         <div v-if="freeRoam && (roamHint || pickedPlace)" class="ot-roam-note" role="status">
           <template v-if="pickedPlace">
@@ -805,7 +835,7 @@ onBeforeUnmount(() => {
 }
 
 /* Keep the existing HUD in place while the registered first frame opens. */
-.drafting .ot-nav, .drafting .ot-rail, .drafting .ot-type-stage { opacity:0; }
+.drafting .ot-rail, .drafting .ot-type-stage { opacity:0; }
 @media (scripting: none) {
   .drafting .ot-nav, .drafting .ot-rail, .drafting .ot-type-stage { opacity:1; }
 }
@@ -1347,6 +1377,29 @@ onBeforeUnmount(() => {
 .is-dark .ot-sound, .ot-sticky:has(.app[data-theme="night"]) .ot-sound {
   color:#f1e6cf; background:#152b37b3; border-color:#e2d2b447;
 }
+
+.ot-track.static-cover {height:100svh}
+.ot-load-note { position:absolute;top:70px;right:clamp(16px,3vw,40px);z-index:12;color:#38443e;background:#f5f0e4eb;border-radius:12px;padding:3px 9px;font:11px/1.5 system-ui; }
+.stop-picker,.stop-list { display:none }
+@media(max-width:780px) {
+  .ot-rail {right:8px}
+  .ot-rail > .ot-rail-dot {display:none}
+  .ot-rail:has(.stop-list) {z-index:20}
+  .ot-sticky:has(.stop-list) :deep(.trial-label),
+  .ot-sticky:has(.stop-list) :deep(.trial-wire) {opacity:0;pointer-events:none}
+  .stop-picker {display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:12px;width:44px;height:88px;padding:0 13px 0 0;background:transparent;border:0;color:inherit}
+  .stop-picker i {display:block;width:10px;height:2px;background:#746e62}
+  .stop-picker .current {width:23px;background:#ac4834}
+  .is-dark .stop-picker i {background:#b9b4aa}
+  .is-dark .stop-picker .current {background:#edd1a1}
+  .stop-list {display:grid;position:absolute;right:100%;top:50%;transform:translateY(-50%);background:#f5f1e7f5;color:#303b37;border:1px solid #52594d36;border-radius:9px;padding:4px;box-shadow:0 3px 16px #22362720}
+  .stop-list button {min-height:44px;text-align:left;white-space:nowrap;background:transparent;color:inherit;border:0;padding:0 12px;font:12px system-ui}
+  .stop-list [aria-current] {color:#99432b}
+  .ot-nav :is(.ot-brand,.ot-nav-btn,.ot-nav-link,.ot-sound) {position:relative}
+  .ot-nav :is(.ot-brand,.ot-nav-btn,.ot-nav-link,.ot-sound)::before {content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+  .ot-load-note {top:55px}
+}
+
 .trial-active .ot-sound, .drafting .ot-sound { visibility:hidden; }
 @media(max-width:780px) {
   .ot-nav-tools {gap:7px}

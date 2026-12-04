@@ -73,5 +73,5 @@ try {
   assert.deepEqual(errors,[])
   const result={requests,...model,disposed,errors}
   console.log(result)
-  await writeFile('reports/phase-4/asset-check.json',JSON.stringify(result,null,2)+'\n')
+  await writeFile((process.env.CAPTURE_DIR || 'reports/phase-4')+'/asset-check.json',JSON.stringify(result,null,2)+'\n')
 } finally {await browser.close()}

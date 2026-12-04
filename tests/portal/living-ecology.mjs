@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
 const url = process.env.PHASE_TWO_URL || 'http://127.0.0.1:4642/'
-const out = 'reports/phase-2'
+const out = process.env.CAPTURE_DIR || 'reports/phase-2'
 await mkdir(out, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
 const results = [],
@@ -87,6 +87,7 @@ try {
     assert.equal(ecology.bulbs, 16)
     assert.equal(ecology.marketHooks, 2)
     assert.equal(ecology.hands, width === 390 ? 5 : 7)
+    if(width===390)await page.getByRole('button',{name:'选择导览站点'}).click()
     await page.getByRole('button', { name: '个人工作室 · 入夜', exact: true }).click()
     await page.waitForFunction(() => {
       const n = window.__cv.owner().neighborhood
@@ -97,6 +98,7 @@ try {
         n.district.bulbMaterial.emissiveIntensity > 1
       )
     })
+    if(width===390)await page.getByRole('button',{name:'选择导览站点'}).click()
     await page.getByRole('button', { name: '工作室室内 · 案头藏书', exact: true }).click()
     await page.locator('.ot-track[data-stop="ST-inside"]').waitFor()
     await page.waitForTimeout(800)
@@ -116,8 +118,9 @@ try {
     await page.screenshot({ path: out + '/book-' + width + '.jpg', quality: 90 })
     await page.getByRole('button', { name: '← 合书返回工作室', exact: true }).click()
     await page.locator('.ot-town-layer:not([inert])').waitFor()
+    if(width===390)await page.getByRole('button',{name:'选择导览站点'}).click()
     await page.getByRole('button', { name: 'NewCrisp 通信邮局', exact: true }).click()
-    await page.getByRole('button', { name: '寄一条访客消息 ↗' }).waitFor()
+    await page.locator('.trial-label').waitFor()
     // Nightfall fades for 1.6 s; the hotspot can become interactive during that fade.
     await page.waitForFunction(() =>
       window.WorldState.state.timeOfDay === 'day' && !window.__cv.owner().neighborhood.lights.group.visible,

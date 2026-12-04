@@ -94,7 +94,12 @@ const trialScene: import('./scene/trial').TrialScene = {
   glowStudioBook() { town?.glowStudioBook() },
   respond(effect, fraction) { town?.respond(effect, fraction) },
 }
-defineExpose({ trialScene, world })
+function lookAtPlaza() {
+  if (!ready.value || props.lockControls) return
+  if (selected.value) select(null)
+  observe('hub')
+}
+defineExpose({ trialScene, world, lookAtPlaza })
 function firstVisit() {
   if (entrySeen) return false
   entrySeen = true
@@ -250,7 +255,7 @@ function select(p: Place | null) {
   town?.select(p)
   refresh()
 }
-function observe(view: TownView) {
+function observe(view: TownView | 'hub') {
   intentEpoch++
   if (!ready.value || selected.value) return
   hover.value = null
@@ -721,7 +726,7 @@ onBeforeUnmount(() => {
             aria-label="拖动旋转地图，点击建筑查看详情"
           ></canvas>
           <template v-if="ready">
-            <EnvironmentPanel v-if="!compact && !journey && !api && !chat" :world="world" />
+            <EnvironmentPanel v-if="!compact && !journey && !api && !chat" :world="world" @plaza="lookAtPlaza" />
             <button
               v-if="status.entering"
               class="skip-entry"
@@ -917,7 +922,7 @@ onBeforeUnmount(() => {
                 :title="hotspots[p.key][0]"
                 @click="chooseHot(p.key)"
               >
-                {{ spots.indexOf(p.key) + 1 }}
+                <span>{{ spots.indexOf(p.key) + 1 }}</span>
               </button></template
             >
           </template>
@@ -929,7 +934,7 @@ onBeforeUnmount(() => {
             <div class="loading-card" role="status">
               <strong>{{
                 stage === 'loading'
-                  ? phase
+                  ? (phase === '正在接收模型' && (!total || loaded < total) ? phase : '正在展开小镇…')
                   : stage === 'unsupported'
                     ? '静态总览'
                     : '场景加载失败'
@@ -941,11 +946,11 @@ onBeforeUnmount(() => {
                 ></progress
                 ><small
                   >{{
-                    loaded
+                    loaded && (!total || loaded < total) && phase === '正在接收模型'
                       ? (loaded / 1048576).toFixed(1) + ' MiB'
-                      : '正在读取资源'
+                      : phase === '正在接收模型' && !loaded ? '正在读取资源' : ''
                   }}{{
-                    total ? ' / ' + (total / 1048576).toFixed(1) + ' MiB' : ''
+                    total && loaded < total && phase === '正在接收模型' ? ' / ' + (total / 1048576).toFixed(1) + ' MiB' : ''
                   }}</small
                 ></template
               ><template v-else

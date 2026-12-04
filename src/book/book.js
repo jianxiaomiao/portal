@@ -47,7 +47,7 @@ function createBookMarkup(embedded){
   ${folios.map(([title], index) => `<li data-register-chapter="${index + 1}"><span role="img" aria-label="第${index + 1}章 · ${title}"></span></li>`).join('')}
 </ol>
 <div class="book-loading" data-book-role="loading" role="status">正在装订书页…</div>
-<footer><div class="narrative"><span class="rule"></span><p data-book-role="story" aria-live="polite">一道石门之后，有一本书，收藏着无人看见的事物。</p><div class="book-hint" data-book-role="hint"></div><div class="book-archive-tools" data-book-role="archive-tools" hidden><button class="bottle-key" data-book-role="archive-key-0">开启曾经的午后</button><button class="bottle-key" data-book-role="archive-key-1">开启独自亮着的窗</button><button class="bottle-key" data-book-role="archive-key-2">开启第一次远航</button><button data-book-role="archive-choose" hidden>回到瓶架</button><button data-book-role="archive-seal" hidden>封存记忆</button></div><div class="book-star-tools" data-book-role="star-tools" hidden><button class="book-scope-key" data-book-role="scope-key" aria-label="调整望远镜，左右键转向，上下键俯仰">调整望远镜</button><button data-book-role="discover">点亮无名星</button><span class="book-star-keys" data-book-role="star-keys" hidden></span><button data-book-role="unthread" hidden>撤销一笔</button><button data-book-role="reread-coda" hidden>重读尾声</button></div><input class="book-time-key" data-book-role="time-key" type="range" min="0" max="100" step="2" value="0" aria-label="时间指针，方向键拨动" hidden><button class="book-post-key" data-book-role="post-key" hidden>寄出金色信件</button><button class="book-mark" data-book-role="mark" hidden>查看页脚的灯芯 ↗</button></div><nav aria-label="阅读操作"><button data-book-role="close" hidden>合书</button><button data-book-role="replay" hidden>重读</button><button data-book-role="prev" hidden aria-label="上一章">←</button><button class="book-next" data-book-role="next">打开绘本 <b>↗</b></button></nav></footer>`;
+<footer><div class="narrative"><span class="rule"></span><p data-book-role="story" aria-live="polite">一道石门之后，有一本书，收藏着无人看见的事物。</p><div class="book-hint" data-book-role="hint"></div><div class="book-archive-tools" data-book-role="archive-tools" hidden><button class="bottle-key" data-book-role="archive-key-0">开启曾经的午后</button><button class="bottle-key" data-book-role="archive-key-1">开启独自亮着的窗</button><button class="bottle-key" data-book-role="archive-key-2">开启第一次远航</button><button data-book-role="archive-choose" hidden>回到瓶架</button><button data-book-role="archive-seal" hidden>封存记忆</button></div><div class="book-star-tools" data-book-role="star-tools" hidden><button class="book-scope-key" data-book-role="scope-key" aria-label="调整望远镜，左右键转向，上下键俯仰">调整望远镜</button><button data-book-role="discover">点亮无名星</button><span class="book-star-keys" data-book-role="star-keys" hidden></span><button data-book-role="unthread" hidden>撤销一笔</button><button data-book-role="reread-coda" hidden>重读尾声</button></div><button class="book-crank-key" data-book-role="crank-key" hidden>转动黄铜摇柄 · 点亮灯塔</button><input class="book-time-key" data-book-role="time-key" type="range" min="0" max="100" step="2" value="0" aria-label="时间指针，方向键拨动" hidden><button class="book-post-key" data-book-role="post-key" hidden>寄出金色信件</button><button class="book-mark" data-book-role="mark" hidden>查看页脚的灯芯 ↗</button></div><nav aria-label="阅读操作"><button data-book-role="close" hidden>合书</button><button data-book-role="replay" hidden>重读</button><button data-book-role="prev" hidden aria-label="上一章">←</button><button class="book-next" data-book-role="next">打开绘本 <b>↗</b></button></nav></footer>`;
   return shell;
 }
 
@@ -95,6 +95,7 @@ export function mountBook(container,options={}){
   if(!showChrome)root.classList.add('book-chromeless');
 
   const el=role=>root.querySelector(`[data-book-role="${role}"]`)||root.querySelector(`#${role}`);
+  function text(role,value){const node=el(role);if(node&&node.textContent!==value)node.textContent=value;}
   const canvas=el('stage');
   const sound=new Sound();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -230,7 +231,9 @@ export function mountBook(container,options={}){
   };
 
   async function start(){
-    r=new T.WebGLRenderer(rendererConfig);r.setClearColor(0,0);r.outputColorSpace=T.SRGBColorSpace;
+    const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'});
+    if(!context)throw new Error('WebGL 2 unavailable');
+    r=new T.WebGLRenderer({...rendererConfig,context});r.setClearColor(0,0);r.outputColorSpace=T.SRGBColorSpace;
     const gl=r.getContext(),extension=gl.getExtension('WEBGL_debug_renderer_info');
     const gpu=String(extension?gl.getParameter(extension.UNMASKED_RENDERER_WEBGL):'');
     const software=/swiftshader|llvmpipe/i.test(gpu);
@@ -366,7 +369,6 @@ export function mountBook(container,options={}){
       }
     }
 
-    function text(role,value){const node=el(role);if(node&&node.textContent!==value)node.textContent=value;}
     function ui(){
       const setHidden=(role,val)=>{const node=el(role);if(node)node.hidden=val;};
       const setDisabled=(role,val)=>{const node=el(role);if(node)node.disabled=val;};
@@ -383,6 +385,7 @@ export function mountBook(container,options={}){
       setHidden('archive-tools',busy||n!==4);
       setHidden('archive-seal',true);
       setHidden('archive-choose',true);
+      setHidden('crank-key',busy||n!==1||chapters.get(0)?.charge===1);
       setHidden('time-key',busy||n!==3);
       if(n===3&&!busy&&el('time-key'))el('time-key').value=String(Math.round(chapters.get(2).progress*100));
       setHidden('post-key',busy||n!==2);
@@ -402,7 +405,7 @@ export function mountBook(container,options={}){
 
     async function trip(target,replay=false){
       if(disposed||busy||target<0||target>6||(!replay&&target===stable))return;
-      busy=true;keyTurn=false;let failed=false;
+      busy=true;keyTurn=false;buttonTurn=false;let failed=false;
       setInteracting(false,null);
       if(drag&&canvas.hasPointerCapture(drag.id))canvas.releasePointerCapture(drag.id);
       if(stable===3&&chapters.has(2))chapters.get(2).token.visible=false;
@@ -478,6 +481,7 @@ export function mountBook(container,options={}){
       }
     }
     const scopeKey=el('scope-key');
+    bindClick('scope-key',()=>{const c=observatory();if(c)c.aim(c.goalAz-c.az,c.goalAlt-c.alt,sound);});
     if(scopeKey)scopeKey.onkeydown=e=>{
       const keys={ArrowLeft:[-.075,0],ArrowRight:[.075,0],ArrowUp:[0,.045],ArrowDown:[0,-.045]};
       if(keys[e.key]){e.preventDefault();e.stopPropagation();observatory()?.aim(...keys[e.key],sound);}
@@ -685,7 +689,12 @@ export function mountBook(container,options={}){
     canvas.onpointerup=e=>end(e,false);
     canvas.onpointercancel=canvas.onlostpointercapture=e=>end(e,true);
 
-    let keyTurn=false;
+    let keyTurn=false, buttonTurn=false;
+    bindClick('crank-key',()=>{
+      if(!active()||active().charge===1)return;
+      passage?.hold();
+      buttonTurn=true;
+    });
     const onKeyDown=e=>{
       if(sleeping||disposed||e.ctrlKey||e.metaKey||e.altKey)return;
       if(e.code==='KeyR'&&active()){keyTurn=true;passage?.hold();active().dragging=true;setInteracting(true,'KeyR');e.preventDefault();return;}
@@ -756,7 +765,10 @@ export function mountBook(container,options={}){
         const lift=inTurn?(role==='out'?1-ease(0,.29,fraction):ease(.70,1,fraction)):p.index===i?p.lift:0;
         const shown=cursor>.015&&(!inBackClose||backClosed<.92)&&(inTurn?(role==='out'?turn<.975:turn>.025):i===p.index);
         c.root.visible=shown;c.pose(lift);glue(c,inTurn,role,p.cover);
-        if(i===0){if(keyTurn&&active())c.turn(dt*3.8,sound);if(active()&&passage){passage.tick(dt,c,sound);sound.update(t,c.charge,passage.beat);}
+        if(i===0){if((keyTurn||buttonTurn)&&active()){
+          c.turn(dt*3.8,sound);
+          if(c.charge===1){buttonTurn=false;const key=el('crank-key');if(key)key.hidden=true;}
+        }if(active()&&passage){passage.tick(dt,c,sound);sound.update(t,c.charge,passage.beat);}
           c.tick(dt,t,lift,reduced.matches,stable===1?passage:null);}
         if(i===1){if(post()&&passage)passage.tick(dt,c,sound);else c.safeTick(dt,reduced.matches);}
         if(i===2&&workshop()&&passage){passage.tick(dt,c,sound);c.tick(dt,passage,sound);}
@@ -791,7 +803,7 @@ export function mountBook(container,options={}){
         const seal=el('archive-seal');if(seal)seal.hidden=!activeJar;
         const choose=el('archive-choose');if(choose)choose.hidden=!activeJar||passage.browsing;
         const markBtn=el('mark');if(markBtn)markBtn.hidden=!passage.finished;text('mark','查看页脚的记忆水晶 ↗');
-        text('hint',gallery.galaxy>0?'三段记忆，在书沟上方相遇。':gallery.current>=0?memories[gallery.current][0]:gallery.focus>=0?memories[gallery.focus][0]+' · 向上提起木塞':passage.age>5?'向上提起任意一只瓶塞 · Tab 可选择记忆':'');
+        text('hint',gallery.galaxy>0?'三段记忆，在书沟上方相遇。':gallery.current>=0?memories[gallery.current][0]:gallery.focus>=0?memories[gallery.focus][0]+' · 向上提起木塞':width<650?'选择记忆瓶，或向上提起瓶塞':passage.age>5?'向上提起任意一只瓶塞 · Tab 可选择记忆':'');
       }
       const stars=observatory();if(stars&&passage){
         text('title',stars.finished?(stars.full?'不可见的星座':'今夜的星图'):folios[4][0]);
@@ -804,25 +816,25 @@ export function mountBook(container,options={}){
         const unthreadBtn=el('unthread');if(unthreadBtn)unthreadBtn.hidden=!stars.ready||!stars.route.length;
         const rereadBtn=el('reread-coda');if(rereadBtn)rereadBtn.hidden=!passage.epilogue||passage.stanza!==2;
         const markBtn=el('mark');if(markBtn)markBtn.hidden=!stars.discovered||stars.rise<1.42;text('mark','查看页脚的无名星 ↗');
-        text('hint',stars.finished?(passage.epilogue?'尾声 · '+['一','二','三'][passage.stanza]:(stars.full?'不可见的星座 · 星潮鳐':'今夜的星图')):stars.discovered?(stars.ready?'点选亮星或从一颗拖向另一颗 · '+stars.route.length+' / '+stars.available.length:'页脚的收藏正升入星空'):stars.adjusted?stars.direction():'拖动黄铜望远镜寻找无名星 · Tab 可选望远镜，用方向键调整');
+        text('hint',stars.finished?(passage.epilogue?'尾声 · '+['一','二','三'][passage.stanza]:(stars.full?'不可见的星座 · 星潮鳐':'今夜的星图')):stars.discovered?(stars.ready?'点选亮星或从一颗拖向另一颗 · '+stars.route.length+' / '+stars.available.length:'页脚的收藏正升入星空'):stars.adjusted?stars.direction():width<650?'调整望远镜，再点亮星光':'拖动黄铜望远镜寻找无名星 · Tab 可选望远镜，用方向键调整');
       }
       const room=workshop();if(room&&passage){
         text('story',clockActs[passage.act]);const skipBtn=el('skip');if(skipBtn)skipBtn.hidden=passage.age>=5||room.touched||reduced.matches;
         if(timeKey){timeKey.value=String(Math.round(room.progress*100));timeKey.setAttribute('aria-valuetext',timeKey.value+'%');}
         const markBtn=el('mark');if(markBtn)markBtn.hidden=!passage.finished;text('mark','查看页脚的时间齿轮 ↗');
-        text('hint',passage.finished?'时间齿轮已入册 · 仍可回拨指针':room.touched?'时刻  '+timeKey?.value+'%':passage.age>6?'沿表盘顺时针拨动金色长针，松手停住，逆拨回看 · Tab 可选择指针':'');
+        text('hint',passage.finished?'时间齿轮已入册 · 仍可回拨指针':room.touched?'时刻  '+timeKey?.value+'%':width<650?'滑动指针，拨动钟面时间':passage.age>6?'沿表盘顺时针拨动金色长针，松手停住，逆拨回看 · Tab 可选择指针':'');
       }
       const m=post();if(m&&passage){
         text('story',postActs[passage.act]);const markBtn=el('mark');if(markBtn)markBtn.hidden=!passage.finished;text('mark','查看页脚的金色回信 ↗');
         const pk=el('post-key');if(pk)pk.disabled=!m.canPick;
         const skipBtn=el('skip');if(skipBtn)skipBtn.hidden=passage.age>4||reduced.matches;
-        text('hint',passage.finished?'金色回信，已收入见闻录。':passage.age>9&&m.canPick?'把金色信件送到红色邮筒 · 可用 Tab 选择信件后按回车':'');
+        text('hint',passage.finished?'金色回信，已收入见闻录。':passage.age>9&&m.canPick?(width<650?'把金色信件送到红色邮筒':'把金色信件送到红色邮筒 · 可用 Tab 选择信件后按回车'):'');
       }
       const c=active();if(c&&passage){
         const markBtn=el('mark');if(markBtn)markBtn.hidden=!passage.finished;text('mark','查看页脚的灯芯 ↗');
         const msg=passage.act===3&&!passage.answered?'光穿过漫长的黑暗。':acts[passage.act];if(msg!==lastStory){text('story',msg);lastStory=msg;}
         const skipBtn=el('skip');if(skipBtn)skipBtn.hidden=passage.finished||reduced.matches||(passage.age>=7.3&&c.charge<1);
-        text('hint',passage.finished?'一缕灯芯，已留在见闻录的页脚。':c.charge>0&&c.charge<1?'灯芯渐暖  '+Math.round(c.charge*100)+'%':passage.age>10&&c.charge===0?'沿黄铜摇柄画圈 · 也可按住 R':'');
+        text('hint',passage.finished?'一缕灯芯，已留在见闻录的页脚。':c.charge>0&&c.charge<1?'灯芯渐暖  '+Math.round(c.charge*100)+'%':c.charge===0&&width<650?'沿摇柄画圈，或轻点下方按钮':passage.age>10&&c.charge===0?'沿黄铜摇柄画圈 · 也可按住 R':'');
       }
 
       const cover=p.cover;
@@ -843,7 +855,8 @@ export function mountBook(container,options={}){
       skyLight.intensity=1.65-.35*(passage?1:0)-.19*relight;
       sun.intensity=2.05-.30*(passage?1:0)+.14*relight;
       rim.intensity=1.1+.34*relight;
-      const frameH=Math.max(frameW/aspect,(aspect<1?9.0:7.85)+swing*.65)/(pose?.[3]??1);
+      const portraitLens=width<650?1+.10*Math.max(0,1-Math.abs(cursor-1)):1;
+      const frameH=Math.max(frameW/aspect,(aspect<1?9.0:7.85)+swing*.65)/(pose?.[3]??1)/portraitLens;
       cam.left=-frameH*aspect/2;cam.right=-cam.left;cam.top=frameH/2;cam.bottom=-cam.top;cam.updateProjectionMatrix();
       const target=new T.Vector3(cover*2.48-backCover*2.48-(1-closedFactor)*.35,1.48-closedFactor*.98+swing*.66,0);
       if(pose)target.add(new T.Vector3(pose[0],pose[1],pose[2]));
@@ -917,7 +930,6 @@ export function mountBook(container,options={}){
 
   start().catch(err=>{
     text('loading','无法建立三维阅读环境，请检查浏览器的 WebGL 支持后刷新。');
-    console.error(err);
     onError?.(err);
     readyReject(err);
   });

@@ -1,0 +1,64 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "fish": 14,
+      "min": [
+        -23.211244583129883,
+        -8.288217544555664
+      ],
+      "max": [
+        -19.911205291748047,
+        10.079450607299805
+      ],
+      "shadowError": 0.0000018310546875122125,
+      "states": [
+        "pause",
+        "sit",
+        "walk"
+      ],
+      "hands": 7,
+      "windows": 8,
+      "bulbs": 16,
+      "crops": 36,
+      "marketHooks": 2,
+      "paceRange": [
+        0.72,
+        1
+      ],
+      "bookGap": 417.71875,
+      "badge": "rgba(16, 33, 43, 0.72)",
+      "shadowPixels": 8013
+    },
+    {
+      "width": 390,
+      "fish": 8,
+      "min": [
+        -23.211244583129883,
+        -8.288217544555664
+      ],
+      "max": [
+        -19.918275833129883,
+        10.079450607299805
+      ],
+      "shadowError": 0.0000018310546875122125,
+      "states": [
+        "pause",
+        "sit",
+        "walk"
+      ],
+      "hands": 5,
+      "windows": 8,
+      "bulbs": 16,
+      "crops": 36,
+      "marketHooks": 2,
+      "paceRange": [
+        0.72,
+        1
+      ],
+      "bookGap": 125.75,
+      "badge": "rgba(16, 33, 43, 0.72)"
+    }
+  ],
+  "errors": []
+}

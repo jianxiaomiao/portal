@@ -130,11 +130,12 @@ try{
     for(const festival of ['spring_fest','christmas']){
       await page.evaluate(id=>window.WorldState.calendar.preview(id),festival);await active(page,festival)
       for(const [id,label] of [['home','全镇俯瞰'],['NX','Nexus 科技研究所'],['FO','FlowOps 调度中心'],['NC','NewCrisp 通信邮局'],['ST','个人工作室 · 入夜'],['ST-inside','工作室室内 · 案头藏书']]){
+        if(width===390)await page.getByRole('button',{name:'选择导览站点'}).click()
         await page.getByRole('button',{name:label,exact:true}).click()
         await page.locator('.ot-track[data-stop="'+id+'"]').waitFor()
       }
       await page.getByRole('button',{name:'电脑热点'}).waitFor()
-      await page.getByRole('button',{name:'索引 ≡'}).click()
+      await page.getByRole('button',{name:'作品 ≡'}).click()
       await page.locator('.file-list button').filter({hasText:'Nexus'}).click()
       await page.locator('.trial-card.nexus').waitFor();await page.keyboard.press('Escape')
     }

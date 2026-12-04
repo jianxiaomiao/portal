@@ -13,7 +13,7 @@ try {
   await page.goto(process.env.PORTAL_URL || 'http://127.0.0.1:4197/')
   await page.waitForSelector('.home-art.hidden', { state: 'attached' })
   await page.locator('.ot-rail-dot').nth(3).click()
-  const entry = page.getByRole('button', { name: '寄一条访客消息 ↗' })
+  const entry = page.locator('.trial-label')
   await entry.click()
   await page.getByRole('button', { name: '预约参观小镇 ↗' }).evaluate((button) => {
     for (let i = 0; i < 7; i++) button.click()

@@ -1,0 +1,54 @@
+[
+  {
+    "width": 1440,
+    "clearance": 315.546875,
+    "contrast": {
+      "newcrisp": {
+        ".ot-title": 13.1,
+        ".ot-kicker": 6.91,
+        ".ot-explore-cue": 9.53
+      },
+      "studio": {
+        ".ot-title": 11.38,
+        ".ot-kicker": 5.1,
+        ".ot-inline-link:nth-last-child(3)": 12.12,
+        ".ot-inline-link:last-child": 7.33
+      }
+    },
+    "chapterLabels": [
+      "第1章 · 无人回应的灯塔",
+      "第2章 · 未寄出的信件",
+      "第3章 · 停止走动的钟表铺",
+      "第4章 · 记忆收藏馆",
+      "第5章 · 尚未命名的星空"
+    ],
+    "errors": [],
+    "httpErrors": []
+  },
+  {
+    "width": 390,
+    "clearance": 11.640625,
+    "contrast": {
+      "newcrisp": {
+        ".ot-title": 15.01,
+        ".ot-kicker": 6.84,
+        ".ot-explore-cue": 9.63
+      },
+      "studio": {
+        ".ot-title": 10.81,
+        ".ot-kicker": 5.45,
+        ".ot-inline-link:nth-last-child(3)": 12.21,
+        ".ot-inline-link:last-child": 12.32
+      }
+    },
+    "chapterLabels": [
+      "第1章 · 无人回应的灯塔",
+      "第2章 · 未寄出的信件",
+      "第3章 · 停止走动的钟表铺",
+      "第4章 · 记忆收藏馆",
+      "第5章 · 尚未命名的星空"
+    ],
+    "errors": [],
+    "httpErrors": []
+  }
+]
