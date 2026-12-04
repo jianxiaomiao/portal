@@ -1,5 +1,5 @@
 interface Disposable { dispose(): void }
-export interface SceneExtension extends Disposable { attach(): void }
+export interface SceneExtension extends Disposable { attach(): void; step?(seconds: number, motion: boolean): void; fadeOut?(done: () => void): void }
 type Layer = 'living' | 'overlay'
 type ExtensionLoader = (signal: AbortSignal) => Promise<SceneExtension>
 type Entry = { id: string; request: AbortController; resource?: SceneExtension }
@@ -9,6 +9,7 @@ export class ResourceLayers {
   private lifetime = new AbortController()
   private base?: Disposable
   private extensions = new Map<Layer, Entry>()
+  private retiringOverlay?: SceneExtension
   private painted = false
 
   get signal() { return this.lifetime.signal }
@@ -30,7 +31,7 @@ export class ResourceLayers {
     if (!this.painted || this.signal.aborted) return
     const previous = this.extensions.get(layer)
     if (previous?.id === id) return
-    this.unload(layer)
+    this.unload(layer, layer === 'overlay')
     if (!id || !load) return
     const entry: Entry = { id, request: new AbortController() }
     this.extensions.set(layer, entry)
@@ -49,15 +50,31 @@ export class ResourceLayers {
     }
   }
 
-  private unload(layer: Layer) {
+  stepOverlay(seconds: number, motion: boolean) {
+    this.retiringOverlay?.step?.(seconds,motion)
+    this.extensions.get('overlay')?.resource?.step?.(seconds,motion)
+  }
+
+  private unload(layer: Layer, fade = false) {
     const entry = this.extensions.get(layer)
     this.extensions.delete(layer)
     entry?.request.abort()
-    entry?.resource?.dispose()
+    const resource = entry?.resource
+    if (fade && resource?.fadeOut) {
+      this.retiringOverlay?.dispose()
+      this.retiringOverlay = resource
+      resource.fadeOut(() => {
+        if (this.retiringOverlay !== resource) return
+        this.retiringOverlay = undefined
+        resource.dispose()
+      })
+    } else resource?.dispose()
   }
 
   dispose() {
     this.lifetime.abort()
+    this.retiringOverlay?.dispose()
+    this.retiringOverlay = undefined
     this.unload('overlay')
     this.unload('living')
     this.base?.dispose()

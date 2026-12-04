@@ -307,7 +307,11 @@ export class Town {
   }
   private syncFestival() {
     const id = this.world.state.festival
-    const load = festivalLoader(id, this.scene, this.world)
+    const entry = this.world.calendar.registry.find(item => item.id === id)
+    const load = festivalLoader(entry, () => ({
+      scene: this.scene, tint: this.atmosphere.festivalTint, snowCover: this.atmosphere.climate.snowCover,
+      night: () => this.atmosphere.night.value, fish: () => this.neighborhood?.river.fish,
+    }))
     void this.layers.select('overlay', load ? id : undefined, load)
       .catch(error => console.warn('节日扩展包加载失败', error))
   }
@@ -524,6 +528,8 @@ export class Town {
       motion.dirty = false
       this.lastShadow = now
     }
+    this.atmosphere.festivalTint.set(0,0,0)
+    this.layers.stepOverlay(dt/1000, motion.active && motion.level > 0)
     this.atmosphere.step(dt/1000,motion.active && motion.level > 0)
     const scenery = this.neighborhood
     if (scenery) {

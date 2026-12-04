@@ -35,7 +35,7 @@ try {
     const trigger = page.getByRole('button', { name: '环境' })
     await trigger.click()
     const panel = page.getByRole('region', { name: '小镇环境' })
-    const check = panel.getByRole('checkbox')
+    const check = panel.getByRole('checkbox', {name:'同步本地时间与季节'})
     await check.check()
     const local = await page.evaluate(() => ({
       h: new Date().getHours(),

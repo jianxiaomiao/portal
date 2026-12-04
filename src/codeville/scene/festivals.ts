@@ -1,19 +1,31 @@
-import type { Scene } from 'three'
-import type { SceneExtension } from './resourceLayers'
-import type { WorldState } from '../worldState'
+import type { FestivalEntry } from '../festivalCalendar'
+import type { FestivalContext, FestivalKit } from './festival-packs/shared-kit'
 
 interface FestivalModule {
-  prepare(scene: Scene, world: WorldState, signal: AbortSignal): Promise<SceneExtension>
+  decorate(kit: FestivalKit, signal: AbortSignal): void | Promise<void>
 }
+const packages = import.meta.glob<FestivalModule>('./festival-packs/festival-*.ts')
 
-// Only the selected package is imported. A package owns its GPU resources and subscriptions.
-const packages = import.meta.glob<FestivalModule>('./festivals/*/index.ts')
-
-export function festivalLoader(id: string, scene: Scene, world: WorldState) {
-  const load = packages['./festivals/' + id + '/index.ts']
-  if (id !== 'none' && load) return async (signal: AbortSignal) => {
-    const pack = await load()
+export function festivalLoader(entry: FestivalEntry | undefined, context: () => FestivalContext) {
+  if (!entry) return
+  return async (signal: AbortSignal) => {
+    const file = entry.resources.entry
+    const load = file ? packages['./festival-packs/' + file] : undefined
+    if (file && !load) throw new Error('缺少节日包 ' + entry.id)
+    const [pack, { FestivalKit }] = await Promise.all([load?.(), import('./festival-packs/shared-kit')])
     signal.throwIfAborted()
-    return pack.prepare(scene, world, signal)
+    const kit = new FestivalKit(entry, context())
+    try {
+      if (entry.resources.assets.length) {
+        const { mountAssets } = await import('./festival-packs/socket-assets')
+        await mountAssets(kit, entry.resources.assets, signal)
+      }
+      await pack?.decorate(kit, signal)
+      signal.throwIfAborted()
+      return kit
+    } catch (error) {
+      kit.dispose()
+      throw error
+    }
   }
 }

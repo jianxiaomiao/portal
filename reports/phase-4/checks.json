@@ -1,0 +1,131 @@
+{
+  "dates": {
+    "none": [],
+    "spring_fest": [
+      "/assets/festival-spring_fest-BrF7iXcE.js",
+      "/assets/shared-kit-fD0Vlr_u.js"
+    ],
+    "christmas": [
+      "/assets/festival-christmas-C9tAGCeb.js",
+      "/assets/shared-kit-fD0Vlr_u.js"
+    ]
+  },
+  "views": [
+    {
+      "width": 1440,
+      "network": [
+        "/assets/festival-spring_fest-BrF7iXcE.js",
+        "/assets/shared-kit-fD0Vlr_u.js",
+        "/assets/festival-christmas-C9tAGCeb.js",
+        "/assets/festival-spring_fest-BrF7iXcE.js",
+        "/assets/shared-kit-fD0Vlr_u.js",
+        "/assets/festival-christmas-C9tAGCeb.js"
+      ],
+      "cycles": 10,
+      "layout": {
+        "spring_fest": {
+          "panelHeight": 343.953125,
+          "bottom": 450.140625,
+          "centerpieceTop": 426.2159666146036
+        },
+        "christmas": {
+          "panelHeight": 343.953125,
+          "bottom": 450.140625,
+          "centerpieceTop": 417.8611152878249
+        }
+      },
+      "gpu": [
+        {
+          "id": "spring_fest",
+          "nodes": [
+            "SOCKET_PLAZA_CENTER",
+            "SOCKET_EAVES_LIGHTS",
+            "SOCKET_BRIDGE_DECOR",
+            "SOCKET_CANAL_LANTERNS"
+          ],
+          "geometries": 355
+        },
+        {
+          "id": "christmas",
+          "nodes": [
+            "SOCKET_PLAZA_CENTER",
+            "SOCKET_EAVES_LIGHTS",
+            "SOCKET_MARKET_BANNER"
+          ],
+          "geometries": 350
+        }
+      ],
+      "disposed": {
+        "material": 25,
+        "geometry": 185,
+        "instance": 15,
+        "texture": 5
+      },
+      "baseline": {
+        "geometries": 334,
+        "textures": 15
+      },
+      "afterClose": {
+        "geometries": 334,
+        "textures": 15
+      }
+    },
+    {
+      "width": 390,
+      "network": [
+        "/assets/festival-spring_fest-BrF7iXcE.js",
+        "/assets/shared-kit-fD0Vlr_u.js",
+        "/assets/festival-christmas-C9tAGCeb.js"
+      ],
+      "cycles": 4,
+      "layout": {
+        "spring_fest": {
+          "panelHeight": 207,
+          "bottom": 305.1875,
+          "centerpieceTop": 388.5400764178032
+        },
+        "christmas": {
+          "panelHeight": 207,
+          "bottom": 305.1875,
+          "centerpieceTop": 394.06964567619684
+        }
+      },
+      "gpu": [
+        {
+          "id": "spring_fest",
+          "nodes": [
+            "SOCKET_PLAZA_CENTER",
+            "SOCKET_EAVES_LIGHTS",
+            "SOCKET_BRIDGE_DECOR",
+            "SOCKET_CANAL_LANTERNS"
+          ],
+          "geometries": 355
+        },
+        {
+          "id": "christmas",
+          "nodes": [
+            "SOCKET_PLAZA_CENTER",
+            "SOCKET_EAVES_LIGHTS",
+            "SOCKET_MARKET_BANNER"
+          ],
+          "geometries": 350
+        }
+      ],
+      "disposed": {
+        "material": 10,
+        "geometry": 74,
+        "instance": 6,
+        "texture": 2
+      },
+      "baseline": {
+        "geometries": 334,
+        "textures": 15
+      },
+      "afterClose": {
+        "geometries": 334,
+        "textures": 15
+      }
+    }
+  ],
+  "errors": []
+}

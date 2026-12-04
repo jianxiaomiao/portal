@@ -1,4 +1,4 @@
-import { Color, type HemisphereLight, type DirectionalLight, type Scene, type MeshStandardMaterial, type WebGLRenderer } from 'three'
+import { Color, Vector3, type HemisphereLight, type DirectionalLight, type Scene, type MeshStandardMaterial, type WebGLRenderer } from 'three'
 import { seasonalSurface } from './seasonalSurface'
 import type { Climate } from './climate'
 import type { Registry } from './model'
@@ -12,6 +12,7 @@ const tones = {
   background: ['#e9e7dc','#c8b7aa','#192b3c'].map(c => new Color(c)),
 }
 export class Atmosphere {
+  readonly festivalTint = new Vector3()
   get night() { return this.climate.night }
   get time() { return this.climate.time }
   theme: Theme
@@ -35,6 +36,13 @@ export class Atmosphere {
     this.sun.color.r *= 1+.065*autumn-.085*winter
     this.sun.color.b *= 1+.13*winter-.10*autumn
     this.sky.color.g *= 1+.024*spring
+    const offset = this.festivalTint
+    this.sun.color.r *= 1 + offset.x
+    this.sun.color.g *= 1 + offset.y
+    this.sun.color.b *= 1 + offset.z
+    this.sky.color.r *= 1 + offset.x * .55
+    this.sky.color.g *= 1 + offset.y * .55
+    this.sky.color.b *= 1 + offset.z * .55
     this.sky.intensity = (.82*day+.68*dusk+.50*night)*(1+.10*fog)
     this.sun.intensity = (2.85*day+1.65*dusk+.52*night)*(1-.25*rain-.21*fog)
     this.scene.environmentIntensity = .34*day+.22*dusk+.10*night

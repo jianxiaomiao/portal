@@ -600,11 +600,13 @@ watch(() => props.lockControls, (locked) => {
 watch(() => props.paused, paused => town?.setPaused(paused))
 watch(() => props.model, () => { void boot() })
 onMounted(() => {
+  world.calendar.start()
   window.WorldState = world
   window.addEventListener('keydown', onKey)
   void boot()
 })
 onBeforeUnmount(() => {
+  world.calendar.dispose()
   unsubscribeTheme()
   if (window.WorldState === world) delete window.WorldState
   if (!props.compact) saveCamera(town, hot.value, currentChapter())

@@ -1,0 +1,12 @@
+{
+  "requests": 1,
+  "anchors": 6,
+  "scaled": true,
+  "shared": true,
+  "disposed": {
+    "geometry": 1,
+    "material": 1,
+    "texture": 1
+  },
+  "errors": []
+}

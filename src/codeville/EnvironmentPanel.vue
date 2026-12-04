@@ -2,7 +2,7 @@
 const followLocalTime = new WeakSet<WorldState>()
 </script>
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import type { WorldState, WorldSnapshot } from './worldState'
 
 const props = defineProps<{ world: WorldState }>()
@@ -14,6 +14,18 @@ const open = ref(false),
   sync = ref(false)
 let timer: ReturnType<typeof setInterval> | undefined
 const opener = ref<HTMLButtonElement>()
+const calendar = props.world.calendar
+const automatic = ref(calendar.automatic)
+const offAutomatic = calendar.subscribe((value) => {
+  automatic.value = value
+})
+const festival = computed(() => calendar.registry.find((entry) => entry.id === state.value.festival))
+function preview(id: string) {
+  calendar.preview(id)
+}
+function schedule(enabled: boolean) {
+  calendar.setAutomatic(enabled)
+}
 const hours = { day: '白昼', dusk: '黄昏', night: '入夜' }
 const seasons = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' }
 const skies = { clear: '晴', rain: '雨', snow: '雪', fog: '雾', wind: '风' }
@@ -49,6 +61,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   clearInterval(timer)
+  offAutomatic()
   unsubscribe()
 })
 </script>
@@ -100,6 +113,39 @@ onBeforeUnmount(() => {
           </button>
         </div>
       </fieldset>
+      <fieldset>
+        <legend>节日</legend>
+        <div>
+          <button type="button" :aria-pressed="state.festival === 'none'" @click="preview('none')">无</button>
+          <button
+            v-for="entry in calendar.registry"
+            :key="entry.id"
+            type="button"
+            :title="entry.name"
+            :aria-pressed="state.festival === entry.id"
+            @click="preview(entry.id)"
+          >
+            {{ entry.short }}
+          </button>
+        </div>
+      </fieldset>
+      <button
+        v-if="festival"
+        class="festival-recommend"
+        type="button"
+        aria-label="采用节日推荐环境"
+        @click="choose(festival.recommended)"
+      >
+        推荐 · {{ seasons[festival.recommended.season] }} · {{ skies[festival.recommended.weather] }} ·
+        {{ hours[festival.recommended.timeOfDay] }} ↗
+      </button>
+      <label
+        ><input
+          type="checkbox"
+          :checked="automatic"
+          @change="schedule(($event.target as HTMLInputElement).checked)"
+        />按日期自动开启</label
+      >
       <label title="按设备本地时间与北半球月份同步"
         ><input
           type="checkbox"
@@ -191,5 +237,62 @@ onBeforeUnmount(() => {
 .environment-panel button:focus-visible {
   outline: 2px solid #995d41;
   outline-offset: 2px;
+}
+.environment-panel section {
+  max-height: min(60svh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.environment-panel .festival-recommend {
+  display: block;
+  margin: 0 0 7px auto;
+  border: 0;
+  background: transparent;
+  color: #57694f;
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.environment-panel label + label {
+  border-top: 0;
+  padding-top: 5px;
+}
+@media (max-width: 600px) {
+  .environment-panel {
+    top: calc(58px + env(safe-area-inset-top, 0px));
+  }
+  .environment-panel section {
+    width: 220px;
+    max-height: min(32svh, 234px);
+    padding: 7px 10px;
+  }
+  .environment-panel fieldset {
+    display: grid;
+    grid-template-columns: 29px 1fr;
+    align-items: center;
+    margin: 0 0 2px;
+  }
+  .environment-panel legend {
+    float: left;
+    width: 29px;
+    padding: 0;
+  }
+  .environment-panel fieldset div {
+    grid-column: 2;
+    gap: 1px;
+  }
+  .environment-panel fieldset button {
+    min-height: 27px;
+    padding: 0;
+  }
+  .environment-panel label {
+    min-height: 24px;
+    padding: 1px 0;
+    font-size: 11px;
+  }
+  .environment-panel .festival-recommend {
+    margin: 2px 0 3px auto;
+    min-height: 23px;
+  }
 }
 </style>
