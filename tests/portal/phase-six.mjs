@@ -74,14 +74,14 @@ try{
     }
     const started=Date.now()
     await page.goto(base,{waitUntil:'domcontentloaded',timeout:150000})
-    await page.waitForFunction(()=>document.querySelector('.ot-index-btn') && window.WorldState)
+    await page.locator('.ot-nav:not([inert]) .ot-index-btn').waitFor()
     report.accessMs=Date.now()-started
     if(mode==='cold'){
       await page.evaluate(()=>{
         window.loadingHistory=[]
         new MutationObserver(()=>{const t=document.querySelector('.ot-load-note')?.textContent.trim();if(t&&window.loadingHistory.at(-1)!==t)window.loadingHistory.push(t)}).observe(document.querySelector('.ot-sticky'),{subtree:true,childList:true,characterData:true})
       })
-      assert.equal(await page.locator('.app').getAttribute('data-stage'),'loading')
+      await page.locator('.app[data-stage="loading"]').waitFor()
     }else{
       await page.locator('.app[data-stage="unsupported"]').waitFor()
       await page.locator('.ot-track:not(.drafting)').waitFor()
@@ -178,6 +178,8 @@ try{
         await p.screenshot({path:out+'/studio-390.jpg',quality:88})
         await p.getByRole('button',{name:/翻开.*不可见之境/}).click()
         const control=role=>p.locator('[data-book-role="'+role+'"]')
+        await p.locator('.ot-book-theater.is-open').waitFor()
+        await control('next').tap()
         await control('crank-key').waitFor()
         await p.screenshot({path:out+'/book-390.jpg',quality:90})
         await control('crank-key').tap()

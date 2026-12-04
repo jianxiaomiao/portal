@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {Leaf,poseAt,ease,clamp} from './paper.js';
-import {loadModel,dispose as disposeObject} from './assets.js';
-import {getAssetBase,setAssetBase} from './asset-base.js';
+import {loadModel,clearModelBytes,dispose as disposeObject} from './assets.js';
+import {setAssetBase} from './asset-base.js';
 import {Cast} from './characters.js';
 import {Observatory,StarPassage,starActors,starActs} from './unnamed-stars.js';
 import {relics} from './star-atlas.js';
@@ -225,6 +225,7 @@ export function mountBook(container,options={}){
       sleeping=true;
       setInteracting(false,null);
       triggerDispose?.();
+      clearModelBytes();
       flushWaiters();
       emitState();
     },
@@ -399,7 +400,7 @@ export function mountBook(container,options={}){
       text('folio',n===6?'深 海 藏 书 · 卷 终':n?'卷 一   /   第 '+['一','二','三','四','五'][n-1]+' 章':'深 海 藏 书 · 卷 一');
       text('title',n===6?'不可见之境 · 卷终':n?folios[n-1][0]:'不可见之境');text('subtitle',n===6?'End of Volume I':n?folios[n-1][1]:'The Unseen Realm');
       text('story',n===1?acts[0]:n===2?postActs[0]:n===3?clockActs[0]:n===4?archiveActs[0]:n===5?starActs[0]:n===6?'合上最后一页，星光与回信仍留在书页之间。':'一道石门之后，有一本书，收藏着无人看见的事物。');
-      text('hint',!n?'轻触封面，打开见闻录':n===6?'向上滚动或点击 ← 回到第五章':'');
+      text('hint',!n?'点击封面翻开':n===6?'向上滚动或点击 ← 回到第五章':'');
       lastStory='';
     }
 
@@ -920,9 +921,6 @@ export function mountBook(container,options={}){
 
     ui();text('loading','');readyAt=performance.now();ready=true;
     if(!sleeping)rafId=requestAnimationFrame(frame);
-    for(const file of ['lighthouse','traveler','starlight-ray','post-office','clockmaker','unnamed-stars']){
-      const l=document.createElement('link');l.rel='prefetch';l.as='fetch';l.href=getAssetBase()+'models/'+file+'.glb';document.head.append(l);
-    }
     emitState();
     readyResolve(controller);
     if(!sleeping&&queuedTarget!==stable)void drainQueue();

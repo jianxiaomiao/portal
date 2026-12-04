@@ -3,8 +3,22 @@ import { ref } from 'vue'
 import type { Soundscape } from './soundscape'
 const props = defineProps<{ sound?: Soundscape; disabled?: boolean }>()
 const on = ref(false)
+const preference = 'codeville.sound.muted'
+function manuallyMuted() {
+  try { return localStorage.getItem(preference) === 'yes' } catch { return false }
+}
+async function startTourSound() {
+  if (!props.sound || props.sound.enabled || manuallyMuted()) return
+  on.value = await props.sound.toggle()
+}
+defineExpose({ startTourSound, manuallyMuted })
 async function toggle() {
+  const wasOn = props.sound?.enabled
   on.value = (await props.sound?.toggle()) ?? false
+  try {
+    if (on.value) localStorage.removeItem(preference)
+    else if (wasOn) localStorage.setItem(preference, 'yes')
+  } catch {}
 }
 </script>
 <template>

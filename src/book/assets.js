@@ -1,11 +1,25 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {getAssetBase} from './asset-base.js';
+// Keep only compressed source bytes; chapter instances own their GPU resources.
+const sources=new Map();
+export function modelBytes(file){
+  const url=getAssetBase()+'models/'+file+'.glb';
+  if(!sources.has(url)){
+    const request=fetch(url).then(response=>{
+      if(!response.ok)throw Error('绘本模型暂不可用 '+file);
+      return response.arrayBuffer();
+    }).catch(error=>{if(sources.get(url)===request)sources.delete(url);throw error;});
+    sources.set(url,request);
+  }
+  return sources.get(url);
+}
+export function clearModelBytes(){sources.clear();}
 const loader=new GLTFLoader();
 export async function loadModel(file,prints){
   const reader=prints?.size?new GLTFLoader().register(()=>({
     name:'ReaderPrints',loadTexture:index=>prints.has(index)?Promise.resolve(prints.get(index)):null
   })):loader;
-  const {scene,parser}=await reader.loadAsync(getAssetBase()+'models/'+file+'.glb');
+  const {scene,parser}=await reader.parseAsync(await modelBytes(file),'');
   if(prints)for(const [texture,ref] of parser.associations){
     if(texture.isTexture&&ref.textures!==undefined)prints.set(ref.textures,texture);
   }

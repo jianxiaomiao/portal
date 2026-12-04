@@ -41,6 +41,26 @@ export class WorldState {
     for (const listener of this.listeners) listener(next, previous)
   }
 
+  private clock?: ReturnType<typeof setInterval>
+  get localClockEnabled() { return this.clock !== undefined }
+  setLocalClock(enabled: boolean) {
+    clearInterval(this.clock)
+    this.clock = undefined
+    if (enabled) {
+      this.updateClock()
+      this.clock = setInterval(this.updateClock, 30000)
+    }
+  }
+  private updateClock = () => {
+    const now = new Date(),
+      h = now.getHours(),
+      m = now.getMonth()
+    this.set({
+      timeOfDay: h < 6 || h >= 20 ? 'night' : h >= 17 ? 'dusk' : 'day',
+      season: m < 2 || m === 11 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn',
+    })
+  }
+
   subscribe(listener: Listener) {
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)

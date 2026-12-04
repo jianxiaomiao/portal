@@ -1,16 +1,12 @@
-import {getAssetBase} from './asset-base.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {dispose} from './assets.js';
+import {dispose,modelBytes} from './assets.js';
 
 // The two adjacent chapters share a reading interval. Only the compressed source
 // and its immutable print survive a chapter disposal. Closing releases both.
 export class PostAssets {
  async prepare(renderer,pages){
    if(this.ink)return;
-   const url=getAssetBase()+'models/post-office.glb';
-   const response=await fetch(url);
-   if(!response.ok)throw Error('无法载入邮局印版');
-   const bytes=await response.arrayBuffer();
+   const bytes=await modelBytes('post-office');
    const {scene}=await new GLTFLoader().parseAsync(bytes,'');
    let ink;scene.traverse(o=>{if(!ink&&o.material?.map)ink=o.material.map;});
    if(!ink){dispose(scene);throw Error('邮局印版缺失');}

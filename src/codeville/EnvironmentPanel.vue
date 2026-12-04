@@ -1,12 +1,9 @@
-<script lang="ts">
-const followLocalTime = new WeakSet<WorldState>()
-</script>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 import type { WorldState, WorldSnapshot } from './worldState'
 
-const emit = defineEmits<{ plaza: [] }>()
-const props = defineProps<{ world: WorldState; rememberRoam?: boolean }>()
+const emit = defineEmits<{ plaza: []; manual: []; restore: [] }>()
+const props = defineProps<{ world: WorldState; rememberRoam?: boolean; customClimate?: boolean }>()
 const state = shallowRef(props.world.state)
 const unsubscribe = props.world.subscribe((next) => {
   state.value = next
@@ -23,8 +20,7 @@ function expand(value: boolean) {
   }
 }
 const open = ref(initialOpen()),
-  sync = ref(false)
-let timer: ReturnType<typeof setInterval> | undefined
+  sync = ref(props.world.localClockEnabled)
 const opener = ref<HTMLButtonElement>()
 const calendar = props.world.calendar
 const automatic = ref(calendar.automatic)
@@ -33,34 +29,28 @@ const offAutomatic = calendar.subscribe((value) => {
 })
 const festival = computed(() => calendar.registry.find((entry) => entry.id === state.value.festival))
 function preview(id: string) {
+  emit('manual')
   calendar.preview(id)
 }
 function schedule(enabled: boolean) {
+  emit('manual')
   calendar.setAutomatic(enabled)
 }
 const hours = { day: '白昼', dusk: '黄昏', night: '入夜' }
 const seasons = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' }
 const skies = { clear: '晴', rain: '雨', snow: '雪', fog: '雾', wind: '风' }
 
-function localClock() {
-  const now = new Date(),
-    h = now.getHours(),
-    m = now.getMonth()
-  props.world.set({
-    timeOfDay: h < 6 || h >= 20 ? 'night' : h >= 17 ? 'dusk' : 'day',
-    season: m < 2 || m === 11 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn',
-  })
-}
 function setSync(enabled: boolean) {
+  if (enabled) emit('manual')
   sync.value = enabled
-  clearInterval(timer)
-  if (enabled) {
-    followLocalTime.add(props.world)
-    localClock()
-    timer = setInterval(localClock, 30000)
-  } else followLocalTime.delete(props.world)
+  props.world.setLocalClock(enabled)
+}
+function restore() {
+  setSync(false)
+  emit('restore')
 }
 function choose(patch: Partial<WorldSnapshot>) {
+  emit('manual')
   if (patch.timeOfDay || patch.season) setSync(false)
   props.world.set(patch)
 }
@@ -68,11 +58,7 @@ function close() {
   expand(false)
   opener.value?.focus()
 }
-onMounted(() => {
-  if (followLocalTime.has(props.world)) setSync(true)
-})
 onBeforeUnmount(() => {
-  clearInterval(timer)
   offAutomatic()
   unsubscribe()
 })
@@ -168,6 +154,7 @@ onBeforeUnmount(() => {
           @change="setSync(($event.target as HTMLInputElement).checked)"
         />同步本地时间与季节</label
       >
+      <button v-if="customClimate" type="button" class="festival-recommend" @click="restore">恢复导览气候</button>
     </section>
     </Transition>
   </div>

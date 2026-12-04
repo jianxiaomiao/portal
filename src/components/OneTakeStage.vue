@@ -5,6 +5,7 @@ import { SITE_PROFILE, type ProjectId } from '../config/projects'
 import { railStops } from '../codeville/scene/railStops'
 import { buildings, type Place, type Hotspot } from '../codeville/content'
 import type { ModelFormat, TownLoadProgress } from '../codeville/scene/model'
+import type { WorldSnapshot } from '../codeville/worldState'
 import type { mountTown } from '../codeville/mount'
 import { sceneAssetBase } from '../codeville/content'
 import type { BookController } from '../book/book'
@@ -40,6 +41,7 @@ interface StageStop {
   label: string
   short: string
   targetP: number
+  climate: Omit<WorldSnapshot, 'festival'>
   kicker: string
   title: string
   projectId?: ProjectId
@@ -50,6 +52,7 @@ interface StageStop {
 const STOPS: StageStop[] = [
   {
     id: 'home',
+    climate: { timeOfDay: 'day', season: 'spring', weather: 'clear' },
     label: '全镇俯瞰',
     short: '全镇',
     targetP: railStops.home,
@@ -58,6 +61,7 @@ const STOPS: StageStop[] = [
   },
   {
     id: 'NX',
+    climate: { timeOfDay: 'day', season: 'summer', weather: 'clear' },
     label: 'Nexus 科技研究所',
     short: 'NX',
     targetP: railStops.NX,
@@ -67,6 +71,7 @@ const STOPS: StageStop[] = [
   },
   {
     id: 'FO',
+    climate: { timeOfDay: 'dusk', season: 'autumn', weather: 'wind' },
     label: 'FlowOps 调度中心',
     short: 'FO',
     targetP: railStops.FO,
@@ -76,6 +81,7 @@ const STOPS: StageStop[] = [
   },
   {
     id: 'NC',
+    climate: { timeOfDay: 'dusk', season: 'autumn', weather: 'rain' },
     label: 'NewCrisp 通信邮局',
     short: 'NC',
     targetP: railStops.NC,
@@ -85,6 +91,7 @@ const STOPS: StageStop[] = [
   },
   {
     id: 'ST',
+    climate: { timeOfDay: 'night', season: 'winter', weather: 'snow' },
     label: '个人工作室 · 入夜',
     short: '入夜',
     targetP: railStops.ST,
@@ -94,6 +101,7 @@ const STOPS: StageStop[] = [
   },
   {
     id: 'ST-inside',
+    climate: { timeOfDay: 'night', season: 'winter', weather: 'snow' },
     label: '工作室室内 · 案头藏书',
     short: '工作室',
     targetP: railStops.inside,
@@ -110,6 +118,29 @@ const bookSlotRef = ref<HTMLElement | null>(null)
 const progress = ref(0)
 const townLoad = ref<TownLoadProgress | null>({ percent: 0, label: '正在准备三维小镇' })
 const townReady = computed(() => townLoad.value?.percent === 100)
+const delayedHeader = ref(false)
+let headerTimer: ReturnType<typeof setTimeout>
+const headerVisible = computed(() => !props.homeOpening || openingFinished.value || delayedHeader.value)
+const customClimate = ref(false)
+function applyClimate() {
+  if (!customClimate.value) townOwner?.world?.set(activeStop.value.climate)
+}
+function restoreClimate() {
+  customClimate.value = false
+  applyClimate()
+}
+const soundSwitch = ref<InstanceType<typeof SoundSwitch>>()
+const soundHint = ref(false)
+let scrollInput = false
+let hintShown = false
+function continueTour() {
+  if (activeStopIndex.value === 0) {
+    hintShown = true
+    soundHint.value = false
+    void soundSwitch.value?.startTourSound()
+  }
+  scrollToStop(STOPS[activeStopIndex.value + 1])
+}
 const bookReady = ref(false)
 const bookUnavailable = ref(false)
 const freeRoam = ref(false)
@@ -193,6 +224,7 @@ function toggleRoam() {
 const activeStop = computed(() => STOPS[activeStopIndex.value])
 const chapterChanged = ref(false)
 watch(activeStop, () => {
+  if (!freeRoam.value) applyClimate()
   townOwner?.world?.sound.cue('page')
   enteringHome.value = false
   chapterChanged.value = true
@@ -284,18 +316,11 @@ async function enterBookPortal() {
     bookTrigger?.focus({ preventScroll: true })
     return
   }
-  // 2. Hand off WebGL cleanly & open the book automatically into Chapter 1
+  // The reader opens the cover after the camera hand-off.
   bookPortal.value = 'open'
   await nextTick()
   bookBack.value?.focus({ preventScroll: true })
   syncPlayback()
-  if (bookCtrl) {
-    await bookCtrl.setTargetState('cover')
-    await new Promise((r) => setTimeout(r, 950))
-    if (bookPortal.value === 'open') {
-      if (bookCtrl.getState().targetState === 'cover') void bookCtrl.setTargetState('ch1')
-    }
-  }
 }
 
 async function exitBookPortal() {
@@ -310,8 +335,11 @@ async function exitBookPortal() {
     /* ignore */
   }
   await new Promise((r) => setTimeout(r, 240))
-  townOwner?.setDiveBook(false)
   bookPortal.value = 'closed'
+  await nextTick() // Restore the viewport's scroll range before anchoring the desk.
+  scrollToStop(STOPS[5])
+  townOwner?.setScrollProgress(railStops.inside)
+  townOwner?.setDiveBook(false)
   await nextTick()
   bookTrigger?.focus({ preventScroll: true })
   syncPlayback()
@@ -339,6 +367,11 @@ function readScrollProgress() {
   const rect = track.getBoundingClientRect()
   const raw = Math.min(1, Math.max(0, -rect.top / maxScroll))
   if (raw !== progress.value && !trialOpen.value && !freeRoam.value && !isBookOverlayVisible.value) {
+    if (scrollInput && openingFinished.value && raw > progress.value && !hintShown) {
+      hintShown = true
+      soundHint.value = !townOwner?.world?.sound.enabled && !soundSwitch.value?.manuallyMuted()
+    }
+    scrollInput = false
     progress.value = raw
     if (townLoad.value === null) return
     if (requestedStop === null && openingFinished.value && Math.abs(raw - STOPS[activeStopIndex.value].targetP) > .0005) {
@@ -375,6 +408,7 @@ function onScroll() {
 }
 
 function onTourInput(event: Event) {
+  if ((event.type === 'wheel' || event.type === 'touchmove') && !trialOpen.value && !freeRoam.value && !isBookOverlayVisible.value) scrollInput = true
   if (!event.defaultPrevented && !trialOpen.value && !wheelCooling.value) cancelTour()
 }
 
@@ -513,6 +547,7 @@ async function startTown() {
       syncHud,
       place => { if (freeRoam.value) pickedPlace.value = place },
     )
+    applyClimate()
     townOwner.setScrollProgress(freeRoam.value ? null : progress.value)
     syncPlayback()
   } catch (err) {
@@ -523,11 +558,17 @@ async function startTown() {
 }
 
 onMounted(() => {
+  // A slow transfer can outlast the pen. A buffered model only needs the
+  // ordinary ink-to-poster handoff while its renderer finishes parsing.
+  headerTimer = setTimeout(() => {
+    if (townLoad.value && townLoad.value.percent < 80) delayedHeader.value = true
+  }, Math.max(0, 2700 - performance.now()))
   updateVisibility()
   document.addEventListener('pointerdown', dismissStops)
   document.addEventListener('visibilitychange', updateVisibility)
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('wheel', onTourInput, { passive: true })
+  window.addEventListener('touchmove', onTourInput, { passive: true })
   window.addEventListener('touchstart', onTourInput, { passive: true })
   window.addEventListener('resize', onResize, { passive: true })
   window.addEventListener('keydown', onKeyDown)
@@ -558,6 +599,7 @@ onBeforeUnmount(() => {
   clearTimeout(paintDeadline)
   clearTimeout(hintTimer)
   clearTimeout(snapTimer)
+  clearTimeout(headerTimer)
   clearTimeout(titleTimer)
   cancelAnimationFrame(resizeRaf)
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
@@ -565,6 +607,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', updateVisibility)
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('wheel', onTourInput)
+  window.removeEventListener('touchmove', onTourInput)
   window.removeEventListener('touchstart', onTourInput)
   window.removeEventListener('resize', onResize)
   window.removeEventListener('keydown', onKeyDown)
@@ -598,7 +641,7 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Minimal Frameless Top Bar (Slimmed down: Diegetic UI lives inside the 3D Studio) -->
-      <header :inert="trialOpen || isBookOverlayVisible" class="ot-nav" :class="{ 'is-hidden': isBookOverlayVisible }">
+      <header :inert="!headerVisible || trialOpen || isBookOverlayVisible" class="ot-nav" :class="{ 'is-hidden': isBookOverlayVisible, 'ink-hidden': !headerVisible }">
         <button type="button" class="ot-brand" @click="scrollToStop(STOPS[0])">
           <strong>JXM</strong>
           <i aria-hidden="true" />
@@ -625,7 +668,7 @@ onBeforeUnmount(() => {
               GitHub ↗
             </a>
           </nav>
-          <SoundSwitch class="ot-sound" :sound="townOwner?.world?.sound" :disabled="!townReady" />
+          <SoundSwitch ref="soundSwitch" class="ot-sound" :class="{ breathing: soundHint }" @animationend="soundHint = false" @click="soundHint = false" :sound="townOwner?.world?.sound" :disabled="!townReady" />
         </div>
       </header>
 
@@ -692,7 +735,7 @@ onBeforeUnmount(() => {
         :fallback="townLoad === null" @index="openTrial()" @open="openTrial" @close="closeTrial" @journal="openJournal" @lab="openArchive('lab')" />
 
       <small v-if="bookUnavailable && activeStop.id === 'ST-inside' && !trialOpen" class="ot-load-note" role="status">绘本暂时无法展开，可阅读工作室手记</small>
-      <small v-if="!townReady && !trialOpen" class="ot-load-note" role="status">{{
+      <small v-if="openingFinished && !townReady && !trialOpen" class="ot-load-note" role="status">{{
         townLoad === null ? '静态小镇 · 可从「作品」阅读项目与手记' :
         townLoad.percent >= 80 ? '正在展开小镇…' : '正在载入小镇 · ' + townLoad.percent + '%'
       }}</small>
@@ -727,11 +770,11 @@ onBeforeUnmount(() => {
       </nav>
 
       <button v-if="townReady && openingFinished && activeStopIndex < STOPS.length - 1 && !freeRoam && !trialOpen && !isBookOverlayVisible"
-        type="button" class="ot-explore-cue" @click="scrollToStop(STOPS[activeStopIndex + 1])">
+        type="button" class="ot-explore-cue" @click="continueTour">
         {{ activeStopIndex + 1 }} / {{ STOPS.length }} · {{ activeStopIndex === 0 ? '开始导览' : '向下探索' }} <span aria-hidden="true">↓</span>
       </button>
       <small v-else-if="townReady && openingFinished && !freeRoam && !trialOpen && !isBookOverlayVisible" class="ot-explore-cue">6 / 6</small>
-      <EnvironmentPanel v-if="freeRoam && !trialOpen && !isBookOverlayVisible && townOwner?.world" remember-roam :world="townOwner.world" @plaza="townOwner.lookAtPlaza()" />
+      <EnvironmentPanel v-if="freeRoam && !trialOpen && !isBookOverlayVisible && townOwner?.world" remember-roam :custom-climate="customClimate" @manual="customClimate = true" @restore="restoreClimate" :world="townOwner.world" @plaza="townOwner.lookAtPlaza()" />
       <Transition name="roam-note">
         <div v-if="freeRoam && (roamHint || pickedPlace)" class="ot-roam-note" role="status">
           <template v-if="pickedPlace">
@@ -844,23 +887,12 @@ onBeforeUnmount(() => {
     --arrival-ease: cubic-bezier(.2,.72,.22,1);
     --title-rise: 16px;
   }
-  .entering :is(.ot-nav, .ot-rail, .ot-type-stage) { transition: none; }
+  .entering :is(.ot-rail, .ot-type-stage) { transition: none; }
   .entering .ot-kicker { animation: home-fade 300ms ease-out 120ms backwards; }
   .entering .ot-title-mask { animation: home-title-clip 620ms var(--arrival-ease) 200ms backwards; }
   .entering .ot-char {
     animation: home-letter 520ms var(--arrival-ease) calc(200ms + var(--i) * 12ms) backwards;
   }
-  .entering .ot-brand { animation: home-fade 140ms ease-out 340ms backwards; }
-  .entering .ot-brand i { animation: home-rule 300ms var(--arrival-ease) 340ms backwards; }
-  .entering .ot-brand strong, .entering .ot-brand span {
-    animation: home-signature 360ms var(--arrival-ease) 400ms backwards;
-  }
-  .entering .ot-brand strong { --signature-x: 4px; }
-  .entering .ot-brand span { --signature-x: -4px; }
-  .entering .ot-nav-links { animation: home-fade 260ms ease-out 600ms backwards; }
-  .entering .ot-nav-links > * { animation: home-fade 260ms ease-out 660ms backwards; }
-  .entering .ot-nav-links > :nth-child(2) { animation-delay: 700ms; }
-  .entering .ot-nav-links > :nth-child(3) { animation-delay: 740ms; }
   .entering .ot-rail-dot { animation: home-fade 320ms ease-out 680ms backwards; }
   .entering .ot-explore-cue { animation: home-fade 300ms ease-out 700ms backwards; }
   .ot-explore-cue span { animation: home-nudge 1100ms ease-in-out 900ms 2; }
@@ -869,7 +901,7 @@ onBeforeUnmount(() => {
 .ot-explore-cue {
   position:absolute; right:clamp(16px,3vw,42px); bottom:clamp(18px,3vh,30px); z-index:10;
   display:inline-flex; align-items:center; gap:7px; padding:8px 2px;
-  border:0; background:transparent; color:#61584d; cursor:pointer;
+  border:0; background:transparent; color:#4e483e; cursor:pointer;
   font:500 11px/1.4 ui-monospace,monospace; letter-spacing:.08em;
 }
 .ot-explore-cue span { color:#ad4b2d; }
@@ -904,6 +936,11 @@ onBeforeUnmount(() => {
   transition: opacity 320ms ease, transform 320ms ease;
 }
 
+.ot-nav.ink-hidden { opacity:0; visibility:hidden; }
+@media (prefers-reduced-motion:no-preference) {
+  .ot-sound.breathing:not([aria-pressed="true"]) {animation:sound-breath 2.5s ease-in-out;}
+  @keyframes sound-breath {50% {box-shadow:0 0 0 4px #dbb57845,0 0 12px #e8c78955;}}
+}
 .ot-nav.is-hidden {
   opacity: 0;
   transform: translateY(-10px);
@@ -1005,7 +1042,7 @@ onBeforeUnmount(() => {
 
 
 .ot-nav-btn.accent[aria-pressed='true'] {
-  color: #d94e2a;
+  color: #60291b;
 }
 
 .ot-nav-btn.accent[aria-pressed='true']::after {
@@ -1049,7 +1086,7 @@ onBeforeUnmount(() => {
   display: inline-block;
   font: 600 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
   letter-spacing: 0.18em;
-  color: #d94e2a;
+  color: #60291b;
   text-shadow: 0 1px 12px rgba(244, 242, 236, 0.85);
 }
 
@@ -1112,7 +1149,7 @@ onBeforeUnmount(() => {
 }
 
 .ot-inline-link.primary {
-  color: #b84222;
+  color: #91391e;
   font-weight: 600;
 }
 
@@ -1194,6 +1231,7 @@ onBeforeUnmount(() => {
 .ot-rail-label {
   font: 500 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
   letter-spacing: 0.08em;
+  background:#f6f1e6dc; color:#65351f; padding:3px 5px; border-radius:5px;
   opacity: 0;
   transform: translateX(4px);
   transition: opacity 180ms ease, transform 180ms ease;
@@ -1214,7 +1252,7 @@ onBeforeUnmount(() => {
 }
 
 .ot-rail-dot.active {
-  color: #d94e2a;
+  color: #60291b;
 }
 
 .ot-rail.is-dark .ot-rail-dot.active {
@@ -1400,7 +1438,7 @@ onBeforeUnmount(() => {
   .ot-load-note {top:55px}
 }
 
-.trial-active .ot-sound, .drafting .ot-sound { visibility:hidden; }
+.trial-active .ot-sound { visibility:hidden; }
 @media(max-width:780px) {
   .ot-nav-tools {gap:7px}
   .ot-nav-links {gap:15px;padding:7px 13px}

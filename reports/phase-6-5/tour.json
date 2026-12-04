@@ -1,0 +1,277 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "stations": [
+        {
+          "stop": "home",
+          "state": {
+            "timeOfDay": "day",
+            "season": "spring",
+            "weather": "clear",
+            "festival": "none"
+          },
+          "ratios": {
+            ".ot-title": 13.56,
+            ".ot-kicker": 8.83,
+            ".ot-explore-cue": 7.65,
+            ".ot-subtitle": 7.66,
+            ".ot-rail-dot.active .ot-rail-label": 8.4
+          }
+        },
+        {
+          "stop": "NX",
+          "state": {
+            "timeOfDay": "day",
+            "season": "summer",
+            "weather": "clear",
+            "festival": "none"
+          },
+          "ratios": {
+            ".ot-title": 12.61,
+            ".ot-kicker": 6.12,
+            ".ot-explore-cue": 9.58,
+            ".ot-inline-actions button:nth-of-type(1)": 6.17,
+            ".ot-inline-actions button:nth-of-type(2)": 14.53,
+            ".ot-rail-dot.active .ot-rail-label": 6.81
+          }
+        },
+        {
+          "stop": "FO",
+          "state": {
+            "timeOfDay": "dusk",
+            "season": "autumn",
+            "weather": "wind",
+            "festival": "none"
+          },
+          "ratios": {
+            ".ot-title": 10.47,
+            ".ot-kicker": 5.13,
+            ".ot-explore-cue": 9.39,
+            ".ot-inline-actions button:nth-of-type(1)": 6.23,
+            ".ot-inline-actions button:nth-of-type(2)": 14.7,
+            ".ot-rail-dot.active .ot-rail-label": 7.25
+          }
+        },
+        {
+          "stop": "NC",
+          "state": {
+            "timeOfDay": "dusk",
+            "season": "autumn",
+            "weather": "rain",
+            "festival": "none"
+          },
+          "ratios": {
+            ".ot-title": 10.31,
+            ".ot-kicker": 6.34,
+            ".ot-explore-cue": 9.2,
+            ".ot-inline-actions button:nth-of-type(1)": 6.34,
+            ".ot-inline-actions button:nth-of-type(2)": 14.68,
+            ".ot-rail-dot.active .ot-rail-label": 7.06
+          }
+        },
+        {
+          "stop": "ST",
+          "state": {
+            "timeOfDay": "night",
+            "season": "winter",
+            "weather": "snow",
+            "festival": "none"
+          },
+          "ratios": {
+            ".ot-title": 7.21,
+            ".ot-kicker": 6.95,
+            ".ot-explore-cue": 9.6,
+            ".ot-rail-dot.active .ot-rail-label": 7.27
+          }
+        },
+        {
+          "stop": "ST-inside",
+          "state": {
+            "timeOfDay": "night",
+            "season": "winter",
+            "weather": "snow",
+            "festival": "none"
+          },
+          "ratios": {
+            ".ot-title": 11.38,
+            ".ot-kicker": 5.19,
+            ".ot-explore-cue": 9.71,
+            ".ot-inline-actions button:nth-of-type(1)": 6.37,
+            ".ot-inline-actions button:nth-of-type(2)": 12.22,
+            ".ot-inline-actions button:nth-of-type(3)": 12.12,
+            ".ot-inline-actions button:nth-of-type(4)": 7.31,
+            ".ot-rail-dot.active .ot-rail-label": 6.87
+          }
+        }
+      ],
+      "models": {
+        "/book/models/binding.glb": 1,
+        "/book/models/memory-archive.glb": 1,
+        "/book/models/post-office.glb": 1,
+        "/book/models/lighthouse.glb": 1,
+        "/book/models/traveler.glb": 1,
+        "/book/models/starlight-ray.glb": 1
+      },
+      "opening": {
+        "frames": 178,
+        "drawFrames": 35,
+        "drawOpacity": 0,
+        "shift": 0
+      },
+      "desk": {
+        "inside": true,
+        "roof": 1,
+        "view": "home",
+        "halfHeight": 3.6500000000000004
+      },
+      "roam": {
+        "inside": false,
+        "roof": 0,
+        "view": "home",
+        "halfHeight": 22.5
+      },
+      "audio": [
+        "/audio/ambience-day.mp3",
+        "/audio/sfx-page.mp3",
+        "/audio/ambience-night.mp3",
+        "/audio/ambience-rain.mp3",
+        "/audio/sfx-chime.mp3"
+      ]
+    },
+    {
+      "width": 390,
+      "stations": [
+        {
+          "stop": "home",
+          "state": {
+            "timeOfDay": "day",
+            "season": "spring",
+            "weather": "clear",
+            "festival": "none"
+          },
+          "ratios": {
+            ".ot-title": 11.24,
+            ".ot-kicker": 5.89,
+            ".ot-explore-cue": 6.13,
+            ".ot-subtitle": 5.83
+          }
+        },
+        {
+          "stop": "NX",
+          "state": {
+            "timeOfDay": "day",
+            "season": "summer",
+            "weather": "clear",
+            "festival": "none"
+          },
+          "ratios": {
+            ".ot-title": 15.03,
+            ".ot-kicker": 6.44,
+            ".ot-explore-cue": 9.9,
+            ".ot-inline-actions button:nth-of-type(1)": 6.39,
+            ".ot-inline-actions button:nth-of-type(2)": 14.8
+          }
+        },
+        {
+          "stop": "FO",
+          "state": {
+            "timeOfDay": "dusk",
+            "season": "autumn",
+            "weather": "wind",
+            "festival": "none"
+          },
+          "ratios": {
+            ".ot-title": 13.96,
+            ".ot-kicker": 6.05,
+            ".ot-explore-cue": 9.62,
+            ".ot-inline-actions button:nth-of-type(1)": 6.34,
+            ".ot-inline-actions button:nth-of-type(2)": 14.68
+          }
+        },
+        {
+          "stop": "NC",
+          "state": {
+            "timeOfDay": "dusk",
+            "season": "autumn",
+            "weather": "rain",
+            "festival": "none"
+          },
+          "ratios": {
+            ".ot-title": 14.58,
+            ".ot-kicker": 6.46,
+            ".ot-explore-cue": 9.48,
+            ".ot-inline-actions button:nth-of-type(1)": 6.29,
+            ".ot-inline-actions button:nth-of-type(2)": 14.57
+          }
+        },
+        {
+          "stop": "ST",
+          "state": {
+            "timeOfDay": "night",
+            "season": "winter",
+            "weather": "snow",
+            "festival": "none"
+          },
+          "ratios": {
+            ".ot-title": 10.22,
+            ".ot-kicker": 7.99,
+            ".ot-explore-cue": 8.78
+          }
+        },
+        {
+          "stop": "ST-inside",
+          "state": {
+            "timeOfDay": "night",
+            "season": "winter",
+            "weather": "snow",
+            "festival": "none"
+          },
+          "ratios": {
+            ".ot-title": 11.1,
+            ".ot-kicker": 5.6,
+            ".ot-explore-cue": 7.78,
+            ".ot-inline-actions button:nth-of-type(1)": 6.35,
+            ".ot-inline-actions button:nth-of-type(2)": 11.98,
+            ".ot-inline-actions button:nth-of-type(3)": 12.21,
+            ".ot-inline-actions button:nth-of-type(4)": 12.32
+          }
+        }
+      ],
+      "models": {
+        "/book/models/binding.glb": 1,
+        "/book/models/memory-archive.glb": 1,
+        "/book/models/post-office.glb": 1,
+        "/book/models/lighthouse.glb": 1,
+        "/book/models/traveler.glb": 1,
+        "/book/models/starlight-ray.glb": 1
+      },
+      "opening": {
+        "frames": 206,
+        "drawFrames": 53,
+        "drawOpacity": 0,
+        "shift": 0
+      },
+      "desk": {
+        "inside": true,
+        "roof": 1,
+        "view": "home",
+        "halfHeight": 10.063076923076924
+      },
+      "roam": {
+        "inside": false,
+        "roof": 0,
+        "view": "home",
+        "halfHeight": 46.85282051282051
+      },
+      "audio": [
+        "/audio/ambience-day.mp3",
+        "/audio/sfx-page.mp3",
+        "/audio/ambience-night.mp3",
+        "/audio/ambience-rain.mp3",
+        "/audio/sfx-chime.mp3"
+      ]
+    }
+  ],
+  "errors": []
+}

@@ -76,7 +76,6 @@ const EnvironmentPanel = defineAsyncComponent(() => import('./EnvironmentPanel.v
 const world = new WorldState(themePreference())
 const theme = ref(world.state.timeOfDay)
 const unsubscribeTheme = world.subscribe(state => { theme.value = state.timeOfDay })
-let railTheme: 'day' | 'night' | undefined
 function toggleTheme() {
   world.set({ timeOfDay: theme.value === 'night' ? 'day' : 'night' })
   persistTheme(theme.value)
@@ -445,7 +444,6 @@ async function boot() {
   }
   try {
     town.setPaused(props.paused)
-    railTheme = undefined
     town.setQuality(quality.value)
     await town.load(props.model, props.showcaseStop === 'home' && props.lockControls)
     if (seq !== revision) return
@@ -546,11 +544,6 @@ let lastRailInside = false
 function syncRailAtmosphere(clamped: number) {
   if (!town) return
   emit('railProgress', clamped)
-  const nextTheme: 'day' | 'night' = clamped >= 0.64 ? 'night' : 'day'
-  if (railTheme !== nextTheme) {
-    railTheme = nextTheme
-    world.set({ timeOfDay: nextTheme })
-  }
   const unpack = Math.max(0, Math.min(1, (clamped - 0.74) / 0.13))
   const inside = clamped >= 0.89
   town.studio?.setProgress(unpack, inside)
@@ -562,11 +555,16 @@ function syncRailAtmosphere(clamped: number) {
 function applyScrollProgress(p: number | null | undefined) {
   if (!town?.rig || props.diveBook) return
   if (p === null || p === undefined) {
-    railTheme = undefined
     town.rig.setRailListener(undefined)
     town.rig.setScrollProgress(null)
     town.rig.controls.enableZoom = !props.lockControls
     if (props.showcaseStop && !props.lockControls) {
+      if (lastRailInside || (town.studio?.progress ?? 0) > 0) {
+        lastRailInside = false
+        town.studio?.set(false)
+        town.rig.go('home')
+        refresh()
+      }
       const overview = town.rig.aspect < 1.18 ? townViews.portrait : townViews.home
       const widest = .59 * Math.max(overview.height, overview.width / town.rig.aspect)
       town.rig.controls.minZoom = Math.min(1, town.rig.camera.top / widest)
@@ -612,6 +610,7 @@ onMounted(() => {
   void boot()
 })
 onBeforeUnmount(() => {
+  world.setLocalClock(false)
   world.sound.dispose()
   world.calendar.dispose()
   unsubscribeTheme()
@@ -918,8 +917,8 @@ onBeforeUnmount(() => {
                 class="pin"
                 :class="{ active: hot === p.key }"
                 :style="{ left: p.x + 'px', top: p.y + 'px' }"
-                :aria-label="hotspots[p.key][0] + '热点'"
-                :title="hotspots[p.key][0]"
+                :aria-label="p.key === 'Notes' && showcaseStop ? '⑤ 《不可见之境》立体绘本' : hotspots[p.key][0] + '热点'"
+                :title="p.key === 'Notes' && showcaseStop ? '《不可见之境》' : hotspots[p.key][0]"
                 @click="chooseHot(p.key)"
               >
                 <span>{{ spots.indexOf(p.key) + 1 }}</span>
