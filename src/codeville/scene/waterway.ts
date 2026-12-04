@@ -3,7 +3,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 // The exporter batches the canal, banks, benches and bridge into one indexed
 // mesh. Separate only the four jade surface triangles; the masonry stays opaque.
-export function prepareWaterway(meshes: Mesh[], time: {value: number}, night: {value: number}) {
+export function prepareWaterway(meshes: Mesh[], climate: import('./climate').Climate) {
+  const {time, night} = climate
   const quay = meshes.find(m => m.name.includes('DistrictQuayEN'))
   if (!quay) return
   const geometry = quay.geometry, index = geometry.index
@@ -28,6 +29,8 @@ export function prepareWaterway(meshes: Mesh[], time: {value: number}, night: {v
     roughness: .28, metalness: .05,
   }))
   water.material.onBeforeCompile = shader => {
+    shader.uniforms.waterRain = climate.rain
+    shader.uniforms.waterSeason = climate.season
     shader.uniforms.waterTime = time
     shader.uniforms.waterNight = night
     shader.vertexShader = 'varying vec2 channel;\n'+shader.vertexShader.replace('#include <begin_vertex>',
@@ -36,14 +39,26 @@ export function prepareWaterway(meshes: Mesh[], time: {value: number}, night: {v
       #include <normal_fragment_maps>
       vec2 slope=vec2(.070*cos(1.9*channel.x+.78*channel.y+waterTime*.39),
         .065*cos(3.1*channel.y+.76*sin(channel.x*1.5)-waterTime*.54));
+      float ring=0.;
+      if (waterRain>.001) {
+        vec2 grid=channel*1.45, cell=floor(grid);
+        float seed=fract(sin(dot(cell,vec2(127.1,311.7)))*4375.5453);
+        vec2 dr=fract(grid)-(.32+.36*vec2(seed,fract(seed*31.17)));
+        float age=fract(waterTime*.82+seed*17.);
+        float radius=length(dr), delta=radius-age*.34;
+        ring=exp(-delta*delta/.00065)*smoothstep(0.,.14,age)*(1.-smoothstep(.54,1.,age))*waterRain;
+        slope+=dr/max(.015,radius)*ring*.23;
+      }
       normal=normalize(normal+mat3(viewMatrix)*vec3(slope.x,0.,slope.y));`)
-    shader.fragmentShader = 'varying vec2 channel; uniform float waterTime,waterNight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    shader.fragmentShader = 'varying vec2 channel; uniform float waterTime,waterNight; uniform vec4 waterSeason; uniform float waterRain;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
       float crest=pow(.5+.5*sin(channel.y*7.3+.96*sin(channel.x*2.7+waterTime*.26)+waterTime*.48),14.);
       float glintMask=.5+.5*sin(1.8*channel.y-2.*channel.x+waterTime*.17);
       float grazing=pow(1.-clamp(abs(normal.z),0.,1.),3.);
       float depth=smoothstep(.05,2.15,min(abs(channel.x+18.),abs(channel.x+24.)));
       diffuseColor.a=clamp(.22+.24*depth+.39*grazing,.22,.85);
       outgoingLight+=grazing*mix(vec3(.44,.62,.67),vec3(.07,.15,.22),waterNight);
+      outgoingLight*=vec3(1.+.12*waterSeason.z-.09*waterSeason.w,1.+.055*waterSeason.x,1.+.19*waterSeason.w-.12*waterSeason.z);
+      outgoingLight+=ring*mix(vec3(.15,.24,.23),vec3(.065,.098,.11),waterNight);
       outgoingLight+=crest*glintMask*mix(vec3(.045,.074,.072),vec3(.018,.032,.046),waterNight);
       #include <opaque_fragment>`)
   }

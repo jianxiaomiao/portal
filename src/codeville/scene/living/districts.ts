@@ -13,6 +13,8 @@ import {
   SphereGeometry,
   DoubleSide,
 } from 'three'
+import { seasonalSurface } from '../seasonalSurface'
+import type { Climate } from '../climate'
 import type { WorldSnapshot } from '../../worldState'
 
 type Primitive = 'wood' | 'round' | 'pot' | 'crop' | 'window' | 'bulb'
@@ -65,11 +67,11 @@ export class DistrictDetails {
   private time = { value: 0 }
   private night = { value: 0 }
   private nightAge = { value: 0 }
-  private wind = { value: 0.18 }
+
   private meshes: InstancedMesh[] = []
   private restoreAwnings: (() => void)[] = []
 
-  constructor() {
+  constructor(private climate: Climate) {
     const parts: Parts = { wood: [], round: [], pot: [], crop: [], window: [], bulb: [] }
     const pose = new Object3D()
     function add(
@@ -298,6 +300,7 @@ export class DistrictDetails {
       this.meshes.push(mesh)
     }
     this.crops = this.meshes.find((mesh) => mesh.name === 'Village.crop')!
+    seasonalSurface(this.crops.material as MeshStandardMaterial, climate, true)
     this.boat.name = 'Quay.Dinghy'
     this.boat.layers.set(1)
     this.boat.position.set(-23.32, -0.2, 1.88)
@@ -313,16 +316,16 @@ export class DistrictDetails {
       cloth.customProgramCacheKey = () => source.customProgramCacheKey() + '-market-wind'
       cloth.onBeforeCompile = (shader, renderer) => {
         source.onBeforeCompile(shader, renderer)
-        Object.assign(shader.uniforms, { clothTime: this.time, clothWind: this.wind })
+        shader.uniforms.clothTime = this.time
         shader.vertexShader =
-          'uniform float clothTime,clothWind;\n' +
+          'uniform float clothTime;\n' +
           shader.vertexShader.replace(
             '#include <begin_vertex>',
             `#include <begin_vertex>
           vec3 aw=(modelMatrix*vec4(position,1.)).xyz;
           float dz=min(abs(aw.z+3.46),abs(aw.z-2.64));
           float hem=smoothstep(.65,1.01,dz)*step(dz,1.06)*step(1.82,aw.y)*step(aw.y,2.15)*step(22.7,aw.x);
-          transformed.y+=hem*clothWind*.055*sin(clothTime*1.7+aw.x*2.8);`,
+          transformed.y+=hem*length(uWind)*.065*sin(clothTime*1.7+aw.x*2.8);`,
           )
       }
       mesh.material = cloth
@@ -333,12 +336,15 @@ export class DistrictDetails {
     }
   }
 
+  private targetNight = 0
   setWorld(state: Readonly<WorldSnapshot>) {
     const value = state.timeOfDay === 'night' ? 1 : state.timeOfDay === 'dusk' ? 0.38 : 0
-    if (value !== this.night.value) this.nightAge.value = 0
-    this.night.value = value
-    this.bulbMaterial.emissiveIntensity = value * 1.4
-    this.wind.value = state.weather === 'wind' ? 1 : 0.23
+    if (value > 0 && this.targetNight === 0 && this.night.value < .001) this.nightAge.value = 0
+    this.targetNight = value
+  }
+  updateLights() {
+    this.night.value = this.climate.night.value
+    this.bulbMaterial.emissiveIntensity = this.night.value * 1.4
   }
   update(time: number, dt: number) {
     this.time.value = time

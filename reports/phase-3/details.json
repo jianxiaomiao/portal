@@ -1,0 +1,28 @@
+{
+  "changes": {
+    "smoke": 14629,
+    "studio-flue": 6754,
+    "rain-umbrella": 11310,
+    "quay-rain": 9834,
+    "fireflies": 4106
+  },
+  "disposed": {
+    "counts": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "oldAttached": false,
+    "compact": 5,
+    "weather": "rain"
+  },
+  "ecology": {
+    "frozen": true,
+    "spring": 1,
+    "rain": 1,
+    "clearBench": 20,
+    "rainBench": 3.35
+  },
+  "errors": []
+}

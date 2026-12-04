@@ -58,7 +58,7 @@ function reliefTexture(rgba){
 }
 export const deckField=`
 uniform sampler2D relief,coast;
-uniform float t,night,angleFade,cloudExposure;
+uniform float t,night,angleFade,cloudExposure; uniform vec4 cloudSeason;
 // C3 colors were authored in display-linear space. Lift them into scene
 // radiance before the host applies ACES once to the full frame.
 vec3 cloudRadiance(vec3 rgb){
@@ -108,6 +108,7 @@ vec3 cloudColor(vec2 p,vec4 a){
   vec3 rgb=mix(cool,middle,smoothstep(.12,.73,k));
   rgb=mix(rgb,lit,smoothstep(.57,.97,k));
   float depth=length(p);
+  rgb*=vec3(1.+.035*cloudSeason.z+.011*cloudSeason.x-.035*cloudSeason.w,1.,1.+.04*cloudSeason.w-.052*cloudSeason.z);
   rgb=mix(rgb,mix(vec3(.955,.911,.799),vec3(.465,.59,.71),night),.145);
   float air=.11+.52*smoothstep(75.,365.,depth)+.21*(1.-smoothstep(.48,.82,strata));
   air+=.18*angleFade*smoothstep(50.,200.,depth);
@@ -127,7 +128,7 @@ function radialGrid(){
 }
 export function environment(env, reliefData){
   const relief=reliefTexture(reliefData ?? bakeReliefData()),bounds=shoreDistance()
-  const u={cloudExposure:{value:1},relief:{value:relief},coast:{value:bounds},night:{value:0},t:{value:0},angleFade:{value:0},heading:{value:new T.Vector2()},inv:{value:new T.Matrix4()},camWorld:{value:new T.Matrix4()}}
+  const u={cloudSeason:env.season,cloudExposure:{value:1},relief:{value:relief},coast:{value:bounds},night:{value:0},t:{value:0},angleFade:{value:0},heading:{value:new T.Vector2()},inv:{value:new T.Matrix4()},camWorld:{value:new T.Matrix4()}}
   const sky=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3)),new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,
     vertexShader:'varying vec2 screen;void main(){screen=position.xy;gl_Position=vec4(screen,.999,1.);}',
     fragmentShader:deckField+`

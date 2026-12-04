@@ -132,8 +132,8 @@ export class RiverSchool {
     this.shadows = new InstancedMesh(quad, shade, count)
     this.shadows.name = 'Quay.FishShadows'
     this.shadows.renderOrder = -2 // Blend onto the opaque riverbed before the transparent water skin.
-    const paint = ['#bd8951', '#a76047', '#557d68', '#d6caaa', '#718e80']
-    for (let i = 0; i < count; i++) this.fish.setColorAt(i, new Color(paint[i % paint.length]))
+    const paint = ['#81998e', '#99a69a', '#728c82', '#acb7a4']
+    for (let i = 0; i < count; i++) this.fish.setColorAt(i, new Color(i === 1 ? '#c5927c' : i === 5 || i === 11 ? '#c8ad7c' : paint[i % paint.length]))
     for (const mesh of [this.fish, this.shadows]) {
       mesh.layers.set(1)
       mesh.instanceMatrix.setUsage(DynamicDrawUsage)

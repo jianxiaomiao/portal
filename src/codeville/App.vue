@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { WorldState } from './worldState'
-import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
+import { ref, computed, defineAsyncComponent, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { Town, type Quality } from './scene/town'
 import {
   assets,
@@ -71,6 +71,7 @@ const poster = computed(() =>
 const phase = ref<LoadStage>('正在接收模型')
 let intentEpoch = 0
 let manualSelection = false
+const EnvironmentPanel = defineAsyncComponent(() => import('./EnvironmentPanel.vue'))
 const world = new WorldState(themePreference())
 const theme = ref(world.state.timeOfDay)
 const unsubscribeTheme = world.subscribe(state => { theme.value = state.timeOfDay })
@@ -92,7 +93,7 @@ const trialScene: import('./scene/trial').TrialScene = {
   glowStudioBook() { town?.glowStudioBook() },
   respond(effect, fraction) { town?.respond(effect, fraction) },
 }
-defineExpose({ trialScene })
+defineExpose({ trialScene, world })
 function firstVisit() {
   if (entrySeen) return false
   entrySeen = true
@@ -555,6 +556,7 @@ function syncRailAtmosphere(clamped: number) {
 function applyScrollProgress(p: number | null | undefined) {
   if (!town?.rig || props.diveBook) return
   if (p === null || p === undefined) {
+    railTheme = undefined
     town.rig.setRailListener(undefined)
     town.rig.setScrollProgress(null)
     town.rig.controls.enableZoom = !props.lockControls
@@ -714,6 +716,7 @@ onBeforeUnmount(() => {
             aria-label="拖动旋转地图，点击建筑查看详情"
           ></canvas>
           <template v-if="ready">
+            <EnvironmentPanel v-if="!compact && !journey && !api && !chat" :world="world" />
             <button
               v-if="status.entering"
               class="skip-entry"

@@ -35,6 +35,7 @@ export function mountTown(
   })
   app.mount(container)
   return {
+    get world() { return explore.value?.world },
     get trialScene() { return explore.value?.trialScene },
     navigate(preview: boolean) {
       state.compact = preview

@@ -1,0 +1,195 @@
+<script lang="ts">
+const followLocalTime = new WeakSet<WorldState>()
+</script>
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import type { WorldState, WorldSnapshot } from './worldState'
+
+const props = defineProps<{ world: WorldState }>()
+const state = shallowRef(props.world.state)
+const unsubscribe = props.world.subscribe((next) => {
+  state.value = next
+})
+const open = ref(false),
+  sync = ref(false)
+let timer: ReturnType<typeof setInterval> | undefined
+const opener = ref<HTMLButtonElement>()
+const hours = { day: '白昼', dusk: '黄昏', night: '入夜' }
+const seasons = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' }
+const skies = { clear: '晴', rain: '雨', snow: '雪', fog: '雾', wind: '风' }
+
+function localClock() {
+  const now = new Date(),
+    h = now.getHours(),
+    m = now.getMonth()
+  props.world.set({
+    timeOfDay: h < 6 || h >= 20 ? 'night' : h >= 17 ? 'dusk' : 'day',
+    season: m < 2 || m === 11 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn',
+  })
+}
+function setSync(enabled: boolean) {
+  sync.value = enabled
+  clearInterval(timer)
+  if (enabled) {
+    followLocalTime.add(props.world)
+    localClock()
+    timer = setInterval(localClock, 30000)
+  } else followLocalTime.delete(props.world)
+}
+function choose(patch: Partial<WorldSnapshot>) {
+  if (patch.timeOfDay || patch.season) setSync(false)
+  props.world.set(patch)
+}
+function close() {
+  open.value = false
+  opener.value?.focus()
+}
+onMounted(() => {
+  if (followLocalTime.has(props.world)) setSync(true)
+})
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  unsubscribe()
+})
+</script>
+<template>
+  <div class="environment-panel" @keydown.esc.stop="close" @wheel.stop @touchstart.stop @touchend.stop>
+    <button ref="opener" type="button" class="environment-toggle" :aria-expanded="open" @click="open = !open">
+      环境 <span aria-hidden="true">{{ open ? '−' : '＋' }}</span>
+    </button>
+    <section v-if="open" aria-label="小镇环境">
+      <fieldset>
+        <legend>时段</legend>
+        <div>
+          <button
+            v-for="(label, id) in hours"
+            :key="id"
+            type="button"
+            :aria-pressed="state.timeOfDay === id"
+            @click="choose({ timeOfDay: id })"
+          >
+            {{ label }}
+          </button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>季节</legend>
+        <div>
+          <button
+            v-for="(label, id) in seasons"
+            :key="id"
+            type="button"
+            :aria-pressed="state.season === id"
+            @click="choose({ season: id })"
+          >
+            {{ label }}
+          </button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>天气</legend>
+        <div>
+          <button
+            v-for="(label, id) in skies"
+            :key="id"
+            type="button"
+            :aria-pressed="state.weather === id"
+            @click="choose({ weather: id })"
+          >
+            {{ label }}
+          </button>
+        </div>
+      </fieldset>
+      <label title="按设备本地时间与北半球月份同步"
+        ><input
+          type="checkbox"
+          :checked="sync"
+          @change="setSync(($event.target as HTMLInputElement).checked)"
+        />同步本地时间与季节</label
+      >
+    </section>
+  </div>
+</template>
+<style scoped>
+.environment-panel {
+  position: absolute;
+  z-index: 18;
+  top: calc(66px + env(safe-area-inset-top, 0px));
+  left: clamp(16px, 3vw, 46px);
+  color: #293e35;
+  font:
+    500 13px/1.4 system-ui,
+    sans-serif;
+  text-align: left;
+  pointer-events: auto;
+}
+.environment-panel button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.environment-toggle,
+.environment-panel section {
+  background: #f5efdfef;
+  border: 1px solid #59685455;
+  box-shadow: 0 2px 10px #28392f12;
+}
+.environment-toggle {
+  border-radius: 24px;
+  padding: 7px 13px;
+}
+.environment-toggle span {
+  margin-left: 6px;
+}
+.environment-panel section {
+  box-sizing: border-box;
+  width: 240px;
+  max-width: calc(100vw - 32px);
+  margin-top: 6px;
+  padding: 13px 14px;
+  border-radius: 14px;
+}
+.environment-panel fieldset {
+  margin: 0 0 9px;
+  padding: 0;
+  border: 0;
+}
+.environment-panel legend {
+  padding: 0 0 3px;
+  color: #506050;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+.environment-panel fieldset div {
+  display: flex;
+  gap: 3px;
+}
+.environment-panel fieldset button {
+  min-height: 32px;
+  flex: 1;
+  padding: 2px 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.environment-panel button[aria-pressed='true'] {
+  background: #415b4e;
+  color: #faf4e6;
+}
+.environment-panel label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-top: 1px solid #57695733;
+  padding-top: 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.environment-panel input {
+  accent-color: #415b4e;
+}
+.environment-panel button:focus-visible {
+  outline: 2px solid #995d41;
+  outline-offset: 2px;
+}
+</style>

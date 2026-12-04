@@ -26,6 +26,7 @@ export class CloudSea {
   group = new T.Group()
   gas = new T.Scene()
   composite = new T.Scene()
+  weather = new T.Scene()
   box = new T.BoxGeometry(2,2,2)
   opaque = new T.WebGLRenderTarget(1,1,{
     depthTexture: new T.DepthTexture(1,1,T.UnsignedIntType),
@@ -36,14 +37,14 @@ export class CloudSea {
   banks = cloudLayout()
   linked = []
   level = -1
-  constructor(theme, sun, meshes, renderer, prepared) {
+  constructor(sun, meshes, renderer, prepared, climate) {
     // HDR retains the town's highlights until the shared final ACES transform.
     if (renderer.extensions.has('EXT_color_buffer_float')) {
       this.opaque.texture.type = T.HalfFloatType
       this.mist.texture.type = T.HalfFloatType
     }
-    this.targetNight = (theme === 'dusk' ? .45 : Number(theme === 'night'))
-    this.state = { night:this.targetNight, clock:0, sunlight:sun.clone().normalize(), forms:prepared ? prepared.forms.map(restoreForm) : createForms() }
+    this.climate = climate
+    this.state = { season:climate.season, night:climate.night.value, clock:0, sunlight:sun.clone().normalize(), forms:prepared ? prepared.forms.map(restoreForm) : createForms() }
     this.sea = environment(this.state, prepared?.relief)
     this.state.seaUniforms = this.sea.uniforms
     const {sky,deck,veil} = this.sea
@@ -55,12 +56,19 @@ export class CloudSea {
     }
     blendCoast(meshes,this.sea.uniforms)
     this.screen = new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-      uniforms:{base:{value:this.opaque.texture},gas:{value:this.mist.texture}},
+      uniforms:{base:{value:this.opaque.texture},gas:{value:this.mist.texture},
+        sceneDepth:{value:this.opaque.depthTexture}, clip:{value:new T.Vector3()}, weather:climate.weather, darkness:climate.night},
       depthTest:false,depthWrite:false,
       vertexShader:'varying vec2 at;void main(){at=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader:`varying vec2 at;uniform sampler2D base,gas;
+      fragmentShader:`varying vec2 at;uniform sampler2D base,gas,sceneDepth; uniform vec3 clip; uniform vec4 weather; uniform float darkness;
         void main(){vec4 fog=texture2D(gas,at);
-          gl_FragColor=vec4(texture2D(base,at).rgb*(1.-fog.a)+fog.rgb,1.);
+          vec3 painted=texture2D(base,at).rgb*(1.-fog.a)+fog.rgb;
+          if(weather.z>.001){
+            float depth=mix(clip.x,clip.y,texture2D(sceneDepth,at).r)-clip.z;
+            float veil=.095+.46*smoothstep(-23.,30.,depth);
+            painted=mix(painted,mix(vec3(.79,.81,.76),vec3(.093,.14,.19),darkness),weather.z*veil);
+          }
+          gl_FragColor=vec4(painted,1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -88,7 +96,11 @@ export class CloudSea {
       return mesh
     })
   }
-  setTheme(theme) { this.targetNight = (theme === 'dusk' ? .45 : Number(theme === 'night')) }
+  attachWeather(mesh) {
+    mesh.material.uniforms.opaqueDepth.value = this.opaque.depthTexture
+    mesh.material.uniforms.cloudMist.value = this.mist.texture
+    this.weather.add(mesh)
+  }
   warmPrograms(renderer, scene, camera) {
     const previous = renderer.getRenderTarget()
     try {
@@ -105,7 +117,7 @@ export class CloudSea {
   step(dt,active) {
     const seconds = Math.min(dt,.08)
     if (active) this.state.clock += seconds
-    this.state.night = active ? T.MathUtils.damp(this.state.night,this.targetNight,8,seconds) : this.targetNight
+    this.state.night = this.climate.night.value
   }
   render(renderer,scene,rigCamera) {
     // An orthographic ray has the same projection anywhere along its axis.
@@ -121,6 +133,7 @@ export class CloudSea {
     camera.updateMatrixWorld()
     const e = camera.matrixWorld.elements, horizontal = Math.hypot(e[8],e[10]) || 1
     const shallow = 1-T.MathUtils.smoothstep(e[9],.045,.25), t = this.state.clock*.045
+    this.screen.material.uniforms.clip.value.set(camera.near,camera.far,e[12]*e[8]+e[13]*e[9]+e[14]*e[10])
     this.banks.forEach(([x,y,z,w],i) => {
       const front = T.MathUtils.smoothstep((e[8]*x+e[10]*z)/horizontal,8,48)
       this.linked[i].position.set(x+.085*w*(Math.sin(t*(.47+i%5*.09)+i)-Math.sin(i)),
@@ -133,7 +146,7 @@ export class CloudSea {
     this.state.volumeWidth = Math.max(1,Math.round(width*scale))
     this.state.volumeHeight = Math.max(1,Math.round(height*scale))
     this.mist.setSize(this.state.volumeWidth,this.state.volumeHeight)
-    const previous = renderer.getRenderTarget(), reset = renderer.info.autoReset
+    const previous = renderer.getRenderTarget(), reset = renderer.info.autoReset, clear = renderer.autoClear
     const alpha = renderer.getClearAlpha()
     renderer.getClearColor(this.clearColor)
     renderer.info.reset()
@@ -146,7 +159,13 @@ export class CloudSea {
       renderer.render(this.gas,camera)
       renderer.setRenderTarget(previous)
       renderer.render(this.composite,camera)
+      // Smoke is in front of the distant cloud bank. Only the actual town depth occludes it.
+      if (this.weather.children[0]?.visible) {
+        renderer.autoClear = false
+        renderer.render(this.weather,camera)
+      }
     } finally {
+      renderer.autoClear = clear
       renderer.setClearColor(this.clearColor,alpha)
       renderer.setRenderTarget(previous)
       renderer.info.autoReset = reset

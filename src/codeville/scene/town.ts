@@ -1,3 +1,4 @@
+import { Climate } from './climate'
 import { ResourceLayers } from './resourceLayers'
 import { festivalLoader } from './festivals'
 import type { WorldState } from '../worldState'
@@ -227,9 +228,9 @@ export class Town {
     this.stats = new Stats(this.renderer, () => this.shadow.enabled)
     this.scene.background = new Color('#f1efe6')
     this.scene.add(this.sky)
-    this.atmosphere = new Atmosphere(this.scene,this.sky,this.sun,this.renderer)
-    this.atmosphere.apply(world.state.timeOfDay)
+    this.atmosphere = new Atmosphere(this.scene,this.sky,this.sun,this.renderer,new Climate(world.state),world.state.timeOfDay)
     this.unsubscribe = world.subscribe((state, previous) => {
+      this.atmosphere.climate.set(state)
       if (state.timeOfDay !== previous.timeOfDay) this.setTheme(state.timeOfDay)
       if (state.festival !== previous.festival) this.syncFestival()
     })
@@ -284,7 +285,7 @@ export class Town {
     void this.layers.select('living', compact ? 'neighborhood-small' : 'neighborhood', async signal => {
       const { Neighborhood } = await import('./neighborhood')
       signal.throwIfAborted()
-      const scenery = new Neighborhood(this.world, motion.tracks.vehicle.rest.node, compact)
+      const scenery = new Neighborhood(this.world, motion.tracks.vehicle.rest.node, compact, this.atmosphere.climate, registry.get('ST.Move.Roof'))
       return {
         attach: () => {
           scenery.district.attachAwnings(registry.surfaces.filter(mesh => mesh.name.includes('DistrictMarket')))
@@ -292,6 +293,7 @@ export class Town {
           motion.vehiclePace = () => scenery.vanSpeed()
           scenery.group.visible = !this.chapter && !this.selected
           this.scene.add(scenery.group)
+          this.clouds!.attachWeather(scenery.particles.mesh)
         },
         dispose: () => {
           scenery.dispose()
@@ -310,8 +312,7 @@ export class Town {
       .catch(error => console.warn('节日扩展包加载失败', error))
   }
   setTheme(theme: Theme) {
-    this.clouds?.setTheme(theme)
-    this.atmosphere.apply(theme)
+    this.atmosphere.theme = theme
     this.events.status()
   }
   setQuality(q: Quality) {
@@ -363,7 +364,7 @@ export class Town {
     data.scene.traverse((o) => {
       if (o instanceof Mesh) meshes.push(o)
     })
-    prepareWaterway(meshes, this.atmosphere.time, this.atmosphere.night)
+    prepareWaterway(meshes, this.atmosphere.climate)
     this.shadow.attach(meshes)
     this.motion.finishShaders()
     this.atmosphere.finish(data.registry)
@@ -374,7 +375,6 @@ export class Town {
     try {
       this.env = pm.fromScene(room, 0.04)
       this.scene.environment = this.env.texture
-      this.atmosphere.apply(this.atmosphere.theme)
     } finally {
       room.dispose()
       pm.dispose()
@@ -382,7 +382,7 @@ export class Town {
     const cloudStart = performance.now()
     const prepared = await cloudData
     if (this.closed) return
-    this.clouds = new CloudSea(this.atmosphere.theme, this.sun.position, meshes, this.renderer, prepared)
+    this.clouds = new CloudSea(this.sun.position, meshes, this.renderer, prepared, this.atmosphere.climate)
     this.scene.add(this.clouds.group)
     this.rig = new CameraRig(this.canvas, data.layout)
     this.studio = new Studio(data.layout, data.registry)
@@ -524,6 +524,7 @@ export class Town {
       motion.dirty = false
       this.lastShadow = now
     }
+    this.atmosphere.step(dt/1000,motion.active && motion.level > 0)
     const scenery = this.neighborhood
     if (scenery) {
       scenery.group.visible = !this.chapter && !this.selected
@@ -539,7 +540,6 @@ export class Town {
       this.neighborhood?.update(dt/1000,motion.active && motion.level > 0)
     }
     this.clouds?.step(dt / 1000, motion.active && motion.level > 0)
-    this.atmosphere.step(dt/1000,motion.active)
     this.rig.follow(motion.tracks.vehicle.rest.node.position)
     this.rig.update(now)
     if (this.bookGlowUntil && this.bookCover) {
@@ -549,6 +549,7 @@ export class Town {
     }
     this.chat?.faceCamera()
     if (this.studio.step(Math.min(0.15, dt / 1000))) this.shadow.dirty = true
+    this.neighborhood?.particles.update(this.studio.inside)
     this.shadow.render(this.renderer, this.scene, this.floor)
     this.clouds!.render(this.renderer, this.scene, this.rig.camera)
     this.stats.record(dt, now, this.shadow.calls, this.shadow.triangles)

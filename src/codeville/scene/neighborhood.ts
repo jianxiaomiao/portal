@@ -1,3 +1,6 @@
+import { WeatherParticles } from './living/weatherParticles'
+import { Umbrellas } from './living/umbrellas'
+import type { Climate } from './climate'
 import type { WorldState } from '../worldState'
 import { Walker } from './living/footpaths'
 import { RiverSchool } from './living/river'
@@ -54,6 +57,8 @@ export class Neighborhood {
   readonly hands: Object3D[]
   readonly river: RiverSchool
   readonly district: DistrictDetails
+  readonly particles: WeatherParticles
+  readonly umbrellas: Umbrellas
   readonly lights = new TrafficLights()
   private carTime = [6, 11]
   private pace = [1, 1]
@@ -64,6 +69,8 @@ export class Neighborhood {
     world: WorldState,
     private van: Object3D,
     private compact: boolean,
+    private climate: Climate,
+    roof: Object3D,
   ) {
     this.group.name = 'Neighborhood'
     this.people = coats
@@ -76,19 +83,20 @@ export class Neighborhood {
       return hand
     })
     this.river = new RiverSchool(compact ? 8 : 14)
-    this.district = new DistrictDetails()
+    this.district = new DistrictDetails(climate)
+    this.particles = new WeatherParticles(climate, compact, roof)
+    this.umbrellas = new Umbrellas(this.people.length)
+    this.group.add(this.umbrellas.mesh)
     for (const mesh of [this.boxes, this.rounds]) {
       mesh.layers.set(1)
       mesh.frustumCulled = false
       mesh.instanceMatrix.setUsage(DynamicDrawUsage)
     }
     this.group.add(this.boxes, this.rounds, this.river.group, this.district.group, this.lights.group)
-    const apply = () => {
-      this.district.setWorld(world.state)
-      this.night = world.state.timeOfDay !== 'day'
-      this.lights.setNight(world.state.timeOfDay === 'night' ? 1 : this.night ? 0.32 : 0)
-      if (this.night) this.pose()
-    }
+    const apply = () => this.district.setWorld(world.state)
+    this.night = climate.night.value > .001
+    this.lights.setNight(climate.night.value)
+    this.district.updateLights()
     apply()
     this.unsubscribe = world.subscribe(apply)
     this.pose()
@@ -96,17 +104,25 @@ export class Neighborhood {
 
   update(dt: number, active: boolean) {
     if (!this.group.visible) return
-    if (!active) {
-      this.district.settleLights()
-      return
-    }
+    const rain = this.climate.rain.value
+    const wasNight = this.night
+    this.night = this.climate.night.value > .001
+    this.lights.setNight(this.climate.night.value)
+    this.district.updateLights()
+    if (active) this.animate(dt, rain)
+    else this.district.settleLights()
+    if (this.night && !wasNight) this.pose()
+    if (rain > .001 || this.umbrellas.mesh.visible) this.umbrellas.update(this.hands, this.people, rain, dt)
+  }
+
+  private animate(dt: number, rain: number) {
     const delta = Math.min(dt, 0.1)
     this.elapsed += delta
     this.district.update(this.elapsed, delta)
     this.river.update(this.elapsed)
     this.pending += delta
     if (this.pending < 1 / (this.compact ? 15 : 24)) return
-    this.people.forEach((person) => person.step(this.pending))
+    this.people.forEach((person) => person.step(this.pending * (person.state === 'sit' ? 1 + 5*rain : 1)))
     this.carTime.forEach((_, i) => {
       this.carTime[i] += this.pending * this.pace[i]
     })
@@ -332,6 +348,8 @@ export class Neighborhood {
 
   dispose() {
     this.unsubscribe()
+    this.particles.dispose()
+    this.umbrellas.dispose()
     this.river.dispose()
     this.district.dispose()
     this.lights.dispose()

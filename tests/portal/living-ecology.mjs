@@ -118,7 +118,11 @@ try {
     await page.locator('.ot-town-layer:not([inert])').waitFor()
     await page.getByRole('button', { name: 'NewCrisp 通信邮局', exact: true }).click()
     await page.getByRole('button', { name: '寄一条访客消息 ↗' }).waitFor()
-    assert.equal(await page.evaluate(() => window.__cv.owner().neighborhood.lights.group.visible), false)
+    // Nightfall fades for 1.6 s; the hotspot can become interactive during that fade.
+    await page.waitForFunction(() =>
+      window.WorldState.state.timeOfDay === 'day' && !window.__cv.owner().neighborhood.lights.group.visible,
+      undefined, { timeout: 3500 })
+
     results.push({ width, ...ecology, bookGap: gap, badge })
     if (width === 1440) {
       // Use the actual district observation shots; crop to the renderer so the details are legible.

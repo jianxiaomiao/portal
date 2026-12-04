@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { media } from '../catalog'
 import { SITE_PROFILE, type ProjectId } from '../config/projects'
 import { railStops } from '../codeville/scene/railStops'
@@ -14,6 +14,7 @@ import TrialOverlay from './trials/TrialOverlay.vue'
 import { trials } from './trials/catalog'
 import HomeOpening from './home-opening/HomeOpening.vue'
 
+const EnvironmentPanel = defineAsyncComponent(() => import('../codeville/EnvironmentPanel.vue'))
 const props = defineProps<{ homeOpening?: boolean; resume?: boolean }>()
 const emit = defineEmits<{ loadProgress: [progress: TownLoadProgress | null]; reveal: []; finished: [] }>()
 const openingFinished = ref(false)
@@ -691,6 +692,7 @@ onBeforeUnmount(() => {
         {{ activeStopIndex + 1 }} / {{ STOPS.length }} · 向下探索 <span aria-hidden="true">↓</span>
       </button>
       <small v-else-if="openingFinished && !freeRoam && !trialOpen && !isBookOverlayVisible" class="ot-explore-cue">6 / 6</small>
+      <EnvironmentPanel v-if="freeRoam && !trialOpen && !isBookOverlayVisible && townOwner?.world" :world="townOwner.world" />
       <Transition name="roam-note">
         <div v-if="freeRoam && (roamHint || pickedPlace)" class="ot-roam-note" role="status">
           <template v-if="pickedPlace">

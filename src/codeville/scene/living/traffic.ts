@@ -22,7 +22,7 @@ export function vanPace(van: Object3D) {
 
 export class TrafficLights {
   readonly group = new Group()
-  private lenses = new InstancedMesh(new SphereGeometry(0.5, 8, 4), new MeshBasicMaterial(), 12)
+  private lenses = new InstancedMesh(new SphereGeometry(0.5, 8, 4), new MeshBasicMaterial({transparent:true, depthWrite:false}), 12)
   private pools = new InstancedMesh(
     new PlaneGeometry(1, 1),
     new ShaderMaterial({
@@ -49,7 +49,8 @@ export class TrafficLights {
     }
   }
   setNight(level: number) {
-    this.group.visible = level > 0
+    this.group.visible = level > .001
+    this.lenses.material.opacity = Math.min(1,level*1.5)
     this.pools.material.uniforms.strength.value = level
     this.lenses.material.color.setScalar(0.7 + 0.65 * level)
   }
