@@ -5,12 +5,23 @@ const followLocalTime = new WeakSet<WorldState>()
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import type { WorldState, WorldSnapshot } from './worldState'
 
-const props = defineProps<{ world: WorldState; initiallyOpen?: boolean }>()
+const props = defineProps<{ world: WorldState; rememberRoam?: boolean }>()
 const state = shallowRef(props.world.state)
 const unsubscribe = props.world.subscribe((next) => {
   state.value = next
 })
-const open = ref(!!props.initiallyOpen),
+const panelPreference = 'codeville.roam.environment'
+function initialOpen() {
+  if (!props.rememberRoam) return false
+  try { return localStorage.getItem(panelPreference) !== 'closed' } catch { return true }
+}
+function expand(value: boolean) {
+  open.value = value
+  if (props.rememberRoam) {
+    try { localStorage.setItem(panelPreference, value ? 'open' : 'closed') } catch {}
+  }
+}
+const open = ref(initialOpen()),
   sync = ref(false)
 let timer: ReturnType<typeof setInterval> | undefined
 const opener = ref<HTMLButtonElement>()
@@ -53,7 +64,7 @@ function choose(patch: Partial<WorldSnapshot>) {
   props.world.set(patch)
 }
 function close() {
-  open.value = false
+  expand(false)
   opener.value?.focus()
 }
 onMounted(() => {
@@ -67,9 +78,10 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <div class="environment-panel" @keydown.esc.stop="close" @wheel.stop @touchstart.stop @touchend.stop>
-    <button ref="opener" type="button" class="environment-toggle" :aria-expanded="open" @click="open = !open">
+    <button ref="opener" type="button" class="environment-toggle" :aria-expanded="open" @click="expand(!open)">
       环境 <span aria-hidden="true">{{ open ? '−' : '＋' }}</span>
     </button>
+    <Transition name="unfold" appear>
     <section v-if="open" aria-label="小镇环境">
       <fieldset>
         <legend>时段</legend>
@@ -154,9 +166,14 @@ onBeforeUnmount(() => {
         />同步本地时间与季节</label
       >
     </section>
+    </Transition>
   </div>
 </template>
 <style scoped>
+@media(prefers-reduced-motion:no-preference) {
+  .unfold-enter-active { transition:opacity 220ms, transform 220ms ease-out; }
+  .unfold-enter-from { opacity:0; transform:translateY(-4px); }
+}
 .environment-panel {
   position: absolute;
   z-index: 18;

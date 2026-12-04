@@ -1,0 +1,88 @@
+[
+  {
+    "file": "ambience-day.mp3",
+    "source": "https://freesound.org/s/767320/",
+    "title": "WATRFlow-Ext_Small FLowing Creek_HvD_OwSFX_Loop",
+    "creator": "Hano_van_Dalen",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "startSeconds": 12,
+    "seconds": 10,
+    "gainDb": 20.12,
+    "bytes": 70469,
+    "decodedFrames": 441000,
+    "seamStepDb": -52.52,
+    "crossfadeSeconds": 1
+  },
+  {
+    "file": "ambience-rain.mp3",
+    "source": "https://freesound.org/s/852917/",
+    "title": "gentle steady spring rain city",
+    "creator": "Garuda1982",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "startSeconds": 75,
+    "seconds": 10,
+    "gainDb": 17.39,
+    "bytes": 70469,
+    "decodedFrames": 441000,
+    "seamStepDb": -36.57,
+    "crossfadeSeconds": 1
+  },
+  {
+    "file": "ambience-night.mp3",
+    "source": "https://freesound.org/s/857163/",
+    "title": "Quiet Night Atmosphere – Soft Crickets (Eagle Mountain, Utah)",
+    "creator": "Goldenboy76",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "startSeconds": 4,
+    "seconds": 10,
+    "gainDb": 26.87,
+    "bytes": 70469,
+    "decodedFrames": 441000,
+    "seamStepDb": -51.5,
+    "crossfadeSeconds": 1
+  },
+  {
+    "file": "sfx-stamp.mp3",
+    "source": "https://freesound.org/s/683155/",
+    "title": "Self inking stamp",
+    "creator": "sellos-empresa",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "startSeconds": 1.33,
+    "seconds": 0.47,
+    "gainDb": -8.39,
+    "bytes": 8402
+  },
+  {
+    "file": "sfx-chime.mp3",
+    "source": "https://freesound.org/s/398496/",
+    "title": "wind chimes - single 04.wav",
+    "creator": "Anthousai",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "startSeconds": 0,
+    "seconds": 1.56,
+    "gainDb": 24.95,
+    "bytes": 19479
+  },
+  {
+    "file": "sfx-water.mp3",
+    "source": "https://freesound.org/s/683102/",
+    "title": "water drop",
+    "creator": "florianreichelt",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "startSeconds": 0.035,
+    "seconds": 0.41,
+    "gainDb": -9.83,
+    "bytes": 7566
+  },
+  {
+    "file": "sfx-page.mp3",
+    "source": "https://freesound.org/s/630019/",
+    "title": "Singular Page Turn.wav",
+    "creator": "Flem0527",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "startSeconds": 0.105,
+    "seconds": 0.64,
+    "gainDb": 4.03,
+    "bytes": 11327
+  }
+]

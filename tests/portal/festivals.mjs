@@ -59,7 +59,6 @@ try{
     await page.goto(url+'?inspect');await ready(page)
     assert.deepEqual(network,[])
     await page.getByRole('button',{name:'自由漫游',exact:true}).click()
-    await page.getByRole('button',{name:'环境'}).click()
     const panel=page.getByRole('region',{name:'小镇环境'})
     assert.equal(await panel.getByRole('checkbox',{name:'按日期自动开启'}).isChecked(),true)
     assert.deepEqual(network,[])

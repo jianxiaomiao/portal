@@ -415,11 +415,11 @@ export class Neighborhood {
       this.bubble.textContent=s.festival==='spring_fest'?'🏮':s.festival==='christmas'?'🎄':s.season==='winter'?'❄':Math.abs(w.x+21)<4?'🐟':'☕'
       canvas.parentElement?.append(this.bubble)
     } else if(target==='car'){
-      this.flashes[index]=this.clock;this.world.sound.cue('car',pan)
+      this.flashes[index]=this.clock
     } else if(target==='bird'){
       const phase=(this.elapsed-this.landedAt)%42
       this.flightStart=this.flight<0 && phase>9 && phase<23?(phase-9)/14:0
-      this.flight=this.clock;this.world.sound.cue('bird',pan)
+      this.flight=this.clock
     } else if(water) {
       const mask=ray.layers.mask
       ray.layers.enable(1)

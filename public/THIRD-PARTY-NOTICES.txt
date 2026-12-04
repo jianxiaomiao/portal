@@ -31,3 +31,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+Codeville field recordings and Foley
+
+All seven recordings below are dedicated to the public domain under CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+Excerpts were trimmed, level-matched and encoded to MP3. Ambience loops use a one-second crossfade.
+
+ambience-day.mp3 — WATRFlow-Ext_Small FLowing Creek_HvD_OwSFX_Loop by Hano_van_Dalen
+https://freesound.org/s/767320/
+ambience-rain.mp3 — gentle steady spring rain city by Garuda1982
+https://freesound.org/s/852917/
+ambience-night.mp3 — Quiet Night Atmosphere – Soft Crickets (Eagle Mountain, Utah) by Goldenboy76
+https://freesound.org/s/857163/
+sfx-stamp.mp3 — Self inking stamp by sellos-empresa
+https://freesound.org/s/683155/
+sfx-chime.mp3 — wind chimes - single 04.wav by Anthousai
+https://freesound.org/s/398496/
+sfx-water.mp3 — water drop by florianreichelt
+https://freesound.org/s/683102/
+sfx-page.mp3 — Singular Page Turn.wav by Flem0527
+https://freesound.org/s/630019/

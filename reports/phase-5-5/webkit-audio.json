@@ -1,0 +1,40 @@
+{
+  "engine": "macOS Playwright WebKit 26.6",
+  "codecs": [
+    {
+      "file": "ambience-day.mp3",
+      "seconds": 10,
+      "channels": 2
+    },
+    {
+      "file": "ambience-night.mp3",
+      "seconds": 10,
+      "channels": 2
+    },
+    {
+      "file": "ambience-rain.mp3",
+      "seconds": 10,
+      "channels": 2
+    },
+    {
+      "file": "sfx-chime.mp3",
+      "seconds": 1.5934583333333334,
+      "channels": 1
+    },
+    {
+      "file": "sfx-page.mp3",
+      "seconds": 0.6791666666666667,
+      "channels": 1
+    },
+    {
+      "file": "sfx-stamp.mp3",
+      "seconds": 0.4963125,
+      "channels": 1
+    },
+    {
+      "file": "sfx-water.mp3",
+      "seconds": 0.4440625,
+      "channels": 1
+    }
+  ]
+}

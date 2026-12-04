@@ -1,140 +1,222 @@
 import type { WorldState } from './worldState'
 
-type Cue = 'page' | 'stamp' | 'festival' | 'water' | 'bird' | 'car' | 'canopy'
+type Bed = 'day' | 'rain' | 'night'
+const effects = {
+  stamp: { file: 'sfx-stamp', level: .72 },
+  festival: { file: 'sfx-chime', level: .53 },
+  water: { file: 'sfx-water', level: .64 },
+  page: { file: 'sfx-page', level: .22 },
+} as const
+type Cue = keyof typeof effects
+type Voice = { source: AudioBufferSourceNode; gain: GainNode; pan?: StereoPannerNode }
 
-/** One graph per town. Only a trusted sound-button gesture creates or resumes it. */
 export class Soundscape {
+  private world: WorldState
   private ctx?: AudioContext
   private bus?: GainNode
-  private noise?: AudioBuffer
-  private beds: GainNode[] = []
-  private nodes = new Set<AudioNode>()
+  private air?: BiquadFilterNode
+  private buffers = new Map<string, Promise<AudioBuffer | undefined>>()
+  private loading = new AbortController()
+  private beds = new Map<Bed, Voice>()
+  private voices = new Set<Voice>()
   private unsubscribe?: () => void
-  private drip?: ReturnType<typeof setTimeout>
-  private revision = 0
+  private retire?: ReturnType<typeof setTimeout>
+  private mixVersion = 0
+  private gesture = 0
+  private lastPage = -Infinity
   private disposed = false
   enabled = false
   ducked = false
-  private world: WorldState
+
   constructor(world: WorldState) { this.world = world }
 
-  private pan(ctx: AudioContext, at: number, dest: AudioNode) {
-    const pan = ctx.createStereoPanner()
-    pan.pan.value = at
-    pan.connect(dest)
-    return pan
+  private ramp(param: AudioParam, value: number, seconds: number) {
+    const now = this.ctx!.currentTime
+    if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(now)
+    else {
+      const current = param.value
+      param.cancelScheduledValues(now)
+      param.setValueAtTime(current, now)
+    }
+    param.linearRampToValueAtTime(value, now + seconds)
   }
-  private build(ctx: AudioContext) {
+
+  private init() {
+    const ctx = this.ctx = new AudioContext()
     this.bus = ctx.createGain()
     this.bus.gain.value = 0
     this.bus.connect(ctx.destination)
-    this.nodes.add(this.bus)
-    this.noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate)
-    const samples = this.noise.getChannelData(0)
-    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
-    // River, canopy rain, winter air, wind in leaves and distant night hum.
-    let rainFilter!: BiquadFilterNode
-    for (const [i, hz] of [490, 2600, 360, 1150, 170].entries()) {
-      const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain()
-      const pan = this.pan(ctx, [-.62,.28,-.22,.64,.1][i], this.bus)
-      source.buffer = this.noise
-      source.loop = true
-      filter.type = i === 2 ? 'lowpass' : 'bandpass'
-      filter.frequency.value = hz
-      if (i === 1) rainFilter = filter
-      filter.Q.value = i === 1 ? .42 : .75
-      gain.gain.value = 0
-      source.connect(filter).connect(gain).connect(pan)
-      source.start(0, i * .41)
-      this.beds.push(gain)
-      for (const node of [pan,source,filter,gain]) this.nodes.add(node)
-    }
-    const lfo = ctx.createOscillator(), depth = ctx.createGain()
-    lfo.frequency.value = .31
-    depth.gain.value = 170
-    lfo.connect(depth).connect(rainFilter.frequency)
-    lfo.start()
-    this.nodes.add(lfo); this.nodes.add(depth)
-    this.unsubscribe = this.world.subscribe((state, old) => {
-      this.mix()
-      if (state.festival !== 'none' && state.festival !== old.festival) this.cue('festival')
+    this.air = ctx.createBiquadFilter()
+    this.air.type = 'lowpass'
+    this.air.Q.value = .55
+    this.air.connect(this.bus)
+    this.unsubscribe = this.world.subscribe((state, previous) => {
+      if (!this.enabled) return
+      if (state.weather !== previous.weather || state.season !== previous.season || state.timeOfDay !== previous.timeOfDay) void this.mix()
+      if (state.festival !== 'none' && state.festival !== previous.festival) void this.cue('festival')
     })
-    this.mix()
+    return ctx
   }
-  private canopy = () => {
-    clearTimeout(this.drip)
-    if (!this.enabled || this.ducked || this.world.state.weather!=='rain') return
-    this.drip=setTimeout(()=>{
-      this.cue('canopy',Math.random()*1.3-.65)
-      this.canopy()
-    },210+Math.random()*540)
+
+  private sample(file: string) {
+    const cached = this.buffers.get(file)
+    if (cached) return cached
+    const ctx = this.ctx!
+    const signal = this.loading.signal
+    const request = (async () => {
+      try {
+        const response = await fetch(import.meta.env.BASE_URL + 'audio/' + file + '.mp3', { signal })
+        if (!response.ok) throw Error('sample unavailable')
+        const bytes = await response.arrayBuffer()
+        if (signal.aborted) return
+        const decoded = await ctx.decodeAudioData(bytes)
+        if (signal.aborted) return
+        if (file.startsWith('ambience-')) {
+          // The splice is baked into the MP3. Taper the decoded edge to remove
+          // sub-frame codec ringing where Web Audio wraps its loop cursor.
+          const end = Math.min(decoded.length, Math.round(10 * decoded.sampleRate))
+          const edge = Math.min(Math.round(.0025 * decoded.sampleRate), end >> 1)
+          for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
+            const pcm = decoded.getChannelData(ch)
+            for (let i = 0; i < edge; i++) {
+              const gain = i / edge
+              pcm[i] *= gain
+              pcm[end - 1 - i] *= gain
+            }
+          }
+        }
+        return decoded
+      } catch {
+        this.buffers.delete(file)
+      }
+    })()
+    this.buffers.set(file, request)
+    return request
   }
-  private ramp(param: AudioParam, to: number, seconds: number) {
-    const now = this.ctx!.currentTime
-    if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(now)
-    else { const value = param.value; param.cancelScheduledValues(now); param.setValueAtTime(value, now) }
-    param.linearRampToValueAtTime(to, now + seconds)
+
+  private voice(buffer: AudioBuffer, target: AudioNode, level: number, pan?: number): Voice {
+    const ctx = this.ctx!, source = ctx.createBufferSource(), gain = ctx.createGain()
+    source.buffer = buffer
+    gain.gain.value = level
+    source.connect(gain)
+    const voice: Voice = { source, gain }
+    if (pan !== undefined) {
+      voice.pan = ctx.createStereoPanner()
+      voice.pan.pan.value = Math.max(-1, Math.min(1, pan))
+      gain.connect(voice.pan).connect(target)
+    } else gain.connect(target)
+    this.voices.add(voice)
+    source.onended = () => this.release(voice)
+    return voice
   }
-  private mix() {
-    const s = this.world.state, rain=s.weather==='rain', cold=s.weather==='snow'||s.season==='winter'
-    const levels = [rain || cold ? .011 : .038, rain ? .095 : 0, cold ? .057 : 0,
-      s.weather==='wind' ? .083 : .009, s.timeOfDay==='night' ? .047 : 0]
-    this.canopy()
-    this.beds.forEach((g,i) => this.ramp(g.gain,levels[i],1.5))
+
+  private release(voice: Voice) {
+    if (!this.voices.delete(voice)) return
+    voice.source.onended = null
+    voice.source.stop()
+    voice.source.disconnect()
+    voice.gain.disconnect()
+    voice.pan?.disconnect()
   }
-  private volume() { this.canopy(); if (this.bus) this.ramp(this.bus.gain,this.enabled && !this.ducked ? .67 : 0,.28) }
+
+  private async mix() {
+    const version = ++this.mixVersion
+    const { weather, season, timeOfDay } = this.world.state
+    const night = timeOfDay === 'night' ? 1 : timeOfDay === 'dusk' ? .48 : 0
+    const rain = weather === 'rain'
+    const levels: Record<Bed, number> = {
+      day: rain ? 0 : .78 * (1 - night),
+      night: rain ? 0 : .67 * night,
+      rain: rain ? .83 : 0,
+    }
+    const cutoff = season === 'winter' || weather === 'snow' ? 2700 : weather === 'wind' ? 4400 : 10500 - night * 4900
+    this.ramp(this.air!.frequency, cutoff, 1.5)
+    const desired = (Object.keys(levels) as Bed[]).filter(id => levels[id] > 0)
+    const samples = await Promise.all(desired.map(id => this.sample('ambience-' + id)))
+    if (version !== this.mixVersion || !this.enabled || this.disposed || !samples.some(Boolean)) return
+    clearTimeout(this.retire)
+    desired.forEach((id, i) => {
+      if (this.beds.has(id) || !samples[i]) return
+      const voice = this.voice(samples[i]!, this.air!, 0)
+      voice.source.loop = true
+      // The files carry gapless LAME metadata and exactly ten seconds of loop material.
+      voice.source.loopEnd = Math.min(10, samples[i]!.duration)
+      voice.source.start()
+      this.beds.set(id, voice)
+    })
+    for (const [id, voice] of this.beds) this.ramp(voice.gain.gain, levels[id], 1.5)
+    this.retire = setTimeout(() => {
+      for (const [id, voice] of this.beds) {
+        if (levels[id] > 0) continue
+        this.release(voice)
+        this.beds.delete(id)
+      }
+    }, 1550)
+  }
+
   async toggle() {
     if (this.disposed) return false
-    const rev = ++this.revision
-    if (this.enabled) { this.enabled = false; this.volume(); return false }
-    try {
-      if (!this.ctx) { this.ctx = new AudioContext(); this.build(this.ctx) }
-      await this.ctx.resume()
-      if (this.disposed || rev !== this.revision) return this.enabled
-      this.enabled = this.ctx.state === 'running'
+    const gesture = ++this.gesture
+    if (this.enabled) {
+      this.enabled = false
+      this.mixVersion++
       this.volume()
+      return false
+    }
+    try {
+      const ctx = this.ctx ?? this.init()
+      await ctx.resume()
+      if (gesture !== this.gesture || this.disposed) return this.enabled
+      this.enabled = ctx.state === 'running'
+      if (this.enabled) {
+        this.volume()
+        void this.mix()
+      }
     } catch { this.enabled = false }
     return this.enabled
   }
-  duck(value: boolean) { this.ducked=value; this.volume() }
-  cue(kind: Cue, x = 0) {
-    const c = this.ctx
-    if (!c || !this.bus || !this.enabled || this.ducked || c.state !== 'running') return
-    const play = (hz: number, end: number, duration: number, peak: number, delay=0, rustle=false) => {
-      const t=c.currentTime+delay, gain=c.createGain(), filter=c.createBiquadFilter()
-      const source=rustle ? c.createBufferSource() : c.createOscillator()
-      if (source instanceof OscillatorNode) {
-        source.type=kind==='stamp'||kind==='car'?'triangle':'sine'
-        source.frequency.setValueAtTime(hz,t); source.frequency.exponentialRampToValueAtTime(end,t+duration)
-      } else source.buffer=this.noise!
-      filter.type=rustle?'bandpass':'lowpass'; filter.frequency.value=rustle?hz:3400
-      const pan=this.pan(c,Math.max(-1,Math.min(1,x)),this.bus!)
-      gain.gain.setValueAtTime(.00001,t); gain.gain.exponentialRampToValueAtTime(peak,t+.008)
-      gain.gain.exponentialRampToValueAtTime(.00001,t+duration)
-      source.connect(filter).connect(gain).connect(pan)
-      const voice=[source,filter,gain,pan]
-      for (const node of voice) this.nodes.add(node)
-      source.onended=()=>{for(const node of voice){node.disconnect();this.nodes.delete(node)}}
-      source.start(t); source.stop(t+duration+.015)
-    }
-    if(kind==='festival'){play(784,784,.72,.065);play(1175,1175,.75,.029,.09);play(1568,1568,.56,.013,.16)}
-    if(kind==='stamp'){play(285,106,.074,.19);play(1650,900,.042,.10,0,true)}
-    if(kind==='canopy')play(440+Math.random()*210,170,.045,.027)
-    if(kind==='page')play(1550,600,.14,.05,0,true)
-    if(kind==='water'){play(630,218,.16,.082);play(1100,540,.17,.032,.062,true)}
-    if(kind==='bird'){play(1940,2530,.084,.034);play(2280,1710,.09,.024,.106)}
-    if(kind==='car'){play(349,344,.125,.058);play(440,434,.119,.023)}
+
+  private volume() {
+    if (this.bus) this.ramp(this.bus.gain, this.enabled && !this.ducked ? .67 : 0, .28)
   }
-  dispose() {
-    this.disposed = true; this.enabled=false; this.revision++
-    clearTimeout(this.drip)
-    this.unsubscribe?.()
-    for (const node of this.nodes) {
-      if (node instanceof AudioScheduledSourceNode) { node.onended=null; try {node.stop()} catch {} }
-      node.disconnect()
+  duck(value: boolean) {
+    if (value !== this.ducked) this.gesture++
+    this.ducked = value
+    this.volume()
+  }
+
+  async cue(kind: Cue, pan = 0) {
+    if (!this.enabled || this.ducked || this.ctx?.state !== 'running') return
+    const started = performance.now(), gesture = this.gesture
+    if (kind === 'page') {
+      if (started - this.lastPage < 160) return
+      this.lastPage = started
     }
-    this.nodes.clear(); this.beds=[]; this.noise=undefined; this.bus=undefined
-    if(this.ctx) void this.ctx.close().catch(()=>{})
-    this.ctx=undefined
+    const { file, level } = effects[kind]
+    const buffer = await this.sample(file)
+    if (!buffer || gesture !== this.gesture || !this.enabled || this.ducked || performance.now() - started > 1400) return
+    const voice = this.voice(buffer, this.bus!, level, kind === 'water' ? pan : undefined)
+    if (kind === 'festival') voice.source.playbackRate.value = .97 + Math.random() * .06
+    voice.source.start()
+  }
+
+  dispose() {
+    this.disposed = true
+    this.enabled = false
+    this.gesture++
+    this.mixVersion++
+    clearTimeout(this.retire)
+    this.unsubscribe?.()
+    this.unsubscribe = undefined
+    this.loading.abort()
+    for (const voice of this.voices) this.release(voice)
+    this.beds.clear()
+    this.buffers.clear()
+    this.air?.disconnect()
+    this.bus?.disconnect()
+    if (this.ctx) void this.ctx.close().catch(() => {})
+    this.air = undefined
+    this.bus = undefined
+    this.ctx = undefined
   }
 }

@@ -149,14 +149,9 @@ let snapTimer: ReturnType<typeof setTimeout> | undefined
 const journalTarget = ref('')
 const pickedPlace = ref<Place | null>(null)
 const roamHint = ref(false)
-const showSeasons = ref(false)
 provide('postal-stamp', () => townOwner?.world?.sound.cue('stamp'))
-watch(indexOpen, () => townOwner?.world?.sound.cue('page'))
+watch([indexOpen, trialId], ([index, trial]) => { if (index || trial) townOwner?.world?.sound.cue('page') })
 watch([isBookOverlayVisible, hidden], ([book, invisible]) => townOwner?.world?.sound.duck(book || invisible))
-function seasonsShortcut() {
-  if (!freeRoam.value) toggleRoam()
-  showSeasons.value = true
-}
 let hintTimer: ReturnType<typeof setTimeout> | undefined
 
 function nearestStop(p: number) {
@@ -178,7 +173,6 @@ function syncHud(p: number) {
 function toggleRoam() {
   clearTimeout(hintTimer)
   cancelTour()
-  showSeasons.value = false
   freeRoam.value = !freeRoam.value
   pickedPlace.value = null
   roamHint.value = freeRoam.value
@@ -594,27 +588,28 @@ onBeforeUnmount(() => {
           <span>CODEVILLE</span>
         </button>
 
-        <nav class="ot-nav-links" aria-label="主导航">
-          <button
-            type="button"
-            class="ot-nav-btn accent"
-            :aria-pressed="freeRoam"
-            @click="toggleRoam" :disabled="!townReady"
-          >
-            {{ freeRoam ? '退出漫游' : '自由漫游' }}
-          </button>
-          <button v-if="!freeRoam" type="button" class="ot-nav-btn seasons-shortcut" title="四季、天气与节日" aria-label="预览四季、天气与节日" :disabled="!townReady" @click="seasonsShortcut">四季 · 节日</button>
-          <SoundSwitch class="ot-nav-btn" :sound="townOwner?.world?.sound" :disabled="!townReady" />
-          <button type="button" class="ot-nav-btn ot-index-btn" @click="openTrial()">索引 ≡</button>
-          <a
-            class="ot-nav-link"
-            :href="SITE_PROFILE.githubProfile"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub ↗
-          </a>
-        </nav>
+        <div class="ot-nav-tools">
+          <nav class="ot-nav-links" aria-label="主导航">
+            <button
+              type="button"
+              class="ot-nav-btn accent"
+              :aria-pressed="freeRoam"
+              @click="toggleRoam" :disabled="!townReady"
+            >
+              {{ freeRoam ? '退出漫游' : '自由漫游' }}
+            </button>
+            <button type="button" class="ot-nav-btn ot-index-btn" @click="openTrial()">索引 ≡</button>
+            <a
+              class="ot-nav-link"
+              :href="SITE_PROFILE.githubProfile"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub ↗
+            </a>
+          </nav>
+          <SoundSwitch class="ot-sound" :sound="townOwner?.world?.sound" :disabled="!townReady" />
+        </div>
       </header>
 
       <!-- Unified Frameless Monumental Typography (Pier Gorelli line-clip + Möbius char stagger) -->
@@ -636,7 +631,7 @@ onBeforeUnmount(() => {
               </h1>
             </div>
 
-            <p v-if="activeStop.id === 'home'" class="ot-subtitle">一座用代码与纸艺搭起的微缩小镇 · 简小淼的作品工坊</p>
+            <p v-if="activeStop.id === 'home'" class="ot-subtitle">代码与纸艺搭起的微缩小镇</p>
             <div v-if="activeStop.projectId || activeStop.id === 'ST-inside'" class="ot-inline-actions">
               <template v-if="activeStop.projectId">
                 <button
@@ -706,7 +701,7 @@ onBeforeUnmount(() => {
         {{ activeStopIndex + 1 }} / {{ STOPS.length }} · 向下探索 <span aria-hidden="true">↓</span>
       </button>
       <small v-else-if="openingFinished && !freeRoam && !trialOpen && !isBookOverlayVisible" class="ot-explore-cue">6 / 6</small>
-      <EnvironmentPanel v-if="freeRoam && !trialOpen && !isBookOverlayVisible && townOwner?.world" :key="String(showSeasons)" :initially-open="showSeasons" :world="townOwner.world" />
+      <EnvironmentPanel v-if="freeRoam && !trialOpen && !isBookOverlayVisible && townOwner?.world" remember-roam :world="townOwner.world" />
       <Transition name="roam-note">
         <div v-if="freeRoam && (roamHint || pickedPlace)" class="ot-roam-note" role="status">
           <template v-if="pickedPlace">
@@ -1335,9 +1330,29 @@ onBeforeUnmount(() => {
 </style>
 
 <style scoped>
-.ot-subtitle { margin:8px 0 0; width:fit-content; padding:4px 8px; border-radius:3px; background:#f4efdfec; color:#34443b; font:500 clamp(11px,1vw,14px)/1.45 system-ui,sans-serif; letter-spacing:.025em; }
-.ot-nav-links .sound-switch { display:grid; place-items:center; min-width:23px; height:26px; }
-@media(max-width:780px){.ot-nav-links{gap:11px;padding:5px 11px}.ot-subtitle{white-space:nowrap;font-size:clamp(9px,2.75vw,12px)}}
+.ot-subtitle {
+  margin: 8px 0 0;
+  color: #39413f;
+  font: 500 clamp(11px, .88vw, 13px)/1.5 system-ui, sans-serif;
+  letter-spacing: .12em;
+}
+.ot-nav-tools { display:flex; align-items:center; gap:8px; }
+.ot-sound {
+  display:grid; place-items:center; pointer-events:auto; cursor:pointer;
+  width:36px; height:36px; padding:0; border-radius:50%;
+  border:1px solid #6f726541; color:#303b38; background:#f4f2ec88;
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+}
+.ot-sound:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+.is-dark .ot-sound, .ot-sticky:has(.app[data-theme="night"]) .ot-sound {
+  color:#f1e6cf; background:#152b37b3; border-color:#e2d2b447;
+}
+.trial-active .ot-sound, .drafting .ot-sound { visibility:hidden; }
+@media(max-width:780px) {
+  .ot-nav-tools {gap:7px}
+  .ot-nav-links {gap:15px;padding:7px 13px}
+  .ot-sound {width:32px;height:32px}
+}
 </style>
 <style>
 html:has(.ed-page[data-route="/"] .ot-track) { scrollbar-width:none; }
