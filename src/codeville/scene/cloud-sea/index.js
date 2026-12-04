@@ -42,7 +42,7 @@ export class CloudSea {
       this.opaque.texture.type = T.HalfFloatType
       this.mist.texture.type = T.HalfFloatType
     }
-    this.targetNight = Number(theme === 'night')
+    this.targetNight = (theme === 'dusk' ? .45 : Number(theme === 'night'))
     this.state = { night:this.targetNight, clock:0, sunlight:sun.clone().normalize(), forms:prepared ? prepared.forms.map(restoreForm) : createForms() }
     this.sea = environment(this.state, prepared?.relief)
     this.state.seaUniforms = this.sea.uniforms
@@ -88,7 +88,7 @@ export class CloudSea {
       return mesh
     })
   }
-  setTheme(theme) { this.targetNight = Number(theme === 'night') }
+  setTheme(theme) { this.targetNight = (theme === 'dusk' ? .45 : Number(theme === 'night')) }
   warmPrograms(renderer, scene, camera) {
     const previous = renderer.getRenderTarget()
     try {

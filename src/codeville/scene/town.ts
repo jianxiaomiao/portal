@@ -1,3 +1,6 @@
+import { ResourceLayers } from './resourceLayers'
+import { festivalLoader } from './festivals'
+import type { WorldState } from '../worldState'
 import type { ModelFormat } from './model'
 import { SupportChat } from '../support-chat/director'
 import type { Scenario as ChatScenario } from '../support-chat/story'
@@ -9,7 +12,7 @@ import { MotionDirector } from './motion/director'
 import { prepareWaterway } from './waterway'
 import { CloudSea } from './cloud-sea/index.js'
 import { prepareHomeClouds } from './cloud-sea/prepare-home'
-import { Neighborhood } from './neighborhood'
+import type { Neighborhood } from './neighborhood'
 import { Atmosphere, type Theme } from './atmosphere'
 import {
   Scene,
@@ -110,7 +113,8 @@ export class Town {
   selected: Place | null = null
   quality: Quality = 'high'
   private picker?: Picking
-  private stop = new AbortController()
+  private layers = new ResourceLayers()
+  private unsubscribe: () => void
   private pausedAt: number | null = null
   private resizePending = false
   private frame = 0
@@ -209,6 +213,7 @@ export class Town {
   constructor(
     readonly canvas: HTMLCanvasElement,
     private events: Events,
+    private world: WorldState,
   ) {
     this.renderer = new WebGLRenderer({
       canvas,
@@ -223,7 +228,11 @@ export class Town {
     this.scene.background = new Color('#f1efe6')
     this.scene.add(this.sky)
     this.atmosphere = new Atmosphere(this.scene,this.sky,this.sun,this.renderer)
-    this.atmosphere.apply('day')
+    this.atmosphere.apply(world.state.timeOfDay)
+    this.unsubscribe = world.subscribe((state, previous) => {
+      if (state.timeOfDay !== previous.timeOfDay) this.setTheme(state.timeOfDay)
+      if (state.festival !== previous.festival) this.syncFestival()
+    })
     this.sun.position.set(-18, 30, 20)
     this.sun.castShadow = false
     this.scene.add(this.sun, this.sun.target)
@@ -240,7 +249,7 @@ export class Town {
         e.preventDefault()
         if (!this.closed) this.events.lost()
       },
-      { signal: this.stop.signal },
+      { signal: this.layers.signal },
     )
     this.resizeToCanvas()
   }
@@ -270,11 +279,31 @@ export class Town {
   }
   private syncNeighborhood() {
     const enabled = this.shadow.enabled && !this.shedScenery
-    if (!this.neighborhood && enabled && this.rig) {
-      this.neighborhood = new Neighborhood()
-      this.scene.add(this.neighborhood.group)
-    }
-    if (this.neighborhood) this.neighborhood.group.visible = enabled && !this.chapter && !this.selected
+    if (!this.ready) return
+    if (enabled) {
+      void this.layers.select('living', 'neighborhood', async signal => {
+        const { Neighborhood } = await import('./neighborhood')
+        signal.throwIfAborted()
+        const neighborhood = new Neighborhood()
+        return {
+          attach: () => {
+            this.neighborhood = neighborhood
+            neighborhood.group.visible = !this.chapter && !this.selected
+            this.scene.add(neighborhood.group)
+          },
+          dispose: () => {
+            neighborhood.dispose()
+            if (this.neighborhood === neighborhood) this.neighborhood = undefined
+          },
+        }
+      }).catch(error => console.warn('街区动态层加载失败', error))
+    } else void this.layers.select('living')
+  }
+  private syncFestival() {
+    const id = this.world.state.festival
+    const load = festivalLoader(id, this.scene, this.world)
+    void this.layers.select('overlay', load ? id : undefined, load)
+      .catch(error => console.warn('节日扩展包加载失败', error))
   }
   setTheme(theme: Theme) {
     this.clouds?.setTheme(theme)
@@ -289,12 +318,12 @@ export class Town {
     this.events.status()
   }
   async load(model: ModelFormat, behindOpening = false) {
-    const cloudData = behindOpening ? prepareHomeClouds(this.stop.signal) : undefined
-    const data = await loadTown(model, this.stop.signal, this.events.progress, this.events.stage)
-    if (this.closed) {
-      disposeModel(data.scene)
-      return
-    }
+    const cloudData = behindOpening ? prepareHomeClouds(this.layers.signal) : undefined
+    const data = await this.layers.loadBase(async signal => {
+      const modelData = await loadTown(model, signal, this.events.progress, this.events.stage)
+      return { ...modelData, dispose: () => disposeModel(modelData.scene) }
+    })
+    if (this.closed) return
     this.events.stage('正在准备首帧')
     this.registry = data.registry
     this.layout = data.layout
@@ -409,6 +438,9 @@ export class Town {
       () => !!this.rig?.moving && !this.rig.entering,
     )
     this.ready = true
+    this.layers.firstFrameRendered()
+    this.syncNeighborhood()
+    this.syncFestival()
     this.stats.timing.readyMs = performance.now()
     this.last = performance.now()
     if (this.pausedAt === null) this.frame = requestAnimationFrame(this.draw)
@@ -621,14 +653,13 @@ export class Town {
     if (this.closed) return
     this.closed = true
     cancelAnimationFrame(this.frame)
-    this.stop.abort()
+    this.unsubscribe()
     this.resize.disconnect()
     this.picker?.dispose()
     this.rig?.dispose()
     this.stats.dispose()
     this.endJourney()
     this.clouds?.dispose()
-    this.neighborhood?.dispose()
     this.frameTrial(false)
     this.trialLight.dispose()
     this.motion?.dispose()
@@ -643,7 +674,7 @@ export class Town {
       }
       this.unseenBookMesh = undefined
     }
-    if (this.registry) disposeModel(this.registry.model)
+    this.layers.dispose()
     this.floor.geometry.dispose()
     this.shadow.dispose()
     this.env?.dispose()

@@ -154,11 +154,12 @@ function nearestStop(p: number) {
     Math.abs(p - stop.targetP) < Math.abs(p - STOPS[best].targetP) ? i : best, 0)
 }
 function syncHud(p: number) {
+  if (!townReady.value) return
   const index = requestedStop ?? nearestStop(p)
   settled.value = Math.abs(p - STOPS[index].targetP) < .0005 && Math.abs(progress.value - STOPS[index].targetP) < .001
   if (Math.abs(p - STOPS[index].targetP) > .012) return
   activeStopIndex.value = index
-  if (settled.value && pendingTrial.value && trials[pendingTrial.value].stop === STOPS[index].id) {
+  if (settled.value && pendingTrial.value && trialScene()?.framed && trials[pendingTrial.value].stop === STOPS[index].id) {
     trialId.value = pendingTrial.value
     pendingTrial.value = undefined
   }
@@ -241,8 +242,13 @@ async function loadBook() {
   }
 }
 
+let bookTrigger: HTMLElement | null = null
+const bookBack = ref<HTMLButtonElement>()
 async function enterBookPortal() {
   if (bookPortal.value !== 'closed') return
+  const trigger = document.activeElement
+  bookTrigger = trigger instanceof HTMLElement ? trigger : null
+  bookTrigger?.blur()
   cancelTour()
   freeRoam.value = false
   bookPortal.value = 'diving'
@@ -255,10 +261,14 @@ async function enterBookPortal() {
   if (!bookReady.value) {
     townOwner?.setDiveBook(false)
     bookPortal.value = 'closed'
+    await nextTick()
+    bookTrigger?.focus({ preventScroll: true })
     return
   }
   // 2. Hand off WebGL cleanly & open the book automatically into Chapter 1
   bookPortal.value = 'open'
+  await nextTick()
+  bookBack.value?.focus({ preventScroll: true })
   syncPlayback()
   if (bookCtrl) {
     await bookCtrl.setTargetState('cover')
@@ -271,6 +281,7 @@ async function enterBookPortal() {
 
 async function exitBookPortal() {
   if (bookPortal.value !== 'open') return
+  bookBack.value?.blur()
   bookPortal.value = 'exiting'
   try {
     if (bookCtrl) {
@@ -282,6 +293,8 @@ async function exitBookPortal() {
   await new Promise((r) => setTimeout(r, 240))
   townOwner?.setDiveBook(false)
   bookPortal.value = 'closed'
+  await nextTick()
+  bookTrigger?.focus({ preventScroll: true })
   syncPlayback()
 }
 
@@ -308,7 +321,7 @@ function readScrollProgress() {
   const raw = Math.min(1, Math.max(0, -rect.top / maxScroll))
   if (raw !== progress.value && !trialOpen.value && !freeRoam.value && !isBookOverlayVisible.value) {
     progress.value = raw
-    if (!townReady.value) activeStopIndex.value = nearestStop(raw)
+    if (townLoad.value === null) activeStopIndex.value = nearestStop(raw)
     if (requestedStop === null && openingFinished.value && Math.abs(raw - STOPS[activeStopIndex.value].targetP) > .0005) {
       gestureStart ??= activeStopIndex.value
       clearTimeout(snapTimer)
@@ -322,7 +335,7 @@ function readScrollProgress() {
     }
   }
   // Silently preload the 5-chapter pop-up book once user passes NewCrisp
-  if (raw >= 0.45 && !bookCtrl && !bookMounting) {
+  if (townReady.value && raw >= 0.45 && !bookCtrl && !bookMounting) {
     void ensureBookMounted()
   }
 }
@@ -364,7 +377,7 @@ function scrollToStop(stop: StageStop) {
   settled.value = Math.abs(progress.value - stop.targetP) < .0005 && settled.value
   requestedStop = STOPS.indexOf(stop)
   progress.value = stop.targetP
-  if (!townReady.value) activeStopIndex.value = requestedStop
+  if (townLoad.value === null) activeStopIndex.value = requestedStop
   const top = track.getBoundingClientRect().top + window.scrollY
     + Math.max(1, track.offsetHeight - window.innerHeight) * stop.targetP
   window.scrollTo({ top, behavior: 'instant' })
@@ -396,7 +409,8 @@ function openTrial(projectId?: ProjectId) {
     return
   }
   const destination = STOPS.find(stop => stop.id === trials[projectId].stop)!
-  if (townReady.value && (activeStop.value !== destination || !settled.value)) {
+  const alreadyFramed = townReady.value && activeStop.value === destination && settled.value && trialScene()?.framed
+  if (townLoad.value !== null && !alreadyFramed) {
     trialId.value = undefined
     pendingTrial.value = projectId
   } else trialId.value = projectId
@@ -431,8 +445,8 @@ function openArchive(section: 'blog' | 'lab') {
 }
 const wheelCooling = useArtifactScroll(trialOpen, closeTrial)
 
-watch(townReady, (ready) => {
-  if (!ready && pendingTrial.value) {
+watch(townLoad, (load) => {
+  if (load === null && pendingTrial.value) {
     trialId.value = pendingTrial.value
     pendingTrial.value = undefined
   }
@@ -469,7 +483,7 @@ async function startTown() {
       false,
       (p) => {
         townLoad.value = p
-        if (p?.percent === 100 && (trialId.value || archive.value)) trialScene()?.frameTrial(true)
+        if (p?.percent === 100 && (pendingTrial.value || trialId.value || archive.value)) trialScene()?.frameTrial(true)
         emit('loadProgress', p)
       },
       'home',
@@ -542,7 +556,8 @@ onBeforeUnmount(() => {
     <div class="ot-sticky" :class="{ 'is-dark': isDarkHud, 'trial-active': trialOpen }">
       <!-- Full-Bleed Codeville 3D Town -->
       <div
-        class="ot-layer ot-town-layer" :inert="trialOpen"
+        class="ot-layer ot-town-layer" :inert="trialOpen || isBookOverlayVisible"
+        :aria-hidden="isBookOverlayVisible || undefined"
         :class="{ 'is-diving': bookPortal === 'diving' || bookPortal === 'open' }"
       >
         <div ref="townSlotRef" class="ot-town-slot" :class="{ 'is-roaming': freeRoam }">
@@ -560,7 +575,7 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Minimal Frameless Top Bar (Slimmed down: Diegetic UI lives inside the 3D Studio) -->
-      <header :inert="trialOpen" class="ot-nav" :class="{ 'is-hidden': isBookOverlayVisible }">
+      <header :inert="trialOpen || isBookOverlayVisible" class="ot-nav" :class="{ 'is-hidden': isBookOverlayVisible }">
         <button type="button" class="ot-brand" @click="scrollToStop(STOPS[0])">
           <strong>JXM</strong>
           <i aria-hidden="true" />
@@ -647,7 +662,7 @@ onBeforeUnmount(() => {
         :traveling="Boolean(pendingTrial)"
         :archive="archive" :target-slug="journalTarget" :show-sections="showSections" :id="overlayId" :open="Boolean(trialId)" :index="indexOpen" :scene="trialScene"
         :settled="townReady ? settled && (!trialId || activeStop.id === trials[trialId].stop) : Boolean(trialId)"
-        :fallback="!townReady" @index="openTrial()" @open="openTrial" @close="closeTrial" @journal="openJournal" @lab="openArchive('lab')" />
+        :fallback="townLoad === null" @index="openTrial()" @open="openTrial" @close="closeTrial" @journal="openJournal" @lab="openArchive('lab')" />
 
       <!-- Minimal Right 1px Progress Rail -->
       <nav
@@ -701,7 +716,7 @@ onBeforeUnmount(() => {
         <button
           v-if="isBookOpen"
           type="button"
-          class="ot-book-back"
+          ref="bookBack" class="ot-book-back"
           @click="exitBookPortal"
         >
           ← 合书返回工作室
@@ -1224,30 +1239,36 @@ onBeforeUnmount(() => {
   color: #10212b;
 }
 
-/* Local backing follows the bounds of each label, leaving the town centre clear. */
-.ot-track:not([data-stop="home"]) { --veil: 247 241 225; }
-.ot-track:not([data-stop="home"]) .is-dark { --veil: 17 32 37; }
-.ot-track:not([data-stop="home"]) :is(.ot-brand, .ot-type-block, .ot-rail-dot.active) {
-  position: relative;
-  isolation: isolate;
-}
-.ot-track:not([data-stop="home"]) :is(.ot-brand, .ot-type-block, .ot-rail-dot.active)::before {
-  content: "";
+/* A paper-coloured bottom edge keeps the typography legible over both cloud and pavement. */
+.ot-track:not([data-stop="home"]) .ot-type-stage::before {
+  content: '';
   position: absolute;
-  z-index: -1;
   pointer-events: none;
-  inset: -22px -50%;
-  background: radial-gradient(ellipse closest-side, rgb(var(--veil) / .93) 15%, rgb(var(--veil) / .68) 40%, rgb(var(--veil) / .19) 58%, transparent 72%);
+  z-index: -1;
+  inset: -80px -120px -40px -46px;
+  background: linear-gradient(to top, #f6f1e6 3%, #f6f1e6ed 44%, #f6f1e6d9 66%, transparent);
+  mask-image: linear-gradient(to right, black 64%, transparent);
 }
-.ot-track:not([data-stop="home"]) .ot-type-block::before {
-  inset: -65% -60%;
-  background: radial-gradient(ellipse closest-side, rgb(var(--veil) / .96) 22%, rgb(var(--veil) / .78) 44%, rgb(var(--veil) / .21) 60%, transparent 72%);
+.ot-track[data-stop="ST"] .ot-type-stage::before {
+  background: linear-gradient(to top, #182b32ed, #182b32d9 60%, transparent);
 }
-.ot-track:not([data-stop="home"]) .ot-kicker { color:#9c381e; }
-.ot-track:not([data-stop="home"]) .is-dark .ot-kicker { color:#f2cf91; }
+.ot-track:not([data-stop="home"]) .ot-type-stage { isolation:isolate; }
 .ot-track:not([data-stop="home"]) .ot-type-block { width:fit-content; max-width:100%; }
+.ot-track:not([data-stop="home"]) .ot-kicker { color:#86371e; text-shadow:none; }
+.ot-track[data-stop="ST"] .ot-kicker { color:#f2cf91; }
+.ot-track[data-stop="ST-inside"] :is(.ot-title, .ot-inline-link, .ot-inline-sep) { color:#252923; text-shadow:none; }
+.ot-track[data-stop="ST-inside"] .ot-inline-link.primary { color:#883b24; }
+.ot-track:not([data-stop="home"]) .ot-brand,
+.ot-track:not([data-stop="home"]) .ot-explore-cue {
+  color:#373a32;
+  background:#f6f1e6f2;
+  border:1px solid #6d634b45;
+  border-radius:999px;
+  padding-inline:10px;
+  text-shadow:none;
+}
 .ot-track:not([data-stop="home"]) .ot-rail-dot.active { color:#8e391f; }
-.ot-track:not([data-stop="home"]) .ot-rail.is-dark .ot-rail-dot.active { color:#f5d8a0; }
+.ot-track[data-stop="ST"] .ot-rail-dot.active { color:#f5d8a0; }
 .ot-town-slot:not(.is-roaming) :deep(canvas[data-map]) { touch-action:pan-y!important; }
 .ot-sticky.is-dark .ot-explore-cue { color:#fff1d4; background:#152b34ce; border-radius:14px; padding-inline:9px; }
 .ot-roam-note { position:absolute; z-index:15; bottom:30px; left:50%; transform:translateX(-50%);
@@ -1270,7 +1291,7 @@ onBeforeUnmount(() => {
     left: 16px;
     right: 16px;
   }
-  .ot-brand span {
+  .ot-brand :is(span, i) {
     display: none;
   }
   .ot-type-stage {
@@ -1278,6 +1299,8 @@ onBeforeUnmount(() => {
     bottom: 22px;
     right: 44px;
   }
+  .ot-inline-actions { column-gap:8px; row-gap:6px; }
+  .ot-track:not([data-stop="home"]) .ot-type-stage::before { mask-image:none; }
   .ot-rail-label {
     display: none;
   }

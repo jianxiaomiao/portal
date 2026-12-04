@@ -45,3 +45,6 @@
 @media(max-width:650px){.unseen-book-root .folio{top:12%}.unseen-book-root header{top:2.8%}.unseen-book-root footer{display:block;bottom:3%}.unseen-book-root nav{margin-top:13px;justify-content:flex-end}.unseen-book-root .brand{font-size:12px}.unseen-book-root .folio div{font-size:10px}.unseen-book-root .narrative p{font-size:16px}.unseen-book-root .tools button{width:32px;height:32px}}
 
 .unseen-book-root .book-next:not(:disabled){background:#f5db9d;color:#162e35;border-color:#ffeaba;box-shadow:0 2px 10px #102a3560;font-weight:650}
+
+/* Text equivalents for the five marks printed in the WebGL right-page margin. */
+.unseen-book-root .book-register-labels{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

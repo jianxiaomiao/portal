@@ -221,6 +221,7 @@ export class CameraRig {
   private curveAspect = 0
   trialOpen = false
   private trialShift = 0
+  get trialFramed() { return this.trialOpen && this.trialShift >= .96 && !this.returnPose }
   private leftRail = false
   private returnPose?: { eye: Vector3; target: Vector3; top: number; time: number }
   private scrollTarget: number | null = null

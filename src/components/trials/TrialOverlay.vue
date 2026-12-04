@@ -82,7 +82,9 @@ function position() {
     endY = box.top - rect.top + (narrow ? 0 : Math.min(134, box.height * 0.34))
   } else if (tag.value) {
     const width = tag.value.offsetWidth
-    endX = Math.max(14, Math.min(rect.width - width - 14, x + 48))
+    // Reserve the mobile rail's 18px inset, 32px active button and a 12px gutter.
+    const safeRight = narrow ? 62 : 14
+    endX = Math.max(14, Math.min(rect.width - width - safeRight, x + 48))
     endY = Math.max(72, Math.min(rect.height - 94, y - 54))
     const left = endX + 'px',
       top = endY + 'px'

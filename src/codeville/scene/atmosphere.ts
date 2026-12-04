@@ -1,6 +1,7 @@
 import { Color, type HemisphereLight, type DirectionalLight, type Scene, type MeshStandardMaterial, type WebGLRenderer } from 'three'
 import type { Registry } from './model'
-export type Theme = 'day' | 'night'
+import type { WorldSnapshot } from '../worldState'
+export type Theme = WorldSnapshot['timeOfDay']
 
 // These uniforms belong to one loaded town. Both themes share the compiled programs.
 export class Atmosphere {
@@ -13,8 +14,20 @@ export class Atmosphere {
   apply(theme: Theme) {
     this.theme = theme
     const night = theme === 'night'
-    this.night.value = night ? 1 : 0
     const background = this.scene.background as Color
+    if (theme === 'dusk') {
+      this.night.value = .45
+      background.set('#c8b7aa')
+      this.sky.color.set('#efd7c0')
+      this.sky.groundColor.set('#928674')
+      this.sky.intensity = .68
+      this.sun.color.set('#f2c49d')
+      this.sun.intensity = 1.65
+      this.scene.environmentIntensity = .22
+      this.renderer.toneMappingExposure = .86
+      return
+    }
+    this.night.value = night ? 1 : 0
     background.set(night ? '#192b3c' : '#e9e7dc')
     this.sky.color.set(night ? '#a9c3ee' : '#fffbef')
     this.sky.groundColor.set(night ? '#596d7a' : '#9b9883')

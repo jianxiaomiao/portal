@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { WorldState } from './worldState'
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { Town, type Quality } from './scene/town'
 import {
@@ -70,19 +71,22 @@ const poster = computed(() =>
 const phase = ref<LoadStage>('正在接收模型')
 let intentEpoch = 0
 let manualSelection = false
-const theme = ref<'day' | 'night'>(themePreference())
+const world = new WorldState(themePreference())
+const theme = ref(world.state.timeOfDay)
+const unsubscribeTheme = world.subscribe(state => { theme.value = state.timeOfDay })
+let railTheme: 'day' | 'night' | undefined
 function toggleTheme() {
-  theme.value = theme.value === 'day' ? 'night' : 'day'
+  world.set({ timeOfDay: theme.value === 'night' ? 'day' : 'night' })
   persistTheme(theme.value)
   if (new URLSearchParams(location.search).has('theme')) {
     const url = new URL(location.href)
     url.searchParams.set('theme', theme.value)
     history.replaceState(history.state, '', url)
   }
-  town?.setTheme(theme.value)
 }
 let entrySeen = false
 const trialScene: import('./scene/trial').TrialScene = {
+  get framed() { return town?.rig?.trialFramed ?? false },
   locate(anchor) { return town?.rig && town.project(anchor) },
   frameTrial(open) { town?.frameTrial(open) },
   glowStudioBook() { town?.glowStudioBook() },
@@ -274,8 +278,7 @@ async function navigate(restore = false, target?: Intent) {
   if (!town?.rig || !ready.value || props.compact) return
   const params = new URLSearchParams(location.search)
   if (params.has('theme')) {
-    theme.value = themePreference()
-    town.setTheme(theme.value)
+    world.set({ timeOfDay: themePreference() })
   }
   const explicit = target || readIntent(params)
   const book = restore && !explicit ? readCamera() : undefined
@@ -424,7 +427,7 @@ async function boot() {
           fail('图形上下文已中断，可重新加载场景。')
         }
       },
-    })
+    }, world)
   } catch (e) {
     console.warn('Codeville renderer initialization failed', String(e))
     fail(
@@ -435,7 +438,7 @@ async function boot() {
   }
   try {
     town.setPaused(props.paused)
-    town.setTheme(theme.value)
+    railTheme = undefined
     town.setQuality(quality.value)
     await town.load(props.model, props.showcaseStop === 'home' && props.lockControls)
     if (seq !== revision) return
@@ -493,8 +496,7 @@ async function applyShowcaseStop(stop: ShowcaseStop | undefined) {
   const seq = ++showcaseSeq
   const isCurrent = () => seq === showcaseSeq && active === town
   const isNight = stop === 'ST' || stop === 'ST-open' || stop === 'ST-book'
-  theme.value = isNight ? 'night' : 'day'
-  active.setTheme(theme.value)
+  world.set({ timeOfDay: isNight ? 'night' : 'day' })
   if (stop === 'home') {
     opening.value = false
     selected.value = null
@@ -538,9 +540,9 @@ function syncRailAtmosphere(clamped: number) {
   if (!town) return
   emit('railProgress', clamped)
   const nextTheme: 'day' | 'night' = clamped >= 0.64 ? 'night' : 'day'
-  if (theme.value !== nextTheme) {
-    theme.value = nextTheme
-    town.setTheme(nextTheme)
+  if (railTheme !== nextTheme) {
+    railTheme = nextTheme
+    world.set({ timeOfDay: nextTheme })
   }
   const unpack = Math.max(0, Math.min(1, (clamped - 0.74) / 0.13))
   const inside = clamped >= 0.89
@@ -596,10 +598,13 @@ watch(() => props.lockControls, (locked) => {
 watch(() => props.paused, paused => town?.setPaused(paused))
 watch(() => props.model, () => { void boot() })
 onMounted(() => {
+  window.WorldState = world
   window.addEventListener('keydown', onKey)
   void boot()
 })
 onBeforeUnmount(() => {
+  unsubscribeTheme()
+  if (window.WorldState === world) delete window.WorldState
   if (!props.compact) saveCamera(town, hot.value, currentChapter())
   intentEpoch++
   revision++
