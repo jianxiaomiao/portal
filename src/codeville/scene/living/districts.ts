@@ -13,8 +13,9 @@ import {
   SphereGeometry,
   DoubleSide,
 } from 'three'
+import { OpticalGlow } from '../opticalGlow'
 import { seasonalSurface } from '../seasonalSurface'
-import type { Climate } from '../climate'
+import { lampShader, lampIndex, type Climate } from '../climate'
 import type { WorldSnapshot } from '../../worldState'
 
 type Primitive = 'wood' | 'round' | 'pot' | 'crop' | 'window' | 'bulb'
@@ -60,6 +61,8 @@ function dinghy() {
 
 export class DistrictDetails {
   readonly group = new Group()
+  readonly glow = new OpticalGlow(48)
+  private emitters: {x:number;y:number;z:number;size:number;gain:number;group:number}[] = []
   readonly boat = dinghy()
   readonly crops: InstancedMesh
   private windowMaterial = new MeshStandardMaterial({ roughness: 0.68 })
@@ -251,23 +254,36 @@ export class DistrictDetails {
       }
       add('round', x - 0.13, -0.16, z + 0.12, 0.11, 0.09, 0.11, '#d5b5a4')
     }
+    for (const kind of ['window','bulb'] as const)
+      for (const {matrix} of parts[kind]) {
+        const [x,y,z]=matrix.elements.slice(12,15)
+        this.emitters.push({x,y,z:z+.09,size:kind==='window'?1.68:.56,gain:kind==='window'?.32:.53,group:lampIndex(x)})
+      }
+    // Lens centres sampled from the baked street meshes and ENV.Root's MAT.lamp slot.
+    for(const [x,y,z] of [
+      [-18.54,2.035,-7.14],[21.86,2.035,5.9],[5.07,2.035,-17.02],[-14.72,2.105,.86],
+      [12.45,2.105,-.51],[-7.54,2,-10.07],[-7.4,2.315,-.65],[8.2,2.315,-.65],
+      [-2.2,2.315,8.25],[3.02,2.315,-8.2],[-11.6,2.315,10.8],[12.2,2.315,-10.6],
+    ]) this.emitters.push({x,y,z,size:1.46,gain:.48,group:lampIndex(x)})
+    this.emitters.forEach((p,i)=>this.glow.put(i,p.x,p.y,p.z,p.size,0))
+    this.group.add(this.glow)
     const matte = new MeshStandardMaterial({ roughness: 0.87 })
     this.windowMaterial.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { villageNight: this.night, nightAge: this.nightAge })
+      Object.assign(shader.uniforms, { cvLamp: climate.lamps, villageNight: this.night, nightAge: this.nightAge })
       shader.vertexShader =
-        'varying float paneSeed;\n' +
+        lampShader + 'varying float paneSeed,paneWave;\n' +
         shader.vertexShader.replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
-        paneSeed=fract(sin(instanceMatrix[3].x*72.35)*4375.27);`,
+        paneWave=lampAt(instanceMatrix[3].x); paneSeed=fract(sin(instanceMatrix[3].x*72.35)*4375.27);`,
         )
       shader.fragmentShader =
-        'varying float paneSeed; uniform float villageNight,nightAge;\n' +
+        'varying float paneSeed,paneWave; uniform float villageNight,nightAge;\n' +
         shader.fragmentShader.replace(
           '#include <emissivemap_fragment>',
           `
         #include <emissivemap_fragment>
-        float lit=villageNight*smoothstep(paneSeed*4.,paneSeed*4.+.8,nightAge);
+        float lit=paneWave;
         // Long, individual occupancy intervals; transitions fade rather than flicker.
         float occupied=smoothstep(-.93,-.58,sin(nightAge*(.027+.023*paneSeed)+paneSeed*23.));
         diffuseColor.rgb*=mix(vec3(.15,.23,.21),vec3(.10,.12,.10),villageNight);
@@ -344,7 +360,10 @@ export class DistrictDetails {
   }
   updateLights() {
     this.night.value = this.climate.night.value
-    this.bulbMaterial.emissiveIntensity = this.night.value * 1.4
+    this.bulbMaterial.emissiveIntensity = this.climate.lamps.value[8] * 1.4
+    this.glow.strength(this.night.value > .001 ? 1 : 0)
+    if (this.glow.visible)
+      this.emitters.forEach((p,i)=>this.glow.power(i,p.gain*this.climate.lamps.value[p.group]))
   }
   update(time: number, dt: number) {
     this.time.value = time
@@ -356,6 +375,7 @@ export class DistrictDetails {
     this.nightAge.value = Math.max(6, this.nightAge.value)
   }
   dispose() {
+    this.glow.release()
     this.restoreAwnings.forEach((restore) => restore())
     const materials = new Set<MeshStandardMaterial>()
     for (const mesh of this.meshes) {

@@ -18,6 +18,7 @@ const lacquer = '#97594d',
   wood = '#775d49'
 
 function lantern(p: Parts, x: number, y: number, z: number, r: number) {
+  p.halo([x,y,z],r*6.8,.53)
   p.oval([x, y, z], [r * 1.9, r * 1.66, r * 1.76], silk)
   for (const side of [-1, 1])
     p.turn([x, y + side * r * 0.76, z], r * 0.44, r * 0.44, r * 0.15, gold, 10, 'light')
@@ -96,6 +97,7 @@ function riverLights(kit: FestivalKit, node: Group) {
   node.add(pools)
   const pose = new Object3D(),
     localZ = [-9, -6.3, -3.4, 3.5, 6.3, 9.2]
+  const emitters=localZ.map(z=>kit.emitter(node.position.x,node.position.y+.26,node.position.z+z,1.08,.67))
   kit.animate((time) => {
     const fish = kit.context.fish()
     for (let i = 0; i < count; i++) {
@@ -109,14 +111,16 @@ function riverLights(kit: FestivalKit, node: Group) {
           const d = Math.hypot(node.position.x + x - m[k + 12], node.position.z + z - m[k + 14])
           if (d < 0.85) x = Math.min(2.1, x + (0.85 - d) * 0.65)
         }
+      const emergence=Math.max(.001,Math.min(1,(kit.progress-i*.085)/.47))
       pose.position.set(x, 0.019 + 0.014 * Math.sin(a * 2), z)
+      kit.moveEmitter(emitters[i],node.position.x+x,node.position.y+.26+pose.position.y,node.position.z+z)
       pose.rotation.set(0.032 * Math.cos(a), a * 0.32, 0.025 * Math.sin(a))
-      pose.scale.set(1, 1, 1)
+      pose.scale.setScalar(emergence)
       pose.updateMatrix()
       for (const mesh of batches) mesh.setMatrixAt(i, pose.matrix)
       pose.position.y = 0.012
       pose.rotation.set(0, a * 0.32, 0)
-      pose.scale.set(0.84, 1, 1.1)
+      pose.scale.set(.84*emergence,1,1.1*emergence)
       pose.updateMatrix()
       pools.setMatrixAt(i, pose.matrix)
     }

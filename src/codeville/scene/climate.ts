@@ -26,10 +26,17 @@ class Blend {
   }
 }
 
+export const lampIndex = (x: number) => Math.max(0, Math.min(8, Math.floor((x + 20) / 5)))
+export const lampShader = 'uniform float cvLamp[9]; float lampAt(float x){return cvLamp[int(clamp(floor((x+20.)/5.),0.,8.))];}\n'
 export class Climate {
+  readonly lamps = { value: new Float32Array(9) }
+  private lampStart = new Float32Array(9)
+  private lampAge = 2
+  private lampTarget = -1
   readonly season = new Blend()
   readonly weather = new Blend()
   readonly light = new Blend()
+  readonly touchRipple = {value:new Vector4(0,0,4,0)}
   readonly rain = { value: 0 }
   readonly snowCover = { value: 0 }
   readonly wind = { value: new Vector2() }
@@ -40,6 +47,13 @@ export class Climate {
     this.step(0, false)
   }
   set(state: Readonly<WorldSnapshot>, initial = false) {
+    const light = state.timeOfDay === 'day' ? 0 : state.timeOfDay === 'dusk' ? .45 : 1
+    if (light !== this.lampTarget) {
+      this.lampStart.set(this.lamps.value)
+      this.lampTarget = light
+      this.lampAge = initial ? 2 : 0
+      if (initial) this.lamps.value.fill(light)
+    }
     const s = seasons.indexOf(state.season),
       w = weathers.findIndex((v) => v === state.weather)
     this.season.set(+(s === 0), +(s === 1), +(s === 2), +(s === 3), initial)
@@ -53,6 +67,14 @@ export class Climate {
     )
   }
   step(dt: number, motion: boolean) {
+    if (this.lampAge < 2) {
+      this.lampAge = Math.min(2,this.lampAge+dt)
+      this.lamps.value.forEach((_, i) => {
+        const t=Math.max(0,Math.min(1,(this.lampAge-i*.115)/.58))
+        this.lamps.value[i]=this.lampStart[i]+(this.lampTarget-this.lampStart[i])*t*t*(3-2*t)
+      })
+    }
+    this.touchRipple.value.z=Math.min(4,this.touchRipple.value.z+dt)
     this.season.step(dt)
     this.weather.step(dt)
     this.light.step(dt)

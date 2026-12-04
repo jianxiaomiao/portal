@@ -96,7 +96,18 @@ export class RiverSchool {
   private point = new Vector3()
   private tangent = new Vector3()
 
+  private rush: Float32Array
+  private advance: Float32Array
+  startle(x:number,z:number) {
+    const m=this.fish.instanceMatrix.array
+    for(let i=0;i<this.fish.count;i++) {
+      const distance=Math.hypot(m[i*16+12]-x,m[i*16+14]-z)
+      if(distance<3.7)this.rush[i]=2.65*(1-.12*distance)
+    }
+  }
   constructor(count: number) {
+    this.rush=new Float32Array(count)
+    this.advance=new Float32Array(count)
     const phases = Float32Array.from({ length: count }, (_, i) => i * 2.39)
     const shape = bodyGeometry()
     shape.setAttribute('swimPhase', new InstancedBufferAttribute(phases, 1))
@@ -143,18 +154,21 @@ export class RiverSchool {
     this.update(0)
   }
   update(time: number) {
+    const dt=Math.max(0,Math.min(.1,time-this.clock.value))
     this.clock.value = time
     for (let i = 0; i < this.fish.count; i++) {
       const school = i % 2,
         rank = Math.floor(i / 2),
         route = routes[school]
-      const phase = (0.19 + time * (school ? 0.032 : 0.038) + rank * 0.034 + school * 0.15) % 1
+      this.rush[i]=Math.max(0,this.rush[i]-dt)
+      this.advance[i]+=dt*this.rush[i]*(1.1+.36*(i%3))
+      const phase = (0.19 + (time+this.advance[i]) * (school ? 0.032 : 0.038) + rank * 0.034 + school * 0.15) % 1
       const p = route.getPointAt(phase, this.point),
         dir = route
           .getPointAt((phase + 0.0005) % 1, this.tangent)
           .sub(p)
           .normalize()
-      const spread = 0.28 * Math.sin(rank * 2.39 + time * 0.35)
+      const spread = (0.28+.12*this.rush[i]) * Math.sin(rank * 2.39 + time * 0.35)
       const x = p.x + dir.z * spread,
         z = p.z - dir.x * spread
       const scale = 0.8 + 0.12 * (rank % 4)

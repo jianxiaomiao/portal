@@ -14,6 +14,7 @@ import {
 } from './content'
 import { districtNames, townViews, type TownView } from './scene/townViews'
 import Icon from './Icon.vue'
+import SoundSwitch from './SoundSwitch.vue'
 import MapCompass from './MapCompass.vue'
 import SupportChatPanel from './support-chat/SupportChatPanel.vue'
 import {
@@ -606,6 +607,7 @@ onMounted(() => {
   void boot()
 })
 onBeforeUnmount(() => {
+  world.sound.dispose()
   world.calendar.dispose()
   unsubscribeTheme()
   if (window.WorldState === world) delete window.WorldState
@@ -627,6 +629,7 @@ onBeforeUnmount(() => {
       <div class="header-line"></div>
       <span class="header-sub">开发者小镇</span>
       <div class="header-actions">
+        <SoundSwitch v-if="!compact" class="perf-btn" :sound="world.sound" :disabled="!ready" />
         <button
           class="theme-switch"
           @click="toggleTheme"

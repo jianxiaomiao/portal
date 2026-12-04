@@ -22,6 +22,7 @@ import {
   type Texture,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { OpticalGlow } from '../opticalGlow'
 import { sockets, type SocketName } from './sockets'
 import type { FestivalEntry } from '../../festivalCalendar'
 import type { SceneExtension } from '../resourceLayers'
@@ -39,6 +40,8 @@ const up = new Vector3(0, 1, 0)
 
 // Bake repeated decorative details into two vertex-coloured batches per mounting group.
 export class Parts {
+  private halos: {at:XYZ;size:number;power:number}[] = []
+  halo(at:XYZ,size:number,power:number) { this.halos.push({at,size,power}) }
   private pieces: Record<Finish, BufferGeometry[]> = { paint: [], light: [] }
   private pose = new Object3D()
   private add(
@@ -68,6 +71,7 @@ export class Parts {
     this.pieces[finish].push(g)
   }
   oval(at: XYZ, size: XYZ, color: string, finish: Finish = 'paint') {
+    if (finish==='light') this.halo(at,Math.max(...size)*4.55,.43)
     this.add(new SphereGeometry(0.5, 10, 6), at, size, color, finish)
   }
   turn(
@@ -102,6 +106,7 @@ export class Parts {
     this.add(new TorusGeometry(radius, tube, 6, 24), at, [1, 1, 1], color, 'paint', rotation)
   }
   star(at: XYZ, r: number, color: string, finish: Finish = 'light') {
+    if(finish==='light') this.halo(at,r*5.2,.55)
     const shape = new Shape()
     for (let i = 0; i < 10; i++) {
       const a = Math.PI / 2 + (i * Math.PI) / 5,
@@ -119,6 +124,8 @@ export class Parts {
     )
   }
   build(kit: FestivalKit, parent: Object3D, count?: number) {
+    if (!count) for (const {at,size,power} of this.halos)
+      kit.emitter(parent.position.x+at[0],parent.position.y+at[1],parent.position.z+at[2],size,power)
     const batches: InstancedMesh[] = []
     for (const finish of ['paint', 'light'] as const) {
       const pieces = this.pieces[finish]
@@ -150,7 +157,20 @@ export class FestivalKit implements SceneExtension {
     new MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: DoubleSide }),
   )
   readonly light = this.ownMaterial(new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }))
+  private glow?: OpticalGlow
+  private haloPoints: [number,number,number,number,number][] = []
+  private plaza?: Object3D
+  private reveal = {value:0}
+  emitter(x:number,y:number,z:number,size:number,power:number) {
+    return this.haloPoints.push([x,y,z,size,power])-1
+  }
+  moveEmitter(i:number,x:number,y:number,z:number) {
+    const point=this.haloPoints[i]
+    point[0]=x; point[1]=y; point[2]=z
+    this.glow?.put(i,...point)
+  }
   private amount = 0
+  get progress() { return this.amount }
   private clock = 0
   private released = false
   private leave?: () => void
@@ -161,6 +181,11 @@ export class FestivalKit implements SceneExtension {
     readonly context: FestivalContext,
   ) {
     this.root.name = 'Festival.' + config.id
+    this.light.onBeforeCompile = shader => {
+      shader.uniforms.festivalReveal=this.reveal
+      shader.vertexShader='varying float lampHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlampHeight=clamp(position.y*.15,0.,.66);')
+      shader.fragmentShader='varying float lampHeight;uniform float festivalReveal;\n'+shader.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight*=mix(.12,1.,smoothstep(lampHeight,lampHeight+.28,festivalReveal));\n#include <opaque_fragment>')
+    }
   }
   own<T extends { dispose(): void }>(asset: T) {
     this.resources.add(asset)
@@ -197,14 +222,27 @@ export class FestivalKit implements SceneExtension {
     fn(0)
   }
   attach() {
+    this.plaza=this.root.getObjectByName('SOCKET_PLAZA_CENTER')
+    if(this.haloPoints.length) {
+      this.glow=this.own(new OpticalGlow(this.haloPoints.length))
+      this.own(this.glow.geometry);this.own(this.glow.material)
+      this.haloPoints.forEach((point,i)=>this.glow!.put(i,...point))
+      this.root.add(this.glow)
+    }
     this.root.visible = false
     this.context.scene.add(this.root)
   }
   step(seconds: number, motion: boolean) {
     if (this.released) return
     const dt = Math.max(0, seconds)
-    this.amount = Math.max(0, Math.min(1, this.amount + ((this.leave ? -1 : 1) * dt) / 0.65))
+    this.amount = Math.max(0, Math.min(1, this.amount + ((this.leave ? -1 : 1) * dt) / (this.leave ? .62 : 1.36)))
     const opacity = this.amount * this.amount * (3 - 2 * this.amount)
+    this.reveal.value=this.amount
+    if(this.plaza) {
+      const t=Math.min(1,this.amount*1.72), back=1+2.35*(t-1)**3+1.35*(t-1)**2
+      this.plaza.position.y=motion ? (back-1)*.92 : 0
+    }
+    this.glow?.strength(this.context.night()*opacity,this.amount)
     this.root.visible = opacity > 0.001
     for (const [m, base] of this.materials) {
       m.opacity = base.opacity * opacity
@@ -221,10 +259,8 @@ export class FestivalKit implements SceneExtension {
     tint.x += r * opacity
     tint.y += g * opacity
     tint.z += b * opacity
-    if (motion) {
-      this.clock += Math.min(0.1, dt)
-      for (const fn of this.updates) fn(this.clock)
-    }
+    if (motion) this.clock += Math.min(0.1, dt)
+    if (motion || this.amount < 1 || this.clock === 0) for (const fn of this.updates) fn(this.clock)
     if (this.amount === 0) this.leave?.()
   }
   fadeOut(done: () => void) {

@@ -444,6 +444,10 @@ export class Town {
         this.events.hover(id, x, y)
       },
       () => !!this.rig?.moving && !this.rig.entering,
+      (ray,limit,pan) => {
+        if(!this.studio?.inside && !this.chapter && !this.selected)
+          this.neighborhood?.react(ray,limit,data.scene.getObjectByName('Quay.Water') as Mesh|undefined,this.canvas,pan)
+      },
     )
     this.ready = true
     this.layers.firstFrameRendered()
@@ -546,8 +550,10 @@ export class Town {
       this.neighborhood?.update(dt/1000,motion.active && motion.level > 0)
     }
     this.clouds?.step(dt / 1000, motion.active && motion.level > 0)
+    if(scenery) motion.tracks.vehicle.bounce=scenery.bounce(2)
     this.rig.follow(motion.tracks.vehicle.rest.node.position)
     this.rig.update(now)
+    this.neighborhood?.faceReply(this.rig.camera,this.canvas)
     if (this.bookGlowUntil && this.bookCover) {
       const remaining = Math.max(0, Math.min(1, (this.bookGlowUntil - now) / 600))
       this.bookCover.emissiveIntensity = this.rig.reduceMotion.matches && remaining > 0 ? .27 : .8 * remaining

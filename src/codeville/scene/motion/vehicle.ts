@@ -51,6 +51,7 @@ export class Vehicle {
   period: number
   leg = 0
   distance = 0
+  bounce = 0
   parked = true
   private a = new Vector3()
   private b = new Vector3()
@@ -83,7 +84,7 @@ export class Vehicle {
     const d = (this.distance = leg.distance(Math.max(0, phase - hold)))
     leg.at(d, this.rest.node.position)
     // The authored tyre bottom is +0.045 m above the pivot. Lower it to the 0.211–0.215 m road surface.
-    this.rest.node.position.y -= 0.06
+    this.rest.node.position.y += this.bounce - 0.06
     const span = 0.3
     if (d < span) before.at(before.length + d - span, this.a)
     else leg.at(d - span, this.a)

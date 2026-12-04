@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { inject, ref } from 'vue'
 import { useTrialClock } from './clock'
 import type { TrialResponse } from '../../codeville/scene/trial'
 
@@ -12,6 +12,7 @@ const emit = defineEmits<{
 const { animate, signal, isAlive } = useTrialClock(props.reduced, (t) =>
   emit('signal', t),
 )
+const stamp = inject<() => void>('postal-stamp')
 let sequence = 0
 const online = ref(true),
   draft = ref(''),
@@ -75,6 +76,7 @@ async function deliver() {
       }
       emit('response', 'mail', 0)
       m.state = m.deferred ? '重连后签收' : '已签收'
+      stamp?.()
       if (!(await animate(480, (t) => emit('response', 'mail', t), false)))
         return
     }

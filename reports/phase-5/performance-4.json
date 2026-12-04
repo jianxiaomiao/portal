@@ -1,0 +1,95 @@
+{
+  "rows": [
+    {
+      "width": 1440,
+      "pass": 1,
+      "fps": 60.00331510028178,
+      "p95FrameMs": 16.799999999999272,
+      "callsRange": [
+        120,
+        127
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "buffer": [
+        1440,
+        900
+      ]
+    },
+    {
+      "width": 1440,
+      "pass": 2,
+      "fps": 60.003315100281746,
+      "p95FrameMs": 16.799999999999272,
+      "callsRange": [
+        120,
+        120
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "buffer": [
+        1440,
+        900
+      ]
+    },
+    {
+      "width": 1440,
+      "pass": 3,
+      "fps": 50.056354836570996,
+      "p95FrameMs": 50,
+      "callsRange": [
+        120,
+        122
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "buffer": [
+        1440,
+        900
+      ]
+    },
+    {
+      "width": 390,
+      "pass": 1,
+      "fps": 51.713850029834944,
+      "p95FrameMs": 16.80000000000109,
+      "callsRange": [
+        139,
+        146
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "buffer": [
+        390,
+        844
+      ]
+    },
+    {
+      "width": 390,
+      "pass": 2,
+      "fps": 60.00331510028178,
+      "p95FrameMs": 16.799999999999272,
+      "callsRange": [
+        139,
+        139
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "buffer": [
+        390,
+        844
+      ]
+    },
+    {
+      "width": 390,
+      "pass": 3,
+      "fps": 60.00132599615457,
+      "p95FrameMs": 16.700000000000728,
+      "callsRange": [
+        139,
+        146
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)",
+      "buffer": [
+        390,
+        844
+      ]
+    }
+  ],
+  "errors": []
+}

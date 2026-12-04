@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>冬夜圣诞 · 暖光对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4efe4;color:#34433c;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1200px,100%);margin:2vh auto;padding:0 12px}
+h1{font:500 clamp(20px,3vw,34px)/1.4 Georgia,serif;margin:0 0 .4em}
+figure{margin:0;position:relative;overflow:hidden;border-radius:4px;--split:50%;aspect-ratio:8/5}
+img{position:absolute;width:100%;height:100%;object-fit:contain}
+.before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.line{position:absolute;inset:0 auto 0 var(--split);width:1px;background:#faf0d4}
+label{display:flex;align-items:center;gap:12px;padding:12px 0}
+input{flex:1;accent-color:#7c6452;min-height:32px}
+</style>
+<main>
+<h1>冬夜圣诞 · 暖光对照</h1>
+<figure aria-label="同一广场机位，左侧 Phase 4，右侧 Phase 5">
+<img src="glow-phase-5.jpg" alt="Phase 5 星顶、串灯与路灯暖光">
+<img class="before" src="glow-phase-4.jpg" alt="Phase 4 冬夜冷杉">
+<span class="line" aria-hidden="true"></span>
+</figure>
+<label>Phase 4 <input type="range" min="0" max="100" value="50" aria-label="调整两版截图的分界位置"> Phase 5</label>
+</main>
+<script>document.querySelector('input').addEventListener('input',e=>document.querySelector('figure').style.setProperty('--split',e.target.value+'%'))</script>
+</html>

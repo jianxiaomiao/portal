@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
 const base = process.env.PHASE_THREE_URL || 'http://127.0.0.1:4652/'
-const out = 'reports/phase-3'
+const out = process.env.CAPTURE_DIR || 'reports/phase-3'
 await mkdir(out, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome' })
 const results = [],

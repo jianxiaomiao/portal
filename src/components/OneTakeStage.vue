@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { provide, computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { media } from '../catalog'
 import { SITE_PROFILE, type ProjectId } from '../config/projects'
 import { railStops } from '../codeville/scene/railStops'
@@ -12,6 +12,7 @@ import '../book/style.css'
 import { useArtifactScroll } from './trials/useArtifactScroll'
 import TrialOverlay from './trials/TrialOverlay.vue'
 import { trials } from './trials/catalog'
+import SoundSwitch from '../codeville/SoundSwitch.vue'
 import HomeOpening from './home-opening/HomeOpening.vue'
 
 const EnvironmentPanel = defineAsyncComponent(() => import('../codeville/EnvironmentPanel.vue'))
@@ -148,6 +149,14 @@ let snapTimer: ReturnType<typeof setTimeout> | undefined
 const journalTarget = ref('')
 const pickedPlace = ref<Place | null>(null)
 const roamHint = ref(false)
+const showSeasons = ref(false)
+provide('postal-stamp', () => townOwner?.world?.sound.cue('stamp'))
+watch(indexOpen, () => townOwner?.world?.sound.cue('page'))
+watch([isBookOverlayVisible, hidden], ([book, invisible]) => townOwner?.world?.sound.duck(book || invisible))
+function seasonsShortcut() {
+  if (!freeRoam.value) toggleRoam()
+  showSeasons.value = true
+}
 let hintTimer: ReturnType<typeof setTimeout> | undefined
 
 function nearestStop(p: number) {
@@ -169,6 +178,7 @@ function syncHud(p: number) {
 function toggleRoam() {
   clearTimeout(hintTimer)
   cancelTour()
+  showSeasons.value = false
   freeRoam.value = !freeRoam.value
   pickedPlace.value = null
   roamHint.value = freeRoam.value
@@ -178,6 +188,7 @@ function toggleRoam() {
 const activeStop = computed(() => STOPS[activeStopIndex.value])
 const chapterChanged = ref(false)
 watch(activeStop, () => {
+  townOwner?.world?.sound.cue('page')
   enteringHome.value = false
   chapterChanged.value = true
 })
@@ -429,7 +440,7 @@ async function closeTrial() {
   retireTrial()
   scrollToStop(STOPS[returnStop])
   await nextTick()
-  const fallbackSelector = returnFocus?.matches('.trial-label') ? '.trial-label' : '.ot-nav-btn:not(.accent)'
+  const fallbackSelector = returnFocus?.matches('.trial-label') ? '.trial-label' : '.ot-index-btn'
   const target = returnFocus?.isConnected ? returnFocus : trackRef.value?.querySelector<HTMLElement>(fallbackSelector)
   target?.focus({preventScroll:true})
 }
@@ -592,7 +603,9 @@ onBeforeUnmount(() => {
           >
             {{ freeRoam ? '退出漫游' : '自由漫游' }}
           </button>
-          <button type="button" class="ot-nav-btn" @click="openTrial()">索引 ≡</button>
+          <button v-if="!freeRoam" type="button" class="ot-nav-btn seasons-shortcut" title="四季、天气与节日" aria-label="预览四季、天气与节日" :disabled="!townReady" @click="seasonsShortcut">四季 · 节日</button>
+          <SoundSwitch class="ot-nav-btn" :sound="townOwner?.world?.sound" :disabled="!townReady" />
+          <button type="button" class="ot-nav-btn ot-index-btn" @click="openTrial()">索引 ≡</button>
           <a
             class="ot-nav-link"
             :href="SITE_PROFILE.githubProfile"
@@ -623,6 +636,7 @@ onBeforeUnmount(() => {
               </h1>
             </div>
 
+            <p v-if="activeStop.id === 'home'" class="ot-subtitle">一座用代码与纸艺搭起的微缩小镇 · 简小淼的作品工坊</p>
             <div v-if="activeStop.projectId || activeStop.id === 'ST-inside'" class="ot-inline-actions">
               <template v-if="activeStop.projectId">
                 <button
@@ -692,7 +706,7 @@ onBeforeUnmount(() => {
         {{ activeStopIndex + 1 }} / {{ STOPS.length }} · 向下探索 <span aria-hidden="true">↓</span>
       </button>
       <small v-else-if="openingFinished && !freeRoam && !trialOpen && !isBookOverlayVisible" class="ot-explore-cue">6 / 6</small>
-      <EnvironmentPanel v-if="freeRoam && !trialOpen && !isBookOverlayVisible && townOwner?.world" :world="townOwner.world" />
+      <EnvironmentPanel v-if="freeRoam && !trialOpen && !isBookOverlayVisible && townOwner?.world" :key="String(showSeasons)" :initially-open="showSeasons" :world="townOwner.world" />
       <Transition name="roam-note">
         <div v-if="freeRoam && (roamHint || pickedPlace)" class="ot-roam-note" role="status">
           <template v-if="pickedPlace">
@@ -1292,7 +1306,7 @@ onBeforeUnmount(() => {
 .roam-note-enter-active,.roam-note-leave-active { transition:opacity 200ms; }
 .roam-note-enter-from,.roam-note-leave-to { opacity:0; }
 @media(max-width:780px) {
- .ot-track:not([data-stop="home"]) .ot-explore-cue { bottom:auto; top:62px; }
+ .ot-track .ot-explore-cue { bottom:auto; top:62px; }
 }
 .trial-active .ot-rail, .trial-active .ot-inline-actions, .trial-active .ot-nav-links { opacity:0; }
 .trial-active .ot-type-stage { opacity:.38; }
@@ -1320,6 +1334,11 @@ onBeforeUnmount(() => {
 }
 </style>
 
+<style scoped>
+.ot-subtitle { margin:8px 0 0; width:fit-content; padding:4px 8px; border-radius:3px; background:#f4efdfec; color:#34443b; font:500 clamp(11px,1vw,14px)/1.45 system-ui,sans-serif; letter-spacing:.025em; }
+.ot-nav-links .sound-switch { display:grid; place-items:center; min-width:23px; height:26px; }
+@media(max-width:780px){.ot-nav-links{gap:11px;padding:5px 11px}.ot-subtitle{white-space:nowrap;font-size:clamp(9px,2.75vw,12px)}}
+</style>
 <style>
 html:has(.ed-page[data-route="/"] .ot-track) { scrollbar-width:none; }
 html:has(.ed-page[data-route="/"] .ot-track)::-webkit-scrollbar { display:none; }

@@ -29,6 +29,7 @@ export function prepareWaterway(meshes: Mesh[], climate: import('./climate').Cli
     roughness: .28, metalness: .05,
   }))
   water.material.onBeforeCompile = shader => {
+    shader.uniforms.touchRipple = climate.touchRipple
     shader.uniforms.waterRain = climate.rain
     shader.uniforms.waterSeason = climate.season
     shader.uniforms.waterTime = time
@@ -50,7 +51,7 @@ export function prepareWaterway(meshes: Mesh[], climate: import('./climate').Cli
         slope+=dr/max(.015,radius)*ring*.23;
       }
       normal=normalize(normal+mat3(viewMatrix)*vec3(slope.x,0.,slope.y));`)
-    shader.fragmentShader = 'varying vec2 channel; uniform float waterTime,waterNight; uniform vec4 waterSeason; uniform float waterRain;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    shader.fragmentShader = 'varying vec2 channel; uniform vec4 touchRipple; uniform float waterTime,waterNight; uniform vec4 waterSeason; uniform float waterRain;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
       float crest=pow(.5+.5*sin(channel.y*7.3+.96*sin(channel.x*2.7+waterTime*.26)+waterTime*.48),14.);
       float glintMask=.5+.5*sin(1.8*channel.y-2.*channel.x+waterTime*.17);
       float grazing=pow(1.-clamp(abs(normal.z),0.,1.),3.);
@@ -60,7 +61,7 @@ export function prepareWaterway(meshes: Mesh[], climate: import('./climate').Cli
       outgoingLight*=vec3(1.+.12*waterSeason.z-.09*waterSeason.w,1.+.055*waterSeason.x,1.+.19*waterSeason.w-.12*waterSeason.z);
       outgoingLight+=ring*mix(vec3(.15,.24,.23),vec3(.065,.098,.11),waterNight);
       outgoingLight+=crest*glintMask*mix(vec3(.045,.074,.072),vec3(.018,.032,.046),waterNight);
-      #include <opaque_fragment>`)
+      if(touchRipple.z<1.6){float delta=length(channel-touchRipple.xy)-touchRipple.z*1.48;float edge=exp(-delta*delta/.005)*(1.-smoothstep(.18,1.6,touchRipple.z)); outgoingLight+=vec3(.53,.62,.48)*edge; diffuseColor.a+=.26*edge;}\n      #include <opaque_fragment>`)
   }
   water.name = 'Quay.Water'
   water.layers.set(1)

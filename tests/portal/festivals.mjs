@@ -3,7 +3,7 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright'
 import {festivalOn} from '../../src/codeville/festivalCalendar.ts'
 
-const out='reports/phase-4', url=process.env.FESTIVAL_TEST_URL || 'http://127.0.0.1:4664/'
+const out=process.env.CAPTURE_DIR || 'reports/phase-4', url=process.env.FESTIVAL_TEST_URL || 'http://127.0.0.1:4664/'
 const production=process.env.FESTIVAL_PUBLIC_URL || 'http://127.0.0.1:4663/'
 const regular='2026-12-04T12:00:00+08:00'
 const browser=await chromium.launch({channel:'chrome'}), report={dates:{},views:[],errors:[]}

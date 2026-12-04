@@ -1,6 +1,6 @@
 import { Color, Vector3, type HemisphereLight, type DirectionalLight, type Scene, type MeshStandardMaterial, type WebGLRenderer } from 'three'
 import { seasonalSurface } from './seasonalSurface'
-import type { Climate } from './climate'
+import { lampShader, type Climate } from './climate'
 import type { Registry } from './model'
 import type { WorldSnapshot } from '../worldState'
 export type Theme = WorldSnapshot['timeOfDay']
@@ -68,17 +68,18 @@ export class Atmosphere {
       const base = material.onBeforeCompile
       const key = material.customProgramCacheKey()
       const { night, time } = this
+      const cvLamp=this.climate.lamps
       material.customProgramCacheKey = () => key + '-atmosphere-' + (garden?'garden':pane?'pane':'surface')
       material.onBeforeCompile = function(shader,renderer) {
         base.call(this,shader,renderer)
-        Object.assign(shader.uniforms,{cvNight:night,cvTime:time})
+        Object.assign(shader.uniforms,{cvNight:night,cvTime:time,cvLamp})
         shader.vertexShader = 'varying vec3 cvWorld; uniform float cvTime;\n' + shader.vertexShader.replace('#include <project_vertex>', `
           cvWorld=(modelMatrix*vec4(transformed,1.)).xyz;
           ${garden ? `if(cvWorld.x < -15. && cvWorld.y > 1.1 && color.g > 1.12*color.r && color.g > 1.45*color.b) {
             transformed.x+=.022*smoothstep(1.1,3.1,cvWorld.y)*sin(cvTime*.81+cvWorld.z*.72);
           }` : ''}
           #include <project_vertex>`)
-        shader.fragmentShader = 'varying vec3 cvWorld; uniform float cvNight; uniform float cvTime;\n' + shader.fragmentShader.replace('#include <opaque_fragment>', `
+        shader.fragmentShader = lampShader + 'varying vec3 cvWorld; uniform float cvNight; uniform float cvTime;\n' + shader.fragmentShader.replace('#include <opaque_fragment>', `
           ${garden ? `
             if(cvWorld.x < -18. && cvWorld.x > -24.1 && abs(cvWorld.y+.22)<.016) {
               float streak=pow(.5+.5*sin(cvWorld.z*9.+1.4*sin(cvWorld.x*3.+cvTime*.36)+cvTime*.65),15.);
@@ -90,16 +91,17 @@ export class Atmosphere {
             if(cvNight>.001) {
             if(cvWorld.z < -17.9 && cvWorld.z > -18.3 && cvWorld.y>.78 && cvWorld.y<1.61 && distance(vColor.rgb,vec3(.133,.205,.202))<.013){
               float lit=.55+.35*cos(floor(cvWorld.x*1.1)*2.);
-              outgoingLight+=cvNight*lit*vec3(1.1,.55,.17);
+              outgoingLight+=lampAt(cvWorld.x)*lit*vec3(1.1,.55,.17);
             }
             if(cvWorld.y>1.84 && cvWorld.y<2.26 && distance(vColor.rgb,vec3(.776,.578,.283))<.018)
-              outgoingLight+=cvNight*vec3(1.35,.71,.24);
+              outgoingLight+=lampAt(cvWorld.x)*vec3(1.35,.71,.24);
             float pool=exp(-.70*distance(cvWorld.xz,vec2(24.72,-3.46)))+exp(-.70*distance(cvWorld.xz,vec2(24.34,2.64)))+
               exp(-1.1*distance(cvWorld.xz,vec2(-18.54,-7.14)))+exp(-1.1*distance(cvWorld.xz,vec2(21.86,5.90)))+
               exp(-1.1*distance(cvWorld.xz,vec2(5.07,-17.02)));
-            outgoingLight+=cvNight*pool*diffuseColor.rgb*vec3(.95,.45,.14);
+            outgoingLight+=lampAt(cvWorld.x)*pool*diffuseColor.rgb*vec3(.95,.45,.14);
             }
           ` : `
+            ${material.name==='MAT.lamp' ? 'if(cvWorld.y>2.19 && cvWorld.y<2.45) outgoingLight+=lampAt(cvWorld.x)*vec3(.68,.32,.10);' : ''}
             // The interior pools follow actual studio, post office and workshop locations.
             if(cvNight>.001) {
             float interior=exp(-.24*dot(cvWorld.xz-vec2(11.3,5.7),cvWorld.xz-vec2(11.3,5.7)))+

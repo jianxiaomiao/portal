@@ -1,3 +1,4 @@
+import { Soundscape } from './soundscape.ts'
 import { FestivalCalendar } from './festivalCalendar.ts'
 
 const dimensions = {
@@ -16,6 +17,7 @@ export interface WorldSnapshot {
 type Listener = (state: Readonly<WorldSnapshot>, previous: Readonly<WorldSnapshot>) => void
 
 export class WorldState {
+  readonly sound = new Soundscape(this)
   readonly calendar = new FestivalCalendar(this)
   private current: Readonly<WorldSnapshot>
   private listeners = new Set<Listener>()

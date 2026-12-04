@@ -5,12 +5,12 @@ const followLocalTime = new WeakSet<WorldState>()
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import type { WorldState, WorldSnapshot } from './worldState'
 
-const props = defineProps<{ world: WorldState }>()
+const props = defineProps<{ world: WorldState; initiallyOpen?: boolean }>()
 const state = shallowRef(props.world.state)
 const unsubscribe = props.world.subscribe((next) => {
   state.value = next
 })
-const open = ref(false),
+const open = ref(!!props.initiallyOpen),
   sync = ref(false)
 let timer: ReturnType<typeof setInterval> | undefined
 const opener = ref<HTMLButtonElement>()

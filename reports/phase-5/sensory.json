@@ -1,0 +1,83 @@
+{
+  "views": [
+    {
+      "width": 390,
+      "subtitle": {
+        "x": 18,
+        "y": 798.46875,
+        "width": 279,
+        "height": 23.53125
+      },
+      "townAudioRequests": []
+    },
+    {
+      "width": 1440,
+      "subtitle": {
+        "x": 40,
+        "y": 837.703125,
+        "width": 358.703125,
+        "height": 28.296875
+      },
+      "townAudioRequests": []
+    }
+  ],
+  "errors": [],
+  "sound": [
+    {
+      "enabled": true,
+      "ducked": true,
+      "state": "running",
+      "gain": 0
+    },
+    {
+      "enabled": true,
+      "ducked": false,
+      "state": "running",
+      "gain": 0.6488336324691772
+    },
+    {
+      "cues": [
+        "festival",
+        "bird",
+        "water",
+        "car",
+        "car",
+        "page",
+        "page",
+        "page",
+        "page",
+        "stamp"
+      ]
+    },
+    {
+      "context": "closed",
+      "nodes": 0,
+      "subscribed": false
+    },
+    {
+      "standaloneRain": 0.0949999988079071,
+      "clearRain": 0
+    }
+  ],
+  "gestures": {
+    "wave": [
+      0.9667659997940063,
+      0.7743731737136841,
+      0.4912073016166687,
+      0.21080689132213593,
+      0.02671056240797043,
+      0,
+      0,
+      0,
+      0
+    ],
+    "videoMs": 12699,
+    "cues": [
+      "festival",
+      "bird",
+      "water",
+      "car",
+      "car"
+    ]
+  }
+}

@@ -2,6 +2,8 @@ import { WeatherParticles } from './living/weatherParticles'
 import { Umbrellas } from './living/umbrellas'
 import type { Climate } from './climate'
 import type { WorldState } from '../worldState'
+import { OpticalGlow } from './opticalGlow'
+import { Vector3, Raycaster, Sphere, type Camera, type Mesh } from 'three'
 import { Walker } from './living/footpaths'
 import { RiverSchool } from './living/river'
 import { DistrictDetails } from './living/districts'
@@ -61,12 +63,24 @@ export class Neighborhood {
   readonly umbrellas: Umbrellas
   readonly lights = new TrafficLights()
   private carTime = [6, 11]
+  private headlamps=new OpticalGlow(6)
+  private carCenters=[new Vector3(),new Vector3(),new Vector3()]
+  private birdCenters=[new Vector3(),new Vector3(),new Vector3()]
+  private flight = -1
+  private landedAt = -42
+  private flightStart=0
+  private clock=0
+  private greeting=-1
+  private greetedAt=-10
+  private flashes=[-10,-10,-10]
+  private scratch=new Vector3()
+  private bubble?: HTMLSpanElement
   private pace = [1, 1]
   private unsubscribe: () => void
   private night = false
 
   constructor(
-    world: WorldState,
+    private world: WorldState,
     private van: Object3D,
     private compact: boolean,
     private climate: Climate,
@@ -93,6 +107,7 @@ export class Neighborhood {
       mesh.instanceMatrix.setUsage(DynamicDrawUsage)
     }
     this.group.add(this.boxes, this.rounds, this.river.group, this.district.group, this.lights.group)
+    this.group.add(this.headlamps)
     const apply = () => this.district.setWorld(world.state)
     this.night = climate.night.value > .001
     this.lights.setNight(climate.night.value)
@@ -104,13 +119,14 @@ export class Neighborhood {
 
   update(dt: number, active: boolean) {
     if (!this.group.visible) return
+    this.clock+=dt
     const rain = this.climate.rain.value
     const wasNight = this.night
     this.night = this.climate.night.value > .001
     this.lights.setNight(this.climate.night.value)
     this.district.updateLights()
     if (active) this.animate(dt, rain)
-    else this.district.settleLights()
+    else {this.district.settleLights();if(this.bubble || this.flashes.some(t=>this.clock-t<1))this.pose()}
     if (this.night && !wasNight) this.pose()
     if (rain > .001 || this.umbrellas.mesh.visible) this.umbrellas.update(this.hands, this.people, rain, dt)
   }
@@ -122,7 +138,7 @@ export class Neighborhood {
     this.river.update(this.elapsed)
     this.pending += delta
     if (this.pending < 1 / (this.compact ? 15 : 24)) return
-    this.people.forEach((person) => person.step(this.pending * (person.state === 'sit' ? 1 + 5*rain : 1)))
+    this.people.forEach((person,i) => {if(i!==this.greeting || this.clock-this.greetedAt>.52) person.step(this.pending * (person.state === 'sit' ? 1 + 5*rain : 1))})
     this.carTime.forEach((_, i) => {
       this.carTime[i] += this.pending * this.pace[i]
     })
@@ -173,6 +189,10 @@ export class Neighborhood {
     const t = road.path.getTangentAt(distance, this.direction)
     const yaw = road.eastWest ? Math.atan2(t.y, t.x) : Math.atan2(t.x, t.y)
     this.anchor(road.x + (road.eastWest ? p.y : p.x), 0.083, road.z + (road.eastWest ? -p.x : p.y), yaw)
+    this.carCenters[i].copy(this.body.position); this.carCenters[i].y+=.48
+    this.body.position.y+=this.bounce(i)
+    this.body.updateMatrix()
+    this.carHalos(i,.28,.91)
     const distanceToCrossing = road.eastWest
       ? Math.abs(this.body.position.x - 1.53)
       : Math.abs(this.body.position.z - 0.18)
@@ -207,7 +227,8 @@ export class Neighborhood {
       t = this.elapsed + i * 2.7
     const walking = walker.state === 'walk',
       seated = walker.state === 'sit'
-    this.anchor(walker.x, walker.y, walker.z, walker.yaw)
+    const nod=i===this.greeting ? Math.sin(Math.PI*Math.min(1,(this.clock-this.greetedAt)/.52)) : 0
+    this.anchor(walker.x, walker.y+.045*nod, walker.z, walker.yaw+.57*nod)
     const stride = walking ? Math.sin(t * 4.4) : 0
     const bend = seated ? 1 : 0
     const hip = 0.57 - 0.1 * bend
@@ -299,8 +320,13 @@ export class Neighborhood {
   }
 
   private birds() {
-    const phase = this.elapsed % 42
-    const u = Math.min(1, Math.max(0, (phase - 9) / 14))
+    const phase=(this.elapsed-this.landedAt)%42
+    let u=Math.min(1,Math.max(0,(phase-9)/14))
+    if(this.flight>=0){
+      const progress=Math.min(1,(this.clock-this.flight)/2.95)
+      u=this.flightStart+(1-this.flightStart)*progress
+      if(progress>=1){this.flight=-1;this.landedAt=this.elapsed}
+    }
     const arc = 2 * Math.PI * u,
       air = Math.sin(Math.PI * u)
     for (let i = 0; i < (this.compact ? 2 : 3); i++) {
@@ -309,6 +335,7 @@ export class Neighborhood {
         z = 1.77 + 0.19 * i + 1.35 * (1 - Math.cos(arc))
       // The central stone landing in ENV.Root tops out at Y=.5475.
       this.anchor(x, 0.664 + h, z, 0.7 + i * 0.3 + arc)
+      this.birdCenters[i].copy(this.body.position)
       this.shape(true, 0, 0, 0, 0.16, 0.18, 0.32, '#7d8177')
       for (const side of [-1, 1]) this.shape(true, side * 0.036, -0.083, 0, 0.03, 0.064, 0.043, '#9a8369')
       this.shape(true, 0, 0.105, 0.12, 0.14, 0.14, 0.14, '#676f69')
@@ -335,8 +362,14 @@ export class Neighborhood {
     lanes.forEach((_, i) => this.vehicle(i))
     this.people.forEach((_, i) => this.resident(i))
     this.birds()
+    this.carCenters[2].copy(this.van.position);this.carCenters[2].y+=.49
+    this.van.updateMatrix()
+    for(let side=0;side<2;side++){
+      const p=this.scratch.set((side?1:-1)*.25,.34,-.70).applyMatrix4(this.van.matrix)
+      this.headlamps.put(4+side,p.x,p.y,p.z,.83,this.beam(2))
+    }
+    this.headlamps.strength(this.night || this.flashes.some(t=>this.clock-t<.55) ? 1 : 0)
     if (this.night) {
-      this.van.updateMatrix()
       this.lights.place(2, this.van, -1, 0.25, 0.7, 0.221)
     }
     this.boxes.count = this.boxIndex
@@ -346,7 +379,71 @@ export class Neighborhood {
     this.painted = true
   }
 
+  bounce(i:number) {
+    const t=Math.min(1,(this.clock-this.flashes[i])/.43)
+    return .19*Math.sin(Math.PI*t)**2
+  }
+  private beam(i:number) {
+    const age=this.clock-this.flashes[i]
+    const pulse=age<.49 ? Math.sin(Math.PI*Math.min(1,age/.49)*2)**2 : 0
+    return this.climate.night.value*.42+pulse*.95
+  }
+  private carHalos(i:number,half:number,z:number){
+    for(let side=0;side<2;side++){
+      const p=this.scratch.set((side?1:-1)*half,.36,z).applyMatrix4(this.body.matrix)
+      this.headlamps.put(i*2+side,p.x,p.y,p.z,.86,this.beam(i))
+    }
+  }
+  react(ray:Raycaster,limit:number,water:Mesh|undefined,canvas:HTMLCanvasElement,pan:number) {
+    if(!this.group.visible)return
+    let best=limit+.025, target='', index=-1
+    const sphere=new Sphere(), hit=new Vector3()
+    const test=(kind:string,id:number,center:Vector3,radius:number)=>{
+      sphere.center.copy(center);sphere.radius=radius
+      if(!ray.ray.intersectSphere(sphere,hit))return
+      const distance=ray.ray.origin.distanceTo(hit)
+      if(distance<best){best=distance;target=kind;index=id}
+    }
+    this.people.forEach((w,i)=>test('person',i,this.scratch.set(w.x,w.y+.78,w.z),.43))
+    this.carCenters.forEach((p,i)=>test('car',i,p,.78))
+    this.birdCenters.slice(0,this.compact?2:3).forEach((p,i)=>test('bird',i,p,.31))
+    if(target==='person') {
+      this.greeting=index;this.greetedAt=this.clock
+      this.bubble ??= document.createElement('span')
+      this.bubble.className='resident-reply';this.bubble.setAttribute('aria-hidden','true')
+      const s=this.world.state,w=this.people[index]
+      this.bubble.textContent=s.festival==='spring_fest'?'🏮':s.festival==='christmas'?'🎄':s.season==='winter'?'❄':Math.abs(w.x+21)<4?'🐟':'☕'
+      canvas.parentElement?.append(this.bubble)
+    } else if(target==='car'){
+      this.flashes[index]=this.clock;this.world.sound.cue('car',pan)
+    } else if(target==='bird'){
+      const phase=(this.elapsed-this.landedAt)%42
+      this.flightStart=this.flight<0 && phase>9 && phase<23?(phase-9)/14:0
+      this.flight=this.clock;this.world.sound.cue('bird',pan)
+    } else if(water) {
+      const mask=ray.layers.mask
+      ray.layers.enable(1)
+      const surface=ray.intersectObject(water,false)[0]
+      ray.layers.mask=mask
+      if(surface && surface.distance<=limit+.025) {
+        const p=surface.point
+        this.climate.touchRipple.value.set(p.x,p.z,0,1)
+        this.river.startle(p.x,p.z);this.world.sound.cue('water',pan)
+      }
+    }
+  }
+  faceReply(camera:Camera,canvas:HTMLCanvasElement) {
+    if(!this.bubble)return
+    const age=this.clock-this.greetedAt
+    if(age>1.5 || !this.group.visible){this.bubble.remove();this.bubble=undefined;return}
+    const w=this.people[this.greeting],p=this.scratch.set(w.x,w.y+1.62,w.z).project(camera)
+    this.bubble.style.left=(canvas.offsetLeft+(p.x+1)*.5*canvas.clientWidth)+'px'
+    this.bubble.style.top=(canvas.offsetTop+(1-p.y)*.5*canvas.clientHeight)+'px'
+    this.bubble.style.opacity=String(Math.min(1,(1.5-age)*3.4))
+  }
   dispose() {
+    this.bubble?.remove()
+    this.headlamps.release()
     this.unsubscribe()
     this.particles.dispose()
     this.umbrellas.dispose()

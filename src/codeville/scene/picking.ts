@@ -5,7 +5,7 @@ export class Picking {
   private ray = new Raycaster()
   private ndc = new Vector2()
   private active = new Set<number>()
-  private press?: { x: number; y: number; id: number }
+  private press?: { x: number; y: number; id: number; time: number }
   private abort = new AbortController()
   constructor(
     private canvas: HTMLCanvasElement,
@@ -14,6 +14,7 @@ export class Picking {
     pick: (v: Place) => void,
     hover: (v: Place | undefined, x: number, y: number) => void,
     locked: () => boolean,
+    react: (ray: Raycaster, occlusion: number, pan: number) => void,
   ) {
     this.ray.layers.enable(2) // Street scenery occludes picks and has no project mapping.
     const opts = { signal: this.abort.signal }
@@ -23,7 +24,7 @@ export class Picking {
         this.active.add(e.pointerId)
         this.press =
           this.active.size === 1
-            ? { x: e.clientX, y: e.clientY, id: e.pointerId }
+            ? { x: e.clientX, y: e.clientY, id: e.pointerId, time: e.timeStamp }
             : undefined
         hover(undefined, 0, 0)
       },
@@ -60,8 +61,10 @@ export class Picking {
         )
           return
         const r = canvas.getBoundingClientRect(),
-          v = this.at(e.clientX - r.left, e.clientY - r.top)
-        if (v) pick(v)
+          hit = this.hit(e.clientX - r.left, e.clientY - r.top)
+        const place = hit && this.index.places.get(hit.object)
+        if (place) pick(place)
+        else if (e.timeStamp - press.time < 330) react(this.ray,hit?.distance ?? Infinity,this.ndc.x)
       },
       opts,
     )
@@ -76,6 +79,10 @@ export class Picking {
     canvas.addEventListener('pointerleave', () => hover(undefined, 0, 0), opts)
   }
   at(x: number, y: number) {
+    const hit=this.hit(x,y)
+    return hit && this.index.places.get(hit.object)
+  }
+  private hit(x:number,y:number) {
     this.ndc.set(
       (x / this.canvas.clientWidth) * 2 - 1,
       1 - (y / this.canvas.clientHeight) * 2,
@@ -88,7 +95,7 @@ export class Picking {
           visible = false
           break
         }
-      if (visible) return this.index.places.get(hit.object)
+      if (visible) return hit
     }
   }
   dispose() {
