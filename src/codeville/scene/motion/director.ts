@@ -6,6 +6,7 @@ export const groups = ['plaza', 'vehicle', 'mechanics', 'buildings'] as const
 export type Group = (typeof groups)[number]
 export class MotionDirector {
   tracks
+  vehiclePace?: () => number
   mode: 'running' | 'paused' | 'stopped' = 'running'
   level = 4
   dirty = true
@@ -53,7 +54,8 @@ export class MotionDirector {
     let changed = false
     groups.slice(0, this.level).forEach((key, i) => {
       if (this.owners.has(key)) return
-      this.times[i] += Math.min(0.1, Math.max(0, dt))
+      const pace = key === 'vehicle' ? this.vehiclePace?.() ?? 1 : 1
+      this.times[i] += Math.min(0.1, Math.max(0, dt)) * pace
       this.tracks[key].apply(this.times[i])
       changed = true
     })

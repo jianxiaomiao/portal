@@ -716,10 +716,10 @@ onBeforeUnmount(() => {
         <button
           v-if="isBookOpen"
           type="button"
-          ref="bookBack" class="ot-book-back"
+          ref="bookBack" class="ot-book-back" aria-label="← 合书返回工作室"
           @click="exitBookPortal"
         >
-          ← 合书返回工作室
+          ← <span class="book-wide-label">合书返回工作室</span><span class="book-short-label">返回</span>
         </button>
       </div>
     </div>
@@ -1233,6 +1233,7 @@ onBeforeUnmount(() => {
   transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
+.book-short-label { display:none; }
 .ot-book-back:hover {
   background: #dfc48d;
   border-color: #dfc48d;
@@ -1269,6 +1270,16 @@ onBeforeUnmount(() => {
 }
 .ot-track:not([data-stop="home"]) .ot-rail-dot.active { color:#8e391f; }
 .ot-track[data-stop="ST"] .ot-rail-dot.active { color:#f5d8a0; }
+.ot-track .ot-sticky.is-dark .ot-brand {
+  background:rgba(16,33,43,.72); color:#f4ebd9; border-color:#dfc48d40;
+}
+@media (max-width:650px) {
+  .ot-book-theater :deep(.unseen-book-root header .brand) { display:none; }
+  .ot-book-theater :deep(.unseen-book-root header) { justify-content:flex-end; }
+  .ot-book-back { left:4.5%; top:2.8%; transform:none; min-height:36px; }
+  .ot-book-back .book-wide-label { display:none; }
+  .ot-book-back .book-short-label { display:inline; }
+}
 .ot-town-slot:not(.is-roaming) :deep(canvas[data-map]) { touch-action:pan-y!important; }
 .ot-sticky.is-dark .ot-explore-cue { color:#fff1d4; background:#152b34ce; border-radius:14px; padding-inline:9px; }
 .ot-roam-note { position:absolute; z-index:15; bottom:30px; left:50%; transform:translateX(-50%);

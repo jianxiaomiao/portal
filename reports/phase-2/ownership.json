@@ -1,0 +1,53 @@
+{
+  "changedInstances": [
+    26,
+    80
+  ],
+  "disposed": {
+    "volumeTarget": 3,
+    "depthTarget": 1,
+    "density": 1,
+    "fineGeometry": 1,
+    "coarseGeometry": 1,
+    "rayBox": 1,
+    "box": 1,
+    "round": 1,
+    "farGeometry": 1,
+    "boxGeometry": 1,
+    "roundGeometry": 1,
+    "initialShoalGeometry": 1,
+    "actorMaterial": 1,
+    "seaMaterial": 1,
+    "farMaterial": 1,
+    "relief": 1,
+    "shore": 1,
+    "finalShoalGeometry": 1
+  },
+  "beforeExit": {
+    "volumeTarget": 2,
+    "depthTarget": 0,
+    "density": 0,
+    "fineGeometry": 0,
+    "coarseGeometry": 0,
+    "rayBox": 0,
+    "box": 1,
+    "round": 1,
+    "farGeometry": 0,
+    "boxGeometry": 1,
+    "roundGeometry": 1,
+    "initialShoalGeometry": 0,
+    "actorMaterial": 1,
+    "seaMaterial": 0,
+    "farMaterial": 0,
+    "relief": 0,
+    "shore": 0,
+    "finalShoalGeometry": 0
+  },
+  "focusHidden": true,
+  "reduced": true,
+  "high": true,
+  "low": true,
+  "pause": true,
+  "automaticSlowFallback": true,
+  "mobileFishCount": 8
+}

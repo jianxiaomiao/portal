@@ -1,0 +1,677 @@
+{
+  "samples": [
+    {
+      "version": 1,
+      "width": 1440,
+      "round": 0,
+      "readyMs": 3814,
+      "firstRenderMs": 1092.8000000002794,
+      "livingRequestMs": 3813.7999999998137,
+      "meanFrameMs": 17.28296296296297,
+      "p95FrameMs": 16.800000000000182,
+      "fps": 57.86044916852389,
+      "calls": [
+        336,
+        338
+      ],
+      "triangles": [
+        440886,
+        441142
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 1440,
+      "round": 0,
+      "readyMs": 2942.2999999998137,
+      "firstRenderMs": 682.7000000001863,
+      "livingRequestMs": 2942.1999999997206,
+      "meanFrameMs": 17.64632352941177,
+      "p95FrameMs": 16.800000000000182,
+      "fps": 56.669027876161486,
+      "calls": [
+        345,
+        347
+      ],
+      "triangles": [
+        462172,
+        462428
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 1440,
+      "round": 1,
+      "readyMs": 2613.4000000003725,
+      "firstRenderMs": 396.59999999962747,
+      "livingRequestMs": 2613.3000000002794,
+      "meanFrameMs": 19.583333333333332,
+      "p95FrameMs": 33.399999999999636,
+      "fps": 51.06382978723405,
+      "calls": [
+        345,
+        347
+      ],
+      "triangles": [
+        462172,
+        462428
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 1,
+      "width": 1440,
+      "round": 1,
+      "readyMs": 3121,
+      "firstRenderMs": 468.5,
+      "livingRequestMs": 3120.4000000003725,
+      "meanFrameMs": 17.279411764705884,
+      "p95FrameMs": 16.800000000000182,
+      "fps": 57.87234042553191,
+      "calls": [
+        336,
+        338
+      ],
+      "triangles": [
+        440886,
+        441142
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 1,
+      "width": 1440,
+      "round": 2,
+      "readyMs": 3013.2000000001863,
+      "firstRenderMs": 519.2000000001863,
+      "livingRequestMs": 3013,
+      "meanFrameMs": 16.786956521739132,
+      "p95FrameMs": 16.700000000000728,
+      "fps": 59.57005957005956,
+      "calls": [
+        336,
+        338
+      ],
+      "triangles": [
+        440886,
+        441142
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 1440,
+      "round": 2,
+      "readyMs": 2717.1999999997206,
+      "firstRenderMs": 360.1999999997206,
+      "livingRequestMs": 2717,
+      "meanFrameMs": 17.028260869565216,
+      "p95FrameMs": 16.800000000000182,
+      "fps": 58.72590322992468,
+      "calls": [
+        345,
+        347
+      ],
+      "triangles": [
+        462172,
+        462428
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 1440,
+      "round": 3,
+      "readyMs": 2896.100000000093,
+      "firstRenderMs": 410.39999999990687,
+      "livingRequestMs": 2895.899999999907,
+      "meanFrameMs": 18.503149606299218,
+      "p95FrameMs": 33.30000000000018,
+      "fps": 54.0448529724669,
+      "calls": [
+        345,
+        347
+      ],
+      "triangles": [
+        462172,
+        462428
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 1,
+      "width": 1440,
+      "round": 3,
+      "readyMs": 2867.899999999907,
+      "firstRenderMs": 443.89999999990687,
+      "livingRequestMs": 2867.6999999997206,
+      "meanFrameMs": 18.649206349206352,
+      "p95FrameMs": 33.30000000000018,
+      "fps": 53.62158481572899,
+      "calls": [
+        336,
+        338
+      ],
+      "triangles": [
+        440886,
+        441142
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 1,
+      "width": 1440,
+      "round": 4,
+      "readyMs": 3075,
+      "firstRenderMs": 618.7999999998137,
+      "livingRequestMs": 3074.7999999998137,
+      "meanFrameMs": 19.747058823529418,
+      "p95FrameMs": 33.399999999999636,
+      "fps": 50.64045278522489,
+      "calls": [
+        336,
+        338
+      ],
+      "triangles": [
+        440886,
+        441142
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 1440,
+      "round": 4,
+      "readyMs": 2789,
+      "firstRenderMs": 489.90000000037253,
+      "livingRequestMs": 2788.899999999907,
+      "meanFrameMs": 18.78174603174603,
+      "p95FrameMs": 33.399999999999636,
+      "fps": 53.243186139869,
+      "calls": [
+        345,
+        347
+      ],
+      "triangles": [
+        462172,
+        462428
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 1440,
+      "round": 5,
+      "readyMs": 2881.600000000093,
+      "firstRenderMs": 410.60000000009313,
+      "livingRequestMs": 2881.3000000002794,
+      "meanFrameMs": 17.938931297709924,
+      "p95FrameMs": 33.19999999999982,
+      "fps": 55.744680851063826,
+      "calls": [
+        345,
+        347
+      ],
+      "triangles": [
+        462172,
+        462428
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 1,
+      "width": 1440,
+      "round": 5,
+      "readyMs": 2498.1999999997206,
+      "firstRenderMs": 504.1999999997206,
+      "livingRequestMs": 2498,
+      "meanFrameMs": 17.68320610687023,
+      "p95FrameMs": 33.29999999999927,
+      "fps": 56.55083099503561,
+      "calls": [
+        336,
+        338
+      ],
+      "triangles": [
+        440886,
+        441142
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 1,
+      "width": 1440,
+      "round": 6,
+      "readyMs": 2641,
+      "firstRenderMs": 400.39999999990687,
+      "livingRequestMs": 2640.8000000002794,
+      "meanFrameMs": 18.385714285714283,
+      "p95FrameMs": 33.30000000000018,
+      "fps": 54.3900543900544,
+      "calls": [
+        336,
+        338
+      ],
+      "triangles": [
+        440886,
+        441142
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 1440,
+      "round": 6,
+      "readyMs": 2865,
+      "firstRenderMs": 337.39999999990687,
+      "livingRequestMs": 2864.9000000003725,
+      "meanFrameMs": 18.665599999999998,
+      "p95FrameMs": 33.30000000000018,
+      "fps": 53.57448997085548,
+      "calls": [
+        345,
+        347
+      ],
+      "triangles": [
+        462172,
+        462428
+      ],
+      "buffer": [
+        1440,
+        900
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 1,
+      "width": 390,
+      "round": 0,
+      "readyMs": 3335.899999999907,
+      "firstRenderMs": 518.8999999999069,
+      "livingRequestMs": 3335.600000000093,
+      "meanFrameMs": 16.7863309352518,
+      "p95FrameMs": 16.700000000000728,
+      "fps": 59.57227960399433,
+      "calls": [
+        337,
+        339
+      ],
+      "triangles": [
+        453462,
+        453718
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 390,
+      "round": 0,
+      "readyMs": 2722.600000000093,
+      "firstRenderMs": 500.39999999990687,
+      "livingRequestMs": 2722,
+      "meanFrameMs": 17.54285714285714,
+      "p95FrameMs": 33.19999999999982,
+      "fps": 57.00325732899024,
+      "calls": [
+        346,
+        348
+      ],
+      "triangles": [
+        471118,
+        471374
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 390,
+      "round": 1,
+      "readyMs": 2283.899999999907,
+      "firstRenderMs": 445.10000000009313,
+      "livingRequestMs": 2283.899999999907,
+      "meanFrameMs": 17.282962962962962,
+      "p95FrameMs": 16.800000000000182,
+      "fps": 57.86044916852392,
+      "calls": [
+        346,
+        348
+      ],
+      "triangles": [
+        471118,
+        471374
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 1,
+      "width": 390,
+      "round": 1,
+      "readyMs": 3274.5,
+      "firstRenderMs": 614,
+      "livingRequestMs": 3274.399999999907,
+      "meanFrameMs": 16.66690647482014,
+      "p95FrameMs": 16.700000000000728,
+      "fps": 59.99913670306903,
+      "calls": [
+        337,
+        339
+      ],
+      "triangles": [
+        453462,
+        453718
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 1,
+      "width": 390,
+      "round": 2,
+      "readyMs": 2636.7999999998137,
+      "firstRenderMs": 534.6000000000931,
+      "livingRequestMs": 2636.6999999997206,
+      "meanFrameMs": 16.907246376811592,
+      "p95FrameMs": 16.700000000000728,
+      "fps": 59.146236927824454,
+      "calls": [
+        337,
+        339
+      ],
+      "triangles": [
+        453462,
+        453718
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 390,
+      "round": 2,
+      "readyMs": 2301.7000000001863,
+      "firstRenderMs": 501.10000000009313,
+      "livingRequestMs": 2301.600000000093,
+      "meanFrameMs": 16.665467625899282,
+      "p95FrameMs": 16.800000000000182,
+      "fps": 60.00431685732786,
+      "calls": [
+        346,
+        348
+      ],
+      "triangles": [
+        471118,
+        471374
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 390,
+      "round": 3,
+      "readyMs": 1980.3000000002794,
+      "firstRenderMs": 342.39999999990687,
+      "livingRequestMs": 1980.2000000001863,
+      "meanFrameMs": 16.90869565217391,
+      "p95FrameMs": 16.700000000000728,
+      "fps": 59.14116739521729,
+      "calls": [
+        346,
+        348
+      ],
+      "triangles": [
+        471118,
+        471374
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 1,
+      "width": 390,
+      "round": 3,
+      "readyMs": 2888,
+      "firstRenderMs": 582.7999999998137,
+      "livingRequestMs": 2887.8000000002794,
+      "meanFrameMs": 16.904285714285717,
+      "p95FrameMs": 16.800000000000182,
+      "fps": 59.15659596044958,
+      "calls": [
+        337,
+        339
+      ],
+      "triangles": [
+        453462,
+        453718
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 1,
+      "width": 390,
+      "round": 4,
+      "readyMs": 3865.399999999907,
+      "firstRenderMs": 717,
+      "livingRequestMs": 3865.2999999998137,
+      "meanFrameMs": 16.90357142857143,
+      "p95FrameMs": 16.800000000000182,
+      "fps": 59.15909571096556,
+      "calls": [
+        339,
+        339
+      ],
+      "triangles": [
+        453718,
+        453718
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 390,
+      "round": 4,
+      "readyMs": 3166.0999999996275,
+      "firstRenderMs": 495.29999999981374,
+      "livingRequestMs": 3165.899999999907,
+      "meanFrameMs": 16.785611510791366,
+      "p95FrameMs": 16.800000000000182,
+      "fps": 59.574832847591296,
+      "calls": [
+        346,
+        348
+      ],
+      "triangles": [
+        471118,
+        471374
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 390,
+      "round": 5,
+      "readyMs": 2763,
+      "firstRenderMs": 418.09999999962747,
+      "livingRequestMs": 2762.899999999907,
+      "meanFrameMs": 16.786956521739125,
+      "p95FrameMs": 16.799999999999272,
+      "fps": 59.57005957005959,
+      "calls": [
+        346,
+        348
+      ],
+      "triangles": [
+        471118,
+        471374
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 1,
+      "width": 390,
+      "round": 5,
+      "readyMs": 2270.6999999997206,
+      "firstRenderMs": 429.39999999990687,
+      "livingRequestMs": 2270.5999999996275,
+      "meanFrameMs": 17.282222222222224,
+      "p95FrameMs": 16.800000000000182,
+      "fps": 57.86292915005786,
+      "calls": [
+        337,
+        339
+      ],
+      "triangles": [
+        453462,
+        453718
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 1,
+      "width": 390,
+      "round": 6,
+      "readyMs": 2263.100000000093,
+      "firstRenderMs": 402.1999999997206,
+      "livingRequestMs": 2262.600000000093,
+      "meanFrameMs": 16.7863309352518,
+      "p95FrameMs": 16.799999999999272,
+      "fps": 59.57227960399433,
+      "calls": [
+        337,
+        339
+      ],
+      "triangles": [
+        453462,
+        453718
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    },
+    {
+      "version": 2,
+      "width": 390,
+      "round": 6,
+      "readyMs": 2616.600000000093,
+      "firstRenderMs": 402.60000000009313,
+      "livingRequestMs": 2616.5,
+      "meanFrameMs": 16.665714285714284,
+      "p95FrameMs": 16.700000000000728,
+      "fps": 60.003428767358145,
+      "calls": [
+        346,
+        348
+      ],
+      "triangles": [
+        471118,
+        471374
+      ],
+      "buffer": [
+        390,
+        844
+      ],
+      "gpu": "ANGLE (NVIDIA, ANGLE Metal Renderer: NVIDIA GeForce RTX 4070 Laptop GPU (NVMTL over NVIDIA GeForce RTX 4070 Laptop GPU (NVK AD106-A)), Unspecified Version)"
+    }
+  ],
+  "errors": []
+}

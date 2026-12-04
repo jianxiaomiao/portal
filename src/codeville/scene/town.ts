@@ -278,26 +278,30 @@ export class Town {
     this.rig?.resize(w, h)
   }
   private syncNeighborhood() {
-    const enabled = this.shadow.enabled && !this.shedScenery
-    if (!this.ready) return
-    if (enabled) {
-      void this.layers.select('living', 'neighborhood', async signal => {
-        const { Neighborhood } = await import('./neighborhood')
-        signal.throwIfAborted()
-        const neighborhood = new Neighborhood()
-        return {
-          attach: () => {
-            this.neighborhood = neighborhood
-            neighborhood.group.visible = !this.chapter && !this.selected
-            this.scene.add(neighborhood.group)
-          },
-          dispose: () => {
-            neighborhood.dispose()
-            if (this.neighborhood === neighborhood) this.neighborhood = undefined
-          },
-        }
-      }).catch(error => console.warn('街区动态层加载失败', error))
-    } else void this.layers.select('living')
+    if (!this.ready || !this.motion || !this.registry) return
+    const compact = matchMedia('(max-width:780px), (pointer:coarse)').matches || !this.shadow.enabled || this.shedScenery
+    const motion = this.motion, registry = this.registry
+    void this.layers.select('living', compact ? 'neighborhood-small' : 'neighborhood', async signal => {
+      const { Neighborhood } = await import('./neighborhood')
+      signal.throwIfAborted()
+      const scenery = new Neighborhood(this.world, motion.tracks.vehicle.rest.node, compact)
+      return {
+        attach: () => {
+          scenery.district.attachAwnings(registry.surfaces.filter(mesh => mesh.name.includes('DistrictMarket')))
+          this.neighborhood = scenery
+          motion.vehiclePace = () => scenery.vanSpeed()
+          scenery.group.visible = !this.chapter && !this.selected
+          this.scene.add(scenery.group)
+        },
+        dispose: () => {
+          scenery.dispose()
+          if (this.neighborhood === scenery) {
+            this.neighborhood = undefined
+            motion.vehiclePace = undefined
+          }
+        },
+      }
+    }).catch(error => console.warn('街区动态层加载失败', error))
   }
   private syncFestival() {
     const id = this.world.state.festival
@@ -522,17 +526,17 @@ export class Town {
     }
     const scenery = this.neighborhood
     if (scenery) {
-      scenery.group.visible = this.shadow.enabled && !this.shedScenery && !this.chapter && !this.selected
-      if (this.quality === 'auto' && scenery.group.visible && !document.hidden && dt > 0) {
+      scenery.group.visible = !this.chapter && !this.selected
+      if (this.quality === 'auto' && !this.shedScenery && scenery.group.visible && !document.hidden && dt > 0) {
         this.slowSeconds += Math.min(dt,250) / 1000
         this.slowFrames++
         if (this.slowSeconds >= 4) {
           this.shedScenery = this.slowFrames / this.slowSeconds < 24
           this.slowSeconds = this.slowFrames = 0
-          if (this.shedScenery) { scenery.group.visible = false; this.clouds?.setDetail(0) }
+          if (this.shedScenery) { this.clouds?.setDetail(0); this.syncNeighborhood() }
         }
       }
-      scenery.update(dt/1000,motion.active && motion.level > 0)
+      this.neighborhood?.update(dt/1000,motion.active && motion.level > 0)
     }
     this.clouds?.step(dt / 1000, motion.active && motion.level > 0)
     this.atmosphere.step(dt/1000,motion.active)

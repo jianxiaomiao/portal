@@ -7,7 +7,7 @@ export const townViews = {
   reverse: { target: [-0.7, 0.6, -2.1], offset: [-15, 45, -50], width: 60, height: 35 },
   residential: { target: [-9.4, 1.2, -17.6], offset: [3, 8, 12], width: 21, height: 12 },
   market: { target: [23.8, 0.8, -1.2], offset: [6, 10, 13], width: 16, height: 10.3 },
-  quay: { target: [-22.4, 0.7, 0.45], offset: [-7, 9, 11], width: 18, height: 11.5 },
+  quay: { target: [-21.65, 0.2, 0.45], offset: [2.2, 14, 8], width: 15.8, height: 11.5 },
 } satisfies Record<string, Shot>
 export const districtNames = { residential: '住宅街', market: '街市', quay: '滨水公园' } as const
 export type TownView = Exclude<keyof typeof townViews, 'portrait'>
