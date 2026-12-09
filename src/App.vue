@@ -5,7 +5,6 @@ import { href } from './catalog'
 import type { TownLoadProgress } from './codeville/scene/model'
 import TownStage from './components/TownStage.vue'
 import OneTakeStage from './components/OneTakeStage.vue'
-import LivingBlueprintPage from './blueprint/LivingBlueprintPage.vue'
 
 const props = defineProps<{
   route: string
@@ -52,35 +51,30 @@ function updateEntry(progress: TownLoadProgress | null) {
 
 <template>
   <div class="ed-page" :data-route="route">
-    <!-- Dedicated /living-blueprint/ Experimental Engineering Portfolio Route -->
-    <LivingBlueprintPage v-if="route === '/living-blueprint/'" />
-
-    <template v-else>
-      <PagePreloader
-        v-if="entry && route === '/explore/'"
-        :load="entry"
-        @reveal="revealPage" @finished="entry = null"
-      />
-      <!-- Dedicated /explore/ Full 3D Route -->
-      <main v-if="route === '/explore/'" class="ed-explore-wrap">
-        <div class="pb-shell">
-          <div class="pb-section-head">
-            <div>
-              <span class="pb-kicker">CODEVILLE 3D WORLD</span>
-              <h1 class="pb-title">微缩开发者小镇全屏漫游</h1>
-            </div>
-            <a class="pb-btn" :href="href('/')">← 返回首页</a>
+    <PagePreloader
+      v-if="entry && route === '/explore/'"
+      :load="entry"
+      @reveal="revealPage" @finished="entry = null"
+    />
+    <!-- Dedicated /explore/ Full 3D Route -->
+    <main v-if="route === '/explore/'" class="ed-explore-wrap">
+      <div class="pb-shell">
+        <div class="pb-section-head">
+          <div>
+            <span class="pb-kicker">CODEVILLE 3D WORLD</span>
+            <h1 class="pb-title">微缩开发者小镇全屏漫游</h1>
           </div>
-          <TownStage :auto-start="true" :compact="false" @load-progress="updateEntry" />
+          <a class="pb-btn" :href="href('/')">← 返回首页</a>
         </div>
-      </main>
-
-      <!-- Main One-Take Spatial Journey Home (Codeville 4 Buildings -> Studio Book -> 5-Chapter Pop-Up Book) -->
-      <div v-else :class="{ 'home-covered': homeCovered }">
-        <OneTakeStage :home-opening="route === '/'" :resume="resumingHome"
-          @load-progress="updateEntry" @reveal="revealPage" @finished="entry = null" />
+        <TownStage :auto-start="true" :compact="false" @load-progress="updateEntry" />
       </div>
-    </template>
+    </main>
+
+    <!-- Main One-Take Spatial Journey Home (Codeville 4 Buildings -> Studio Book -> 5-Chapter Pop-Up Book) -->
+    <div v-else :class="{ 'home-covered': homeCovered }">
+      <OneTakeStage :home-opening="route === '/'" :resume="resumingHome"
+        @load-progress="updateEntry" @reveal="revealPage" @finished="entry = null" />
+    </div>
   </div>
 </template>
 

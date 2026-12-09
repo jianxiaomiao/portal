@@ -4,9 +4,9 @@ import { bpAsset, PRODUCTS_SUMMARY } from '../data'
 import { easeInOutCubic, easeOutCubic, lerp, segment, useStickyProgress } from '../useScrollProgress'
 
 const trackRef = ref<HTMLElement | null>(null)
-const { progress, reducedMotion, isCompact } = useStickyProgress(trackRef, { staticFallback: 0 })
+const { progress, reducedMotion, isCompact, shortViewport } = useStickyProgress(trackRef, { staticFallback: 0 })
 
-const isStatic = computed(() => reducedMotion.value || isCompact.value)
+const isStatic = computed(() => reducedMotion.value || isCompact.value || shortViewport.value)
 const showResumePanel = ref(false)
 
 // Scroll choreography phases (0..1):
@@ -131,7 +131,7 @@ const flowProduct = PRODUCTS_SUMMARY[2]
         </div>
         <h1 class="mob-title lb-serif">让软件运行，<br />让系统相连。</h1>
         <p class="mob-bio">
-          独立完成并上线运行三套软件系统，包含完整前后端实现、真实业务闭环与跨系统集成验收记录。
+          三套软件的前后端工程作品，包含真实业务实拍与跨系统集成验收记录。
         </p>
 
         <!-- Primary Resume CTA + Secondary Links -->
@@ -167,7 +167,7 @@ const flowProduct = PRODUCTS_SUMMARY[2]
       <div class="mob-multi">
         <div class="mob-multi-head">
           <span class="lb-kicker">02A / NEXUS · 三端边界</span>
-          <h2 class="mob-sub-h2 lb-serif">一处控制台核心，三端清晰边界</h2>
+          <h2 class="mob-sub-h2 lb-serif">一处控制台核心，三端清晰<span class="h2n-no-break">边界</span></h2>
         </div>
         <div class="lb-win">
           <div class="lb-win-bar">
@@ -179,11 +179,11 @@ const flowProduct = PRODUCTS_SUMMARY[2]
         </div>
         <div class="mob-multi-pair">
           <div class="mob-mini-card">
-            <img :src="bpAsset('nx-electron.png')" alt="Nexus Electron 桌面端" />
+            <img loading="lazy" decoding="async" :src="bpAsset('nx-electron.webp')" alt="Nexus Electron 桌面端" />
             <span class="cap-badge is-green">Electron · 共享 Vue 源码</span>
           </div>
           <div class="mob-mini-card">
-            <img :src="bpAsset('nx-android.png')" alt="Nexus Android 竖屏端" class="is-portrait" />
+            <img loading="lazy" decoding="async" :src="bpAsset('nx-android.webp')" alt="Nexus Android 竖屏端" class="is-portrait" />
             <span class="cap-badge is-brass">Android · 独立 UI / 复用 API</span>
           </div>
         </div>
@@ -215,7 +215,7 @@ const flowProduct = PRODUCTS_SUMMARY[2]
 
       <div class="lb-shell h2n-stage">
         <!-- ==================== ACT 01 MASTHEAD (IMMEDIATELY VISIBLE AT Y=0) ==================== -->
-        <header class="h2n-hero-head" :style="heroTextStyle">
+        <header class="h2n-hero-head" :style="heroTextStyle" :inert="!isStatic && heroFade > 0.5">
           <div class="h2n-hero-left">
             <div class="h2n-meta-row">
               <span class="lb-kicker">简小淼 · 个人工程项目集</span>
@@ -226,7 +226,7 @@ const flowProduct = PRODUCTS_SUMMARY[2]
               <span>让系统相连。</span>
             </h1>
             <p class="h2n-author-line">
-              由简小淼独立设计开发并上线运行的三套软件系统，已留存隔离业务实拍与跨系统集成验收记录。
+              简小淼的三套软件工程作品，已留存隔离业务实拍与跨系统集成验收记录。
             </p>
           </div>
 
@@ -295,7 +295,7 @@ const flowProduct = PRODUCTS_SUMMARY[2]
         <header class="h2n-multi-head" :style="multiHeaderStyle" :aria-hidden="!isStatic && multiT < 0.1">
           <div class="h2n-multi-left">
             <span class="lb-kicker">ACT 02A / NEXUS · MULTI-PLATFORM ARCHITECTURE</span>
-            <h2 class="lb-act-h2">一处控制台核心，三端清晰边界</h2>
+            <h2 class="lb-act-h2">一处控制台核心，三端清晰<span class="h2n-no-break">边界</span></h2>
           </div>
           <div class="h2n-multi-right">
             <p class="lb-lead">
@@ -343,7 +343,7 @@ const flowProduct = PRODUCTS_SUMMARY[2]
                 <span class="lb-win-provenance">历史实拍</span>
               </div>
               <div class="h2n-win-img-wrap">
-                <img :src="bpAsset('nx-electron.png')" alt="Nexus Electron 桌面客户端界面" />
+                <img loading="lazy" decoding="async" :src="bpAsset('nx-electron.webp')" alt="Nexus Electron 桌面客户端界面" />
               </div>
             </div>
             <figcaption class="h2n-wing-cap">
@@ -387,7 +387,7 @@ const flowProduct = PRODUCTS_SUMMARY[2]
                 <span>5G</span>
               </div>
               <div class="h2n-phone-screen">
-                <img :src="bpAsset('nx-android.png')" alt="Nexus uni-app Android 真机配额管理竖屏界面" />
+                <img loading="lazy" decoding="async" :src="bpAsset('nx-android.webp')" alt="Nexus uni-app Android 真机配额管理竖屏界面" />
               </div>
             </div>
             <figcaption class="h2n-wing-cap is-right">
@@ -661,6 +661,8 @@ const flowProduct = PRODUCTS_SUMMARY[2]
   border-bottom: 1px solid var(--lb-rule);
   will-change: transform, opacity;
 }
+
+.h2n-no-break { white-space: nowrap; }
 
 .h2n-multi-head .lb-act-h2 {
   font-size: clamp(32px, 3.4vw, 48px);

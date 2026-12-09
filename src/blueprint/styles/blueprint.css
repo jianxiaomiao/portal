@@ -3,6 +3,24 @@
    Varied Paper ↔ Botanical Obsidian Cadence + Dedicated Mobile Layout
    ============================================================================ */
 
+.lb-document {
+  scroll-padding-top: 88px;
+}
+.lb-document body {
+  margin: 0;
+  background: #f6f4ec;
+}
+.lb-root button {
+  font: inherit;
+}
+.lb-root :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lb-document { scroll-behavior: smooth; }
+}
+
 .lb-root {
   --lb-paper: #f6f4ec;
   --lb-paper-warm: #f8f6ef;
@@ -29,8 +47,8 @@
   --lb-brass: #b58643;
   --lb-brass-bright: #e0ba7b;
 
-  --lb-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', Georgia, serif;
-  --lb-sans: 'PingFang SC', 'Hiragino Sans GB', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --lb-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', Georgia, serif;
+  --lb-sans: 'PingFang SC', 'Hiragino Sans GB', 'Inter', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
   --lb-mono: 'SF Mono', 'JetBrains Mono', Menlo, Monaco, Consolas, ui-monospace, monospace;
 
   --lb-nav-h: 54px;

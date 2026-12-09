@@ -1,275 +1,266 @@
 [
   {
-    "file": "nx-app.png",
+    "file": "nx-app.webp",
     "source": "phase1/screenshots/nx-live-applications.png",
     "provenance": "local-live",
     "width": 1440,
-    "height": 846
+    "height": 846,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nx-electron.png",
+    "file": "nx-electron.webp",
     "source": "phase1/screenshots/nx-electron-window.png",
     "provenance": "historical-device",
     "width": 1200,
-    "height": 738
+    "height": 738,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nx-android.png",
+    "file": "nx-android.webp",
     "source": "phase1/screenshots/nx-android-quota.png",
     "provenance": "historical-device",
     "width": 640,
-    "height": 1086
+    "height": 1256,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nx-hash-ready.png",
+    "file": "nx-hash-ready.webp",
     "source": "phase1/screenshots/nx-live-hash-ready.png",
     "provenance": "local-live",
     "width": 1187,
-    "height": 779
+    "height": 779,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nx-hash-resp.png",
+    "file": "nx-hash-resp.webp",
     "source": "phase1/screenshots/nx-live-hash-response.png",
     "provenance": "local-live",
     "width": 1187,
-    "height": 779
+    "height": 779,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nx-async-queued.png",
+    "file": "nx-async-queued.webp",
     "source": "phase1/screenshots/nx-live-async-queued.png",
     "provenance": "local-live",
     "width": 1187,
-    "height": 567
+    "height": 567,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nx-async-running.png",
+    "file": "nx-async-running.webp",
     "source": "phase1/screenshots/nx-live-async-running.png",
     "provenance": "local-live",
     "width": 1187,
-    "height": 567
+    "height": 567,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nx-async-result.png",
+    "file": "nx-async-result.webp",
     "source": "phase1/screenshots/nx-live-async-result.png",
     "provenance": "local-live",
     "width": 1187,
-    "height": 785
+    "height": 785,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nx-png-evidence.png",
+    "file": "nx-png-evidence.webp",
     "source": "phase1/screenshots/nx-live-target-result.png",
     "provenance": "local-live",
     "width": 640,
-    "height": 330
+    "height": 330,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nc-hero.png",
+    "file": "nc-hero.webp",
     "source": "phase1/screenshots/nc-live-agent-read-state.png",
     "provenance": "local-live",
     "width": 1440,
-    "height": 792
+    "height": 792,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nc-widget-closed.png",
-    "source": "phase1/screenshots/nc-live-widget-closed.png",
-    "provenance": "local-live",
-    "width": 1000,
-    "height": 625
-  },
-  {
-    "file": "nc-widget-open.png",
+    "file": "nc-widget-open.webp",
     "source": "phase1/screenshots/nc-live-widget-open.png",
     "provenance": "local-live",
     "width": 446,
-    "height": 702
+    "height": 702,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nc-widget-typing.png",
+    "file": "nc-widget-typing.webp",
     "source": "phase1/screenshots/nc-live-visitor-typing.png",
     "provenance": "local-live",
     "width": 446,
-    "height": 702
+    "height": 702,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nc-widget-sent.png",
+    "file": "nc-widget-sent.webp",
     "source": "phase1/screenshots/nc-live-visitor-sent.png",
     "provenance": "local-live",
     "width": 446,
-    "height": 702
+    "height": 702,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nc-widget-recv.png",
+    "file": "nc-widget-recv.webp",
     "source": "phase1/screenshots/nc-live-visitor-received.png",
     "provenance": "local-live",
     "width": 446,
-    "height": 702
+    "height": 702,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nc-agent-ready.png",
+    "file": "nc-agent-ready.webp",
     "source": "phase1/screenshots/nc-live-agent-ready.png",
     "provenance": "local-live",
     "width": 1100,
-    "height": 625
+    "height": 625,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nc-agent-recv.png",
+    "file": "nc-agent-recv.webp",
     "source": "phase1/screenshots/nc-live-agent-received.png",
     "provenance": "local-live",
     "width": 1100,
-    "height": 625
+    "height": 625,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nc-agent-typing.png",
-    "source": "phase1/screenshots/nc-live-agent-typing.png",
-    "provenance": "local-live",
-    "width": 1100,
-    "height": 625
-  },
-  {
-    "file": "nc-agent-replied.png",
+    "file": "nc-agent-replied.webp",
     "source": "phase1/screenshots/nc-live-agent-replied.png",
     "provenance": "local-live",
     "width": 1100,
-    "height": 625
+    "height": 625,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nc-agent-read.png",
+    "file": "nc-agent-read.webp",
     "source": "phase1/screenshots/nc-live-agent-read-state.png",
     "provenance": "local-live",
     "width": 1100,
-    "height": 625
+    "height": 625,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "fo-hero.png",
+    "file": "fo-hero.webp",
     "source": "phase1/screenshots/fo-ecs-external-queue.png",
     "provenance": "historical-ecs",
     "width": 1440,
-    "height": 743
+    "height": 743,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "fo-open.png",
-    "source": "phase1/screenshots/fo-live-open.png",
-    "provenance": "local-live",
-    "width": 720,
-    "height": 594
-  },
-  {
-    "file": "fo-processing.png",
-    "source": "phase1/screenshots/fo-live-processing.png",
-    "provenance": "local-live",
-    "width": 720,
-    "height": 702
-  },
-  {
-    "file": "fo-closed.png",
-    "source": "phase1/screenshots/fo-live-closed.png",
-    "provenance": "local-live",
-    "width": 720,
-    "height": 864
-  },
-  {
-    "file": "ecs-nc-recv.png",
+    "file": "ecs-nc-recv.webp",
     "source": "phase1/screenshots/nc-ecs-visitor-receives.png",
     "provenance": "historical-ecs",
     "width": 960,
-    "height": 516
+    "height": 516,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "ecs-nx-deliver.png",
+    "file": "ecs-nx-deliver.webp",
     "source": "phase1/screenshots/nx-ecs-ticket-delivered.png",
     "provenance": "historical-ecs",
     "width": 960,
-    "height": 569
+    "height": 569,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "ecs-fo-queue.png",
+    "file": "ecs-fo-queue.webp",
     "source": "phase1/screenshots/fo-ecs-external-queue.png",
     "provenance": "historical-ecs",
     "width": 960,
-    "height": 386
+    "height": 386,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "ecs-fo-claimed.png",
-    "source": "phase1/screenshots/fo-ecs-claimed.png",
-    "provenance": "historical-ecs",
-    "width": 960,
-    "height": 386
-  },
-  {
-    "file": "mark-flowops.png",
+    "file": "mark-flowops.webp",
     "source": "phase1/marks/flowops.png",
     "provenance": "historical-mark",
     "width": 220,
-    "height": 75
+    "height": 75,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "mark-newcrisp.png",
+    "file": "mark-newcrisp.webp",
     "source": "phase1/marks/newcrisp.png",
     "provenance": "historical-mark",
     "width": 218,
-    "height": 60
+    "height": 60,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "mark-nexus.png",
+    "file": "mark-nexus.webp",
     "source": "phase1/marks/nexus.png",
     "provenance": "historical-mark",
     "width": 181,
-    "height": 72
+    "height": 72,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "fo-s0-open.png",
+    "file": "fo-s0-open.webp",
     "source": "phase1/screenshots/fo-live-open.png",
     "provenance": "local-live",
     "width": 720,
-    "height": 864
+    "height": 864,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "fo-s1-assigned.png",
+    "file": "fo-s1-assigned.webp",
     "source": "phase1/screenshots/fo-live-assigned.png",
     "provenance": "local-live",
     "width": 720,
-    "height": 864
+    "height": 864,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "fo-s2-accepted.png",
+    "file": "fo-s2-accepted.webp",
     "source": "phase1/screenshots/fo-live-accepted.png",
     "provenance": "local-live",
     "width": 720,
-    "height": 864
+    "height": 864,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "fo-s3-processing.png",
+    "file": "fo-s3-processing.webp",
     "source": "phase1/screenshots/fo-live-processing.png",
     "provenance": "local-live",
     "width": 720,
-    "height": 864
+    "height": 864,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "fo-s4-pending.png",
+    "file": "fo-s4-pending.webp",
     "source": "phase1/screenshots/fo-live-pending.png",
     "provenance": "local-live",
     "width": 720,
-    "height": 864
+    "height": 864,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "fo-s5-resolved.png",
+    "file": "fo-s5-resolved.webp",
     "source": "phase1/screenshots/fo-live-resolved.png",
     "provenance": "local-live",
     "width": 720,
-    "height": 864
+    "height": 864,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "fo-s6-closed.png",
+    "file": "fo-s6-closed.webp",
     "source": "phase1/screenshots/fo-live-closed.png",
     "provenance": "local-live",
     "width": 720,
-    "height": 864
+    "height": 864,
+    "encoding": "Lossless WebP"
   },
   {
-    "file": "nc-agent-mobile.png",
+    "file": "nc-agent-mobile.webp",
     "source": "phase1/screenshots/nc-live-agent-read-state.png",
     "provenance": "local-live",
     "width": 706,
-    "height": 527
+    "height": 527,
+    "encoding": "Lossless WebP"
   }
 ]

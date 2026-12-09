@@ -4,9 +4,9 @@ import { bpAsset, NEWCRISP_STAGES } from '../data'
 import { clamp, easeInOutCubic, lerp, useStickyProgress } from '../useScrollProgress'
 
 const trackRef = ref<HTMLElement | null>(null)
-const { progress, reducedMotion, isCompact } = useStickyProgress(trackRef, { staticFallback: 0.95 })
+const { progress, reducedMotion, isCompact, shortViewport } = useStickyProgress(trackRef, { staticFallback: 0.95 })
 
-const isStatic = computed(() => reducedMotion.value || isCompact.value)
+const isStatic = computed(() => reducedMotion.value || isCompact.value || shortViewport.value)
 const manualIndex = ref<number | null>(null)
 const showRecoveryDemo = ref(false)
 
@@ -74,7 +74,7 @@ function selectStage(idx: number) {
           <span class="lb-win-provenance">seq 1 发 / seq 2 收</span>
         </div>
         <div class="nc-mob-widget-wrap">
-          <img :src="bpAsset('nc-widget-recv.png')" alt="访客端 Widget 完整双向会话与已读状态" />
+          <img loading="lazy" decoding="async" :src="bpAsset('nc-widget-recv.webp')" alt="访客端 Widget 完整双向会话与已读状态" />
         </div>
       </div>
 
@@ -93,7 +93,7 @@ function selectStage(idx: number) {
           <span class="lb-win-title">坐席工作台 · 实时会话区</span>
           <span class="lb-win-provenance">已读同步</span>
         </div>
-        <img :src="bpAsset('nc-agent-mobile.png')" alt="NewCrisp 客服工作台真实会话区域与已读标记" />
+        <img loading="lazy" decoding="async" :src="bpAsset('nc-agent-mobile.webp')" alt="NewCrisp 客服工作台真实会话区域与已读标记" />
       </div>
     </div>
 
@@ -110,16 +110,16 @@ function selectStage(idx: number) {
           <div class="nc-head-right">
             <div class="nc-boundary-bar">
               <span class="lb-chip is-green">Shadow DOM 样式隔离（非完整安全沙箱）</span>
-              <span class="lb-chip">iframe 承载聊天应用 · Origin / CSP</span>
+              <span class="lb-chip">iframe 承载聊天应用 · 校验消息来源</span>
             </div>
-            <div class="nc-beats" role="tablist" aria-label="NewCrisp 实时通信八阶段">
+            <div class="nc-beats" role="group" aria-label="NewCrisp 实时通信八阶段">
               <button
                 v-for="(s, idx) in NEWCRISP_STAGES"
                 :key="s.id"
                 type="button"
                 class="nc-beat-btn lb-mono"
                 :class="{ 'is-active': idx === activeIndex, 'is-done': idx < activeIndex }"
-                @click="selectStage(idx)"
+                :aria-pressed="activeIndex === idx" @click="selectStage(idx)"
               >
                 0{{ idx + 1 }}
               </button>
@@ -142,13 +142,13 @@ function selectStage(idx: number) {
               <div class="lb-win-bar">
                 <div class="lb-win-dots"><span /><span /><span /></div>
                 <span class="lb-win-title">
-                  <img :src="bpAsset('mark-newcrisp.png')" alt="" />
+                  <img loading="lazy" decoding="async" :src="bpAsset('mark-newcrisp.webp')" alt="" />
                   小淼测试站点 · Widget
                 </span>
                 <span class="lb-win-provenance">本轮实拍</span>
               </div>
               <div class="nc-widget-viewport">
-                <img
+                <img loading="lazy" decoding="async"
                   v-for="(s, idx) in NEWCRISP_STAGES"
                   :key="s.id + '-v'"
                   :src="s.visitorImg"
@@ -257,7 +257,7 @@ function selectStage(idx: number) {
 
             <!-- Unobtrusive Optional Deep-Dive Demo -->
             <div class="nc-demo-wrap">
-              <button type="button" class="nc-demo-btn lb-mono" @click="showRecoveryDemo = !showRecoveryDemo">
+              <button type="button" class="nc-demo-btn lb-mono" :aria-expanded="showRecoveryDemo" @click="showRecoveryDemo = !showRecoveryDemo">
                 <span>[工程机制演示] 丢 ACK / 断线补拉</span>
                 <span>{{ showRecoveryDemo ? '−' : '+' }}</span>
               </button>
@@ -274,13 +274,13 @@ function selectStage(idx: number) {
               <div class="lb-win-bar">
                 <div class="lb-win-dots"><span /><span /><span /></div>
                 <span class="lb-win-title">
-                  <img :src="bpAsset('mark-newcrisp.png')" alt="" />
+                  <img loading="lazy" decoding="async" :src="bpAsset('mark-newcrisp.webp')" alt="" />
                   小淼测试工作室 · 客服工作台（坐席 B）
                 </span>
                 <span class="lb-win-provenance">本轮实拍 · 同会话</span>
               </div>
               <div class="nc-agent-viewport">
-                <img
+                <img loading="lazy" decoding="async"
                   v-for="(s, idx) in NEWCRISP_STAGES"
                   :key="s.id + '-a'"
                   :src="s.agentImg"

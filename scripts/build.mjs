@@ -25,7 +25,8 @@ try {
       route.endsWith('/') ? route + 'index.html' : route,
     )
     await mkdir(dirname(file), { recursive: true })
-    await writeFile(file, await render(route, template))
+    const routeTemplate = route === '/living-blueprint/' ? await readFile(file, 'utf8') : template
+    await writeFile(file, await render(route, routeTemplate))
   }
   console.log('Static HTML:', routes.join(' '))
 } finally {

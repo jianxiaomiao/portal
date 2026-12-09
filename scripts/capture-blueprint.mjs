@@ -1,12 +1,13 @@
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
-import { mkdirSync, writeFileSync, renameSync, readdirSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync, renameSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const ROOT = '/Users/xiaomiao/portal-engineering-portfolio-gemini'
-const OUT = join(ROOT, 'reports', 'living-blueprint-phase35')
-rmSync(OUT, { recursive: true, force: true })
-mkdirSync(OUT, { recursive: true })
+const ROOT = fileURLToPath(new URL('../', import.meta.url))
+const reports = join(ROOT, 'reports')
+mkdirSync(reports, { recursive: true })
+const OUT = mkdtempSync(join(reports, 'living-blueprint-capture-'))
 
 const PORT = 4189
 const URL = `http://127.0.0.1:${PORT}/living-blueprint/`
@@ -17,7 +18,14 @@ function startPreview() {
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('vite preview timeout')), 15000)
+    const timer = setTimeout(() => {
+      proc.kill('SIGTERM')
+      reject(new Error('vite preview timeout'))
+    }, 15000)
+    proc.once('error', (error) => {
+      clearTimeout(timer)
+      reject(error)
+    })
     const onData = (chunk) => {
       if (chunk.toString().includes(String(PORT))) {
         clearTimeout(timer)
@@ -47,15 +55,16 @@ async function scrollToTrackProgress(page, selector, p) {
 
 const server = await startPreview()
 const report = {
-  phase: 'Phase 3.5',
+  phase: 'Living Blueprint',
   url: URL,
   phase3BaselineMobileHeightPx: 13941,
   checks: {},
   errors: [],
 }
 
+let browser
 try {
-  const browser = await chromium.launch({ headless: true })
+  browser = await chromium.launch({ headless: true })
 
   // 1. DESKTOP 1440x900: Key Screenshots + Forward/Reverse/Fast-Jump Checks
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })
@@ -70,7 +79,10 @@ try {
     overflowX: document.documentElement.scrollWidth - window.innerWidth,
     hasAuthor: document.body.innerText.includes('简小淼'),
     hasRole: document.body.innerText.includes('Java 后端与全栈开发实习'),
-    imagesLoaded: Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0),
+    visibleImagesLoaded: Array.from(document.images).filter((img) => {
+      const rect = img.getBoundingClientRect()
+      return rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight
+    }).every((img) => img.complete && img.naturalWidth > 0),
     imageCount: document.images.length,
   }))
   await page.screenshot({ path: join(OUT, '01-desktop-hero.png') })
@@ -156,7 +168,10 @@ try {
   const mobMetrics = await mobPage.evaluate(() => ({
     overflowX: document.documentElement.scrollWidth - window.innerWidth,
     bodyHeightPx: document.body.scrollHeight,
-    imagesLoaded: Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0),
+    visibleImagesLoaded: Array.from(document.images).filter((img) => {
+      const rect = img.getBoundingClientRect()
+      return rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight
+    }).every((img) => img.complete && img.naturalWidth > 0),
   }))
   report.checks.mobile390 = {
     ...mobMetrics,
@@ -245,4 +260,5 @@ try {
   console.log('PHASE 3.5 VERIFICATION REPORT:\n' + JSON.stringify(report, null, 2))
 } finally {
   server.kill('SIGTERM')
+  await browser?.close()
 }

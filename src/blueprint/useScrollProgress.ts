@@ -31,7 +31,7 @@ export function easeInOutCubic(t: number): number {
 /**
  * Computes deterministic 0..1 scroll progress for a sticky track element.
  * Supports forward scroll, reverse scroll, fast jump, and anchor jumps with zero timers.
- * When prefers-reduced-motion is enabled or viewport is compact (< 960px),
+ * When prefers-reduced-motion is enabled or the full sticky stage cannot fit,
  * returns `staticFallback` so all key states remain cleanly readable without sticky trapping.
  */
 export function useStickyProgress(
@@ -44,6 +44,7 @@ export function useStickyProgress(
   const progress = ref(options?.staticFallback ?? 0)
   const isInView = ref(false)
   const reducedMotion = ref(false)
+  const shortViewport = ref(false)
   const isCompact = ref(false)
 
   let rafId = 0
@@ -56,7 +57,10 @@ export function useStickyProgress(
     const compact = window.innerWidth < 960
     isCompact.value = compact
 
-    if (reducedMotion.value || compact) {
+    // Each stage has a 756px minimum and sits below the 54px header.
+    shortViewport.value = window.innerHeight < 810
+
+    if (reducedMotion.value || compact || shortViewport.value) {
       progress.value = options?.staticFallback ?? 0.65
       isInView.value = true
       return
@@ -91,6 +95,7 @@ export function useStickyProgress(
 
     window.addEventListener('scroll', scheduleMeasure, { passive: true })
     window.addEventListener('resize', scheduleMeasure, { passive: true })
+    window.addEventListener('pageshow', scheduleMeasure)
 
     if (typeof ResizeObserver !== 'undefined' && trackRef.value) {
       resizeObserver = new ResizeObserver(scheduleMeasure)
@@ -106,6 +111,7 @@ export function useStickyProgress(
     if (typeof window !== 'undefined') {
       window.removeEventListener('scroll', scheduleMeasure)
       window.removeEventListener('resize', scheduleMeasure)
+      window.removeEventListener('pageshow', scheduleMeasure)
     }
     if (resizeObserver) resizeObserver.disconnect()
   })
@@ -115,6 +121,7 @@ export function useStickyProgress(
     isInView,
     reducedMotion,
     isCompact,
+    shortViewport,
   }
 }
 
@@ -136,6 +143,7 @@ export function useGlobalBlueprintScroll(
 
   let rafId = 0
   let mql: MediaQueryList | null = null
+  let resizeObserver: ResizeObserver | null = null
 
   function measure() {
     rafId = 0
@@ -154,7 +162,7 @@ export function useGlobalBlueprintScroll(
       const el = document.getElementById(id)
       if (!el) continue
       const rect = el.getBoundingClientRect()
-      if (rect.top <= probeY && rect.bottom > probeY) {
+      if (rect.top <= probeY) {
         foundAct = id
       }
       if (darkActIds.includes(id) && rect.top <= headerProbeY && rect.bottom > headerProbeY) {
@@ -182,6 +190,11 @@ export function useGlobalBlueprintScroll(
     mql.addEventListener('change', onMotionChange)
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule, { passive: true })
+    window.addEventListener('pageshow', schedule)
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(schedule)
+      resizeObserver.observe(document.documentElement)
+    }
     measure()
   })
 
@@ -191,7 +204,9 @@ export function useGlobalBlueprintScroll(
     if (typeof window !== 'undefined') {
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
+      window.removeEventListener('pageshow', schedule)
     }
+    resizeObserver?.disconnect()
   })
 
   return {

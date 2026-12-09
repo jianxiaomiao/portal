@@ -58,9 +58,11 @@ export const districts = [
   ['market', '街市'],
   ['quay', '滨水公园'],
 ] as const
+export const livingBlueprintRoute = '/living-blueprint/'
+
 export const pageTitles: Record<string, string> = {
   '/': '简小淼 · 软件作品与 Codeville 小镇',
-  '/living-blueprint/': '简小淼 · Living Blueprint 动态工程蓝图',
+  [livingBlueprintRoute]: '简小淼 · Living Blueprint 动态工程蓝图',
   '/explore/': '探索 Codeville 小镇',
   '/systems/': 'Systems Lab · 系统实验室',
   '/studio/': 'Studio · 个人工作室',

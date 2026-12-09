@@ -4,9 +4,9 @@ import { bpAsset, FLOWOPS_LIFECYCLE } from '../data'
 import { clamp, easeInOutCubic, useStickyProgress } from '../useScrollProgress'
 
 const trackRef = ref<HTMLElement | null>(null)
-const { progress, reducedMotion, isCompact } = useStickyProgress(trackRef, { staticFallback: 0.96 })
+const { progress, reducedMotion, isCompact, shortViewport } = useStickyProgress(trackRef, { staticFallback: 0.96 })
 
-const isStatic = computed(() => reducedMotion.value || isCompact.value)
+const isStatic = computed(() => reducedMotion.value || isCompact.value || shortViewport.value)
 const manualIndex = ref<number | null>(null)
 
 // Normalized 7-stage scroll thresholds (Section 9.5):
@@ -75,14 +75,14 @@ function selectStage(idx: number) {
       </div>
 
       <!-- 3 Representative State Selector (OPEN v0 / PROCESSING v3 / CLOSED v6) -->
-      <div class="fo-mob-tabs" role="tablist">
+      <div class="fo-mob-tabs" role="group">
         <button
           v-for="(st, idx) in mobileKeyStages"
           :key="st.id"
           type="button"
           class="fo-mob-tab lb-mono"
           :class="{ 'is-active': mobileTab === idx }"
-          @click="mobileTab = idx"
+          :aria-pressed="mobileTab === idx" @click="mobileTab = idx"
         >
           v{{ st.version }} · {{ st.zh }}
         </button>
@@ -94,7 +94,7 @@ function selectStage(idx: number) {
           <span class="lb-win-title">OPS-20261209-0002 · {{ mobileKeyStages[mobileTab].status }}</span>
           <span class="lb-win-provenance">v{{ mobileKeyStages[mobileTab].version }}</span>
         </div>
-        <img
+        <img loading="lazy" decoding="async"
           :src="mobileKeyStages[mobileTab].drawerImg"
           :alt="`FlowOps 工单 ${mobileKeyStages[mobileTab].zh} 状态`"
         />
@@ -115,7 +115,7 @@ function selectStage(idx: number) {
           </div>
 
           <div class="fo-anchor-pill lb-mono">
-            <img :src="bpAsset('mark-flowops.png')" alt="FlowOps" />
+            <img loading="lazy" decoding="async" :src="bpAsset('mark-flowops.webp')" alt="FlowOps" />
             <div>
               <strong>OPS-20261209-0002</strong>
               <span>小淼测试用例 | 截图结果核查 · P2</span>
@@ -140,7 +140,7 @@ function selectStage(idx: number) {
                 <div class="fo-rail-cursor" :style="{ top: railFillPct + '%' }" />
               </div>
 
-              <ol class="fo-rail-list" role="tablist" aria-label="FlowOps 工单七阶段状态">
+              <ol class="fo-rail-list" role="group" aria-label="FlowOps 工单七阶段状态">
                 <li
                   v-for="(st, idx) in FLOWOPS_LIFECYCLE"
                   :key="st.id"
@@ -151,7 +151,7 @@ function selectStage(idx: number) {
                     'is-pending': idx > activeIndex,
                   }"
                 >
-                  <button type="button" class="fo-rail-btn" @click="selectStage(idx)">
+                  <button type="button" class="fo-rail-btn" :aria-pressed="activeIndex === idx" @click="selectStage(idx)">
                     <span class="fo-node-badge lb-mono">
                       <template v-if="idx < activeIndex">✓</template>
                       <template v-else>{{ idx + 1 }}</template>
@@ -210,14 +210,14 @@ function selectStage(idx: number) {
               <div class="lb-win-bar">
                 <div class="lb-win-dots"><span /><span /><span /></div>
                 <span class="lb-win-title">
-                  <img :src="bpAsset('mark-flowops.png')" alt="" />
+                  <img loading="lazy" decoding="async" :src="bpAsset('mark-flowops.webp')" alt="" />
                   工单详情抽屉 · {{ current.transition }}
                 </span>
                 <span class="lb-win-provenance">本轮实拍 · {{ current.timestamp.slice(11) }}</span>
               </div>
 
               <div class="fo-drawer-viewport">
-                <img
+                <img loading="lazy" decoding="async"
                   v-for="(st, idx) in FLOWOPS_LIFECYCLE"
                   :key="st.id"
                   :src="st.drawerImg"

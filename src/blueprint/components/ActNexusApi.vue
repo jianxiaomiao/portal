@@ -4,9 +4,9 @@ import { bpAsset, NEXUS_API_STAGES } from '../data'
 import { clamp, easeInOutCubic, useStickyProgress } from '../useScrollProgress'
 
 const trackRef = ref<HTMLElement | null>(null)
-const { progress, reducedMotion, isCompact } = useStickyProgress(trackRef, { staticFallback: 0.92 })
+const { progress, reducedMotion, isCompact, shortViewport } = useStickyProgress(trackRef, { staticFallback: 0.92 })
 
-const isStatic = computed(() => reducedMotion.value || isCompact.value)
+const isStatic = computed(() => reducedMotion.value || isCompact.value || shortViewport.value)
 const manualIndex = ref<number | null>(null)
 
 const activeIndex = computed(() => {
@@ -70,7 +70,7 @@ function selectStage(idx: number) {
           <span class="lb-win-title">Nexus API 调试台 · SUCCEEDED</span>
           <span class="lb-win-provenance">本轮实拍</span>
         </div>
-        <img :src="bpAsset('nx-async-result.png')" alt="Nexus 异步截图任务完成界面" />
+        <img loading="lazy" decoding="async" :src="bpAsset('nx-async-result.webp')" alt="Nexus 异步截图任务完成界面" />
       </div>
     </div>
 
@@ -84,14 +84,14 @@ function selectStage(idx: number) {
             <h2 class="lb-act-h2">从同步请求到异步截图任务</h2>
           </div>
 
-          <div class="napi-stepper" role="tablist" aria-label="Nexus API 执行阶段">
+          <div class="napi-stepper" role="group" aria-label="Nexus API 执行阶段">
             <button
               v-for="(stage, idx) in NEXUS_API_STAGES"
               :key="stage.id"
               type="button"
               class="napi-step"
               :class="{ 'is-active': idx === activeIndex, 'is-done': idx < activeIndex }"
-              @click="selectStage(idx)"
+              :aria-pressed="activeIndex === idx" @click="selectStage(idx)"
             >
               <span class="lb-mono num">0{{ idx + 1 }}</span>
               <span class="txt">{{ stage.label }}</span>
@@ -220,14 +220,14 @@ function selectStage(idx: number) {
               <div class="lb-win-bar">
                 <div class="lb-win-dots"><span /><span /><span /></div>
                 <span class="lb-win-title" title="jobId: 33d8c166-2aa2-475a-8b96-7dbf1461f22d">
-                  <img :src="bpAsset('mark-nexus.png')" alt="" />
+                  <img loading="lazy" decoding="async" :src="bpAsset('mark-nexus.webp')" alt="" />
                   API 调试台 · jobId 33d8c166…f22d
                 </span>
                 <span class="lb-win-provenance">本轮实拍 · 凭据掩码</span>
               </div>
 
               <div class="napi-screen-stack">
-                <img
+                <img loading="lazy" decoding="async"
                   v-for="(stage, idx) in NEXUS_API_STAGES"
                   :key="stage.id"
                   :src="stage.screenshot"
@@ -238,7 +238,7 @@ function selectStage(idx: number) {
 
                 <!-- Tasteful secondary result evidence thumbnail on SUCCEEDED -->
                 <div v-if="current.showEvidenceThumb" class="napi-evidence-pip">
-                  <img :src="bpAsset('nx-png-evidence.png')" alt="异步截图返回的部分 PNG 结果证据" />
+                  <img loading="lazy" decoding="async" :src="bpAsset('nx-png-evidence.webp')" alt="异步截图返回的部分 PNG 结果证据" />
                   <div class="pip-meta">
                     <span class="lb-mono">部分截图结果 · 200 image/png</span>
                     <span>1280×720 · 103.5 KB（外链超时略过）</span>

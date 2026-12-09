@@ -2,7 +2,7 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig, type Plugin } from 'vite'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { payload, changedPayload } from './src/codeville/journey/fixtures'
 
 function resources(folder: string, name: string) {
@@ -69,6 +69,9 @@ function staticPortal(): Plugin {
           const route =
             '/' + path.slice(base.length).replace(/index\.html$/, '')
           const key = routes.includes(route) ? route : '/404.html'
+          const template = key === '/living-blueprint/'
+            ? 'living-blueprint/index.html'
+            : 'index.html'
           res.statusCode = key === '/404.html' ? 404 : 200
           res.setHeader('Content-Type', 'text/html; charset=utf-8')
           res.end(
@@ -76,7 +79,7 @@ function staticPortal(): Plugin {
               key,
               await server.transformIndexHtml(
                 path,
-                readFileSync('index.html', 'utf8'),
+                readFileSync(template, 'utf8'),
               ),
             ),
           )
@@ -106,6 +109,7 @@ export default defineConfig({
   build: {
     outDir: process.env.PORTAL_OUT || 'dist',
     rollupOptions: {
+      input: [resolve('index.html'), resolve('living-blueprint/index.html')],
       output: {
         manualChunks(id) {
           if (id.includes('/node_modules/three/build/')) return 'three'

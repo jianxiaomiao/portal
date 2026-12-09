@@ -34,6 +34,7 @@ const { progress, activeAct, isDarkHeader } = useGlobalBlueprintScroll(ACT_IDS, 
             :href="'#' + act.id"
             class="lb-nav-act"
             :class="{ 'is-active': activeAct === act.id }"
+            :aria-current="activeAct === act.id ? 'location' : undefined"
           >
             <span class="code">{{ act.code }}</span>
             <span>{{ act.short }}</span>

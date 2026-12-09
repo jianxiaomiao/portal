@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { href } from '../../catalog'
 import { PRODUCTS_SUMMARY } from '../data'
+import { publicBlueprintFiles } from '../publicFiles'
 </script>
 
 <template>
@@ -170,7 +171,8 @@ import { PRODUCTS_SUMMARY } from '../data'
                 <span>核心主线：MySQL 锁序与索引优化、Redis 故障降级、并发同键合并、Transactional Outbox、RabbitMQ 与状态机。</span>
               </div>
               <div class="dp-links lb-mono">
-                <span class="lb-chip is-brass">公开 PDF 待接入</span>
+                <a v-if="publicBlueprintFiles.backendResume" :href="publicBlueprintFiles.backendResume" download class="lb-chip is-brass">下载公开 PDF</a>
+                <span v-else class="lb-chip is-brass">公开 PDF 待接入</span>
                 <a href="https://myxiaomiao.com/" target="_blank" rel="noreferrer" class="lb-nav-btn primary">myxiaomiao.com ↗</a>
               </div>
             </div>
@@ -181,7 +183,8 @@ import { PRODUCTS_SUMMARY } from '../data'
                 <span>核心主线：Spring Boot + Vue 3 / TypeScript、Electron 桌面端、uni-app 移动端、WebSocket 与 Three.js 交互工程。</span>
               </div>
               <div class="dp-links lb-mono">
-                <span class="lb-chip is-brass">公开 PDF 待接入</span>
+                <a v-if="publicBlueprintFiles.fullstackResume" :href="publicBlueprintFiles.fullstackResume" download class="lb-chip is-brass">下载公开 PDF</a>
+                <span v-else class="lb-chip is-brass">公开 PDF 待接入</span>
                 <a href="https://github.com/jianxiaomiao" target="_blank" rel="noreferrer" class="lb-nav-btn">GitHub 主页 ↗</a>
               </div>
             </div>
@@ -191,7 +194,8 @@ import { PRODUCTS_SUMMARY } from '../data'
                 <strong>PDF 工程项目集（A4 静态版）</strong>
                 <span>已按静态可读结构预留全部六幕内容与证据口径，成稿验收后接入正式下载链接。</span>
               </div>
-              <span class="lb-chip">排版预留 · 待成稿</span>
+              <a v-if="publicBlueprintFiles.portfolio" :href="publicBlueprintFiles.portfolio" download class="lb-chip">下载工程项目集 PDF</a>
+              <span v-else class="lb-chip">排版预留 · 待成稿</span>
             </div>
           </div>
         </div>
@@ -201,7 +205,7 @@ import { PRODUCTS_SUMMARY } from '../data'
           <div class="delivery-products">
             <div v-for="p in PRODUCTS_SUMMARY" :key="p.id" class="dp-row">
               <div class="dp-id">
-                <img :src="p.mark" :alt="p.name" />
+                <img loading="lazy" decoding="async" :src="p.mark" :alt="p.name" />
                 <div>
                   <strong>{{ p.name }}</strong>
                   <span>{{ p.role }}</span>

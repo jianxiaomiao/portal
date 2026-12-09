@@ -4,10 +4,9 @@ import { bpAsset } from '../data'
 import { clamp, easeInOutCubic, easeOutCubic, lerp, segment, useStickyProgress } from '../useScrollProgress'
 
 const trackRef = ref<HTMLElement | null>(null)
-const { progress, reducedMotion, isCompact } = useStickyProgress(trackRef, { staticFallback: 0.85 })
+const { progress, reducedMotion, isCompact, shortViewport } = useStickyProgress(trackRef, { staticFallback: 0.85 })
 
-const isStatic = computed(() => reducedMotion.value || isCompact.value)
-const showReplayDemo = ref(false)
+const isStatic = computed(() => reducedMotion.value || isCompact.value || shortViewport.value)
 
 // Choreography timeline (0..1):
 // 0.00 - 0.07 : Three real software windows enter the same dark blueprint stage (FlowOps bridging in from Act 04!)
@@ -43,7 +42,6 @@ const receiptT = computed(() => {
 })
 
 const replayActive = computed(() => {
-  if (showReplayDemo.value) return true
   if (isStatic.value) return false
   return progress.value >= 0.90
 })
@@ -117,7 +115,6 @@ const receiptPacketPos = computed(() => {
 })
 
 function jumpToPhase(targetP: number) {
-  showReplayDemo.value = false
   if (isStatic.value) return
   const el = trackRef.value
   if (!el || typeof window === 'undefined') return
@@ -131,7 +128,7 @@ function jumpToPhase(targetP: number) {
 <template>
   <section id="act-topology" ref="trackRef" class="topo-track lb-bg-topology" :class="{ 'is-static': isStatic, 'is-mobile': isCompact }">
     <!-- ==================== DEDICATED VERTICAL MOBILE TOPOLOGY (11.5) ==================== -->
-    <div v-if="isCompact" class="lb-shell topo-mob">
+    <div v-if="isStatic" class="lb-shell topo-mob">
       <header class="topo-mob-head">
         <span class="lb-kicker">05 / CONNECTED SYSTEMS · TOPOLOGY</span>
         <h2 class="lb-act-h2">两条独立业务分支，完整系统拓扑</h2>
@@ -143,7 +140,7 @@ function jumpToPhase(targetP: number) {
       <!-- Top Origin Node: Nexus -->
       <div class="tm-node is-nexus">
         <div class="tm-node-head">
-          <img :src="bpAsset('mark-nexus.png')" alt="Nexus" />
+          <img loading="lazy" decoding="async" :src="bpAsset('mark-nexus.webp')" alt="Nexus" />
           <strong>Nexus · 身份与 Outbox 发起端</strong>
           <span class="topo-status-pill is-blue lb-mono">DELIVERED</span>
         </div>
@@ -176,17 +173,17 @@ function jumpToPhase(targetP: number) {
       <!-- Branch A Card: NewCrisp -->
       <div class="tm-node is-crisp">
         <div class="tm-node-head">
-          <img :src="bpAsset('mark-newcrisp.png')" alt="NewCrisp" />
+          <img loading="lazy" decoding="async" :src="bpAsset('mark-newcrisp.webp')" alt="NewCrisp" />
           <strong>NewCrisp · 客服身份接入</strong>
           <span class="topo-status-pill is-green lb-mono">分支 A</span>
         </div>
         <ol class="tm-steps">
           <li>Nexus 发起短时一次性授权（原值不上屏）</li>
           <li>校验来源与租户绑定 → 原子消费 → 建立本地客服会话</li>
-          <li><strong>独立上游会话复核</strong>：非首次兑换固定同步末端</li>
+          <li><strong>独立上游会话复核</strong>：源会话退出后，在复核时检测失效。</li>
         </ol>
         <div class="tm-ev">
-          <img :src="bpAsset('ecs-nc-recv.png')" alt="ECS 历史实拍：已登录客户收到回复" />
+          <img loading="lazy" decoding="async" :src="bpAsset('ecs-nc-recv.webp')" alt="ECS 历史实拍：已登录客户收到回复" />
           <span class="lb-mono">2026-11-27 ECS 历史实拍 · 3 条消息 ACK 与刷新回读</span>
         </div>
       </div>
@@ -196,7 +193,7 @@ function jumpToPhase(targetP: number) {
       <!-- Branch B Card: FlowOps -->
       <div class="tm-node is-flow">
         <div class="tm-node-head">
-          <img :src="bpAsset('mark-flowops.png')" alt="FlowOps" />
+          <img loading="lazy" decoding="async" :src="bpAsset('mark-flowops.webp')" alt="FlowOps" />
           <strong>FlowOps · 工单可靠交付</strong>
           <span class="topo-status-pill is-blue lb-mono">分支 B</span>
         </div>
@@ -207,10 +204,14 @@ function jumpToPhase(targetP: number) {
           <li>进入部门待领取队列 → 坐席领取（ACCEPTED，非回执前置条件）</li>
         </ol>
         <div class="tm-ev">
-          <img :src="bpAsset('ecs-fo-queue.png')" alt="ECS 历史实拍：FlowOps 部门队列同号工单" />
+          <img loading="lazy" decoding="async" :src="bpAsset('ecs-fo-queue.webp')" alt="ECS 历史实拍：FlowOps 部门队列同号工单" />
           <span class="lb-mono">2026-11-27 ECS 历史验收 · 同号 OPS-20261127-0002</span>
         </div>
       </div>
+      <details class="topo-replay-btn">
+        <summary>[工程机制演示] Outbox 同 eventId 重放</summary>
+        <p>相同事件再次投递。FlowOps 幂等命中，复用原工单并返回已有业务回执。此处展示工程机制。</p>
+      </details>
     </div>
 
     <!-- ==================== DESKTOP CONTINUOUS MORPHING TOPOLOGY STAGE ==================== -->
@@ -310,7 +311,7 @@ function jumpToPhase(targetP: number) {
                 />
                 <rect x="494" y="32" width="244" height="28" rx="6" fill="#13261F" stroke="rgba(82,212,163,0.45)" stroke-width="1" />
                 <text x="616" y="50" text-anchor="middle" fill="#82E8C0" font-size="11" font-family="PingFang SC, sans-serif" font-weight="600">
-                  独立上游复核（非首次兑换同步末端）
+                  独立上游复核（退出后按复核时点失效）
                 </text>
               </g>
             </g>
@@ -386,11 +387,11 @@ function jumpToPhase(targetP: number) {
           <!-- ==================== SYSTEM NODE 1: NEXUS ==================== -->
           <article class="topo-node is-nexus" :style="nexusNodeStyle">
             <div class="topo-node-bg" :style="{ opacity: uiBackdropOpacity }">
-              <img :src="bpAsset('nx-app.png')" alt="Nexus Web 控制台" />
+              <img loading="lazy" decoding="async" :src="bpAsset('nx-app.webp')" alt="Nexus Web 控制台" />
             </div>
             <div class="topo-node-chrome">
               <div class="topo-node-head">
-                <img :src="bpAsset('mark-nexus.png')" alt="Nexus" />
+                <img loading="lazy" decoding="async" :src="bpAsset('mark-nexus.webp')" alt="Nexus" />
                 <div>
                   <strong>Nexus</strong>
                   <span class="lb-mono">身份与 Outbox 发起端</span>
@@ -401,7 +402,7 @@ function jumpToPhase(targetP: number) {
               <div class="topo-node-body" :style="{ opacity: nodeMetaOpacity }">
                 <p>并行发起两条独立跨系统支路：上方申请一次性客服授权，下方通过同事务 Outbox 投递工单并核验回执与租约令牌。</p>
                 <div class="topo-evidence-card" v-if="branchBT > 0.28">
-                  <img :src="bpAsset('ecs-nx-deliver.png')" alt="2026-11-27 ECS Nexus 工单投递记录" />
+                  <img loading="lazy" decoding="async" :src="bpAsset('ecs-nx-deliver.webp')" alt="2026-11-27 ECS Nexus 工单投递记录" />
                   <div>
                     <strong class="ev-title">提交 201 · 投递 DELIVERED</strong>
                     <span class="ev-tag lb-mono">2026-11-27 ECS 历史验收</span>
@@ -416,11 +417,11 @@ function jumpToPhase(targetP: number) {
           <!-- ==================== SYSTEM NODE 2: NEWCRISP ==================== -->
           <article class="topo-node is-crisp" :style="crispNodeStyle">
             <div class="topo-node-bg" :style="{ opacity: uiBackdropOpacity }">
-              <img :src="bpAsset('nc-hero.png')" alt="NewCrisp 实时客服工作台" />
+              <img loading="lazy" decoding="async" :src="bpAsset('nc-hero.webp')" alt="NewCrisp 实时客服工作台" />
             </div>
             <div class="topo-node-chrome">
               <div class="topo-node-head">
-                <img :src="bpAsset('mark-newcrisp.png')" alt="NewCrisp" />
+                <img loading="lazy" decoding="async" :src="bpAsset('mark-newcrisp.webp')" alt="NewCrisp" />
                 <div>
                   <strong>NewCrisp</strong>
                   <span class="lb-mono">分支 A · 客服身份接入</span>
@@ -430,7 +431,7 @@ function jumpToPhase(targetP: number) {
 
               <div class="topo-node-body" :style="{ opacity: nodeMetaOpacity }">
                 <div class="topo-evidence-card is-wide">
-                  <img :src="bpAsset('ecs-nc-recv.png')" alt="2026-11-27 ECS 客户实时收到坐席回复" />
+                  <img loading="lazy" decoding="async" :src="bpAsset('ecs-nc-recv.webp')" alt="2026-11-27 ECS 客户实时收到坐席回复" />
                   <div>
                     <strong class="ev-title">已登录客户会话建立</strong>
                     <span class="ev-sub">原子消费一次性授权 → 3 条消息 ACK &amp; 刷新回读；上游失效独立复核。</span>
@@ -445,11 +446,11 @@ function jumpToPhase(targetP: number) {
           <!-- ==================== SYSTEM NODE 3: FLOWOPS ==================== -->
           <article class="topo-node is-flow" :style="flowNodeStyle">
             <div class="topo-node-bg" :style="{ opacity: uiBackdropOpacity }">
-              <img :src="bpAsset('fo-hero.png')" alt="FlowOps 多租户工单中心" />
+              <img loading="lazy" decoding="async" :src="bpAsset('fo-hero.webp')" alt="FlowOps 多租户工单中心" />
             </div>
             <div class="topo-node-chrome">
               <div class="topo-node-head">
-                <img :src="bpAsset('mark-flowops.png')" alt="FlowOps" />
+                <img loading="lazy" decoding="async" :src="bpAsset('mark-flowops.webp')" alt="FlowOps" />
                 <div>
                   <strong>FlowOps</strong>
                   <span class="lb-mono">分支 B · 工单可靠交付</span>
@@ -459,7 +460,7 @@ function jumpToPhase(targetP: number) {
 
               <div class="topo-node-body" :style="{ opacity: nodeMetaOpacity }">
                 <div class="topo-evidence-card is-wide">
-                  <img :src="bpAsset('ecs-fo-queue.png')" alt="2026-11-27 ECS FlowOps 部门待领取队列同号工单" />
+                  <img loading="lazy" decoding="async" :src="bpAsset('ecs-fo-queue.webp')" alt="2026-11-27 ECS FlowOps 部门待领取队列同号工单" />
                   <div>
                     <strong class="ev-title">幂等导入 → 部门待领取队列 → ACCEPTED</strong>
                     <span class="ev-sub">导入即返回业务回执；坐席领取不属于回执返回的前置条件。</span>
@@ -496,7 +497,7 @@ function jumpToPhase(targetP: number) {
             <span><i class="swatch is-dashed" />业务回执反向回写</span>
           </div>
 
-          <button type="button" class="topo-replay-btn lb-mono" @click="showReplayDemo = !showReplayDemo">
+          <button type="button" class="topo-replay-btn lb-mono" :aria-expanded="replayActive" @click="jumpToPhase(replayActive ? 0.85 : 0.95)">
             <span>[工程机制演示] Outbox 同 eventId 重放</span>
             <span>{{ replayActive ? '关闭' : '展开' }}</span>
           </button>
