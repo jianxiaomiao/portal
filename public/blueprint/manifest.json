@@ -1,0 +1,219 @@
+[
+  {
+    "file": "nx-app.png",
+    "source": "phase1/screenshots/nx-live-applications.png",
+    "provenance": "local-live",
+    "width": 1440,
+    "height": 846
+  },
+  {
+    "file": "nx-electron.png",
+    "source": "phase1/screenshots/nx-electron-window.png",
+    "provenance": "historical-device",
+    "width": 1200,
+    "height": 738
+  },
+  {
+    "file": "nx-android.png",
+    "source": "phase1/screenshots/nx-android-quota.png",
+    "provenance": "historical-device",
+    "width": 640,
+    "height": 1130
+  },
+  {
+    "file": "nx-hash-ready.png",
+    "source": "phase1/screenshots/nx-live-hash-ready.png",
+    "provenance": "local-live",
+    "width": 1187,
+    "height": 779
+  },
+  {
+    "file": "nx-hash-resp.png",
+    "source": "phase1/screenshots/nx-live-hash-response.png",
+    "provenance": "local-live",
+    "width": 1187,
+    "height": 779
+  },
+  {
+    "file": "nx-async-queued.png",
+    "source": "phase1/screenshots/nx-live-async-queued.png",
+    "provenance": "local-live",
+    "width": 1187,
+    "height": 567
+  },
+  {
+    "file": "nx-async-running.png",
+    "source": "phase1/screenshots/nx-live-async-running.png",
+    "provenance": "local-live",
+    "width": 1187,
+    "height": 567
+  },
+  {
+    "file": "nx-async-result.png",
+    "source": "phase1/screenshots/nx-live-async-result.png",
+    "provenance": "local-live",
+    "width": 1187,
+    "height": 785
+  },
+  {
+    "file": "nx-png-evidence.png",
+    "source": "phase1/screenshots/nx-live-target-result.png",
+    "provenance": "local-live",
+    "width": 640,
+    "height": 330
+  },
+  {
+    "file": "nc-hero.png",
+    "source": "phase1/screenshots/nc-live-agent-read-state.png",
+    "provenance": "local-live",
+    "width": 1440,
+    "height": 792
+  },
+  {
+    "file": "nc-widget-closed.png",
+    "source": "phase1/screenshots/nc-live-widget-closed.png",
+    "provenance": "local-live",
+    "width": 1000,
+    "height": 625
+  },
+  {
+    "file": "nc-widget-open.png",
+    "source": "phase1/screenshots/nc-live-widget-open.png",
+    "provenance": "local-live",
+    "width": 446,
+    "height": 702
+  },
+  {
+    "file": "nc-widget-typing.png",
+    "source": "phase1/screenshots/nc-live-visitor-typing.png",
+    "provenance": "local-live",
+    "width": 446,
+    "height": 702
+  },
+  {
+    "file": "nc-widget-sent.png",
+    "source": "phase1/screenshots/nc-live-visitor-sent.png",
+    "provenance": "local-live",
+    "width": 446,
+    "height": 702
+  },
+  {
+    "file": "nc-widget-recv.png",
+    "source": "phase1/screenshots/nc-live-visitor-received.png",
+    "provenance": "local-live",
+    "width": 446,
+    "height": 702
+  },
+  {
+    "file": "nc-agent-ready.png",
+    "source": "phase1/screenshots/nc-live-agent-ready.png",
+    "provenance": "local-live",
+    "width": 1100,
+    "height": 625
+  },
+  {
+    "file": "nc-agent-recv.png",
+    "source": "phase1/screenshots/nc-live-agent-received.png",
+    "provenance": "local-live",
+    "width": 1100,
+    "height": 625
+  },
+  {
+    "file": "nc-agent-typing.png",
+    "source": "phase1/screenshots/nc-live-agent-typing.png",
+    "provenance": "local-live",
+    "width": 1100,
+    "height": 625
+  },
+  {
+    "file": "nc-agent-replied.png",
+    "source": "phase1/screenshots/nc-live-agent-replied.png",
+    "provenance": "local-live",
+    "width": 1100,
+    "height": 625
+  },
+  {
+    "file": "nc-agent-read.png",
+    "source": "phase1/screenshots/nc-live-agent-read-state.png",
+    "provenance": "local-live",
+    "width": 1100,
+    "height": 625
+  },
+  {
+    "file": "fo-hero.png",
+    "source": "phase1/screenshots/fo-pdf-center.png",
+    "provenance": "historical-pdf",
+    "width": 1440,
+    "height": 810
+  },
+  {
+    "file": "fo-open.png",
+    "source": "phase1/screenshots/fo-live-open.png",
+    "provenance": "local-live",
+    "width": 720,
+    "height": 594
+  },
+  {
+    "file": "fo-processing.png",
+    "source": "phase1/screenshots/fo-live-processing.png",
+    "provenance": "local-live",
+    "width": 720,
+    "height": 702
+  },
+  {
+    "file": "fo-closed.png",
+    "source": "phase1/screenshots/fo-live-closed.png",
+    "provenance": "local-live",
+    "width": 720,
+    "height": 864
+  },
+  {
+    "file": "ecs-nc-recv.png",
+    "source": "phase1/screenshots/nc-ecs-visitor-receives.png",
+    "provenance": "historical-ecs",
+    "width": 960,
+    "height": 516
+  },
+  {
+    "file": "ecs-nx-deliver.png",
+    "source": "phase1/screenshots/nx-ecs-ticket-delivered.png",
+    "provenance": "historical-ecs",
+    "width": 960,
+    "height": 569
+  },
+  {
+    "file": "ecs-fo-queue.png",
+    "source": "phase1/screenshots/fo-ecs-external-queue.png",
+    "provenance": "historical-ecs",
+    "width": 960,
+    "height": 386
+  },
+  {
+    "file": "ecs-fo-claimed.png",
+    "source": "phase1/screenshots/fo-ecs-claimed.png",
+    "provenance": "historical-ecs",
+    "width": 960,
+    "height": 386
+  },
+  {
+    "file": "mark-flowops.png",
+    "source": "phase1/marks/flowops.png",
+    "provenance": "historical-mark",
+    "width": 220,
+    "height": 75
+  },
+  {
+    "file": "mark-newcrisp.png",
+    "source": "phase1/marks/newcrisp.png",
+    "provenance": "historical-mark",
+    "width": 218,
+    "height": 60
+  },
+  {
+    "file": "mark-nexus.png",
+    "source": "phase1/marks/nexus.png",
+    "provenance": "historical-mark",
+    "width": 181,
+    "height": 72
+  }
+]

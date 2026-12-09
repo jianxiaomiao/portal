@@ -1,0 +1,33 @@
+{
+  "url": "http://127.0.0.1:4188/living-blueprint/",
+  "checks": {
+    "hero": {
+      "scrollX": 0,
+      "overflowX": 0,
+      "hasName": true,
+      "hasProducts": true,
+      "imagesLoaded": true,
+      "imageCount": 55
+    },
+    "apiReverseScroll": {
+      "endQuota": "2",
+      "reversedQuota": "0"
+    },
+    "newcrispReadState": {
+      "readLoupes": 2
+    },
+    "fastJumpToTop": {
+      "heroOpacity": "1"
+    },
+    "mobile390": {
+      "overflowX": 0,
+      "bodyHeight": 13941
+    },
+    "reducedMotion": {
+      "staticTracks": 4,
+      "overflowX": 0,
+      "hasAllCoreCopy": true
+    }
+  },
+  "errors": []
+}
