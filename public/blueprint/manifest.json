@@ -18,7 +18,7 @@
     "source": "phase1/screenshots/nx-android-quota.png",
     "provenance": "historical-device",
     "width": 640,
-    "height": 1130
+    "height": 1086
   },
   {
     "file": "nx-hash-ready.png",
@@ -141,10 +141,10 @@
   },
   {
     "file": "fo-hero.png",
-    "source": "phase1/screenshots/fo-pdf-center.png",
-    "provenance": "historical-pdf",
+    "source": "phase1/screenshots/fo-ecs-external-queue.png",
+    "provenance": "historical-ecs",
     "width": 1440,
-    "height": 810
+    "height": 743
   },
   {
     "file": "fo-open.png",
@@ -215,5 +215,61 @@
     "provenance": "historical-mark",
     "width": 181,
     "height": 72
+  },
+  {
+    "file": "fo-s0-open.png",
+    "source": "phase1/screenshots/fo-live-open.png",
+    "provenance": "local-live",
+    "width": 720,
+    "height": 864
+  },
+  {
+    "file": "fo-s1-assigned.png",
+    "source": "phase1/screenshots/fo-live-assigned.png",
+    "provenance": "local-live",
+    "width": 720,
+    "height": 864
+  },
+  {
+    "file": "fo-s2-accepted.png",
+    "source": "phase1/screenshots/fo-live-accepted.png",
+    "provenance": "local-live",
+    "width": 720,
+    "height": 864
+  },
+  {
+    "file": "fo-s3-processing.png",
+    "source": "phase1/screenshots/fo-live-processing.png",
+    "provenance": "local-live",
+    "width": 720,
+    "height": 864
+  },
+  {
+    "file": "fo-s4-pending.png",
+    "source": "phase1/screenshots/fo-live-pending.png",
+    "provenance": "local-live",
+    "width": 720,
+    "height": 864
+  },
+  {
+    "file": "fo-s5-resolved.png",
+    "source": "phase1/screenshots/fo-live-resolved.png",
+    "provenance": "local-live",
+    "width": 720,
+    "height": 864
+  },
+  {
+    "file": "fo-s6-closed.png",
+    "source": "phase1/screenshots/fo-live-closed.png",
+    "provenance": "local-live",
+    "width": 720,
+    "height": 864
+  },
+  {
+    "file": "nc-agent-mobile.png",
+    "source": "phase1/screenshots/nc-live-agent-read-state.png",
+    "provenance": "local-live",
+    "width": 706,
+    "height": 527
   }
 ]

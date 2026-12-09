@@ -1,33 +1,33 @@
 /* ============================================================================
-   LIVING BLUEPRINT · 动态工程蓝图与产品叙事
-   Design System — Warm Paper Blueprint (#F6F4EC) ↔ Botanical Obsidian (#0E1A16)
+   LIVING BLUEPRINT · Phase 3.5 Visual System
+   Varied Paper ↔ Botanical Obsidian Cadence + Dedicated Mobile Layout
    ============================================================================ */
 
 .lb-root {
   --lb-paper: #f6f4ec;
-  --lb-paper-2: #edeae0;
+  --lb-paper-warm: #f8f6ef;
   --lb-paper-card: #fcfbf7;
   --lb-ink: #1a2e26;
-  --lb-ink-soft: #4b6157;
-  --lb-ink-muted: #70857b;
-  --lb-rule: #d0d8cc;
+  --lb-ink-soft: #485e54;
+  --lb-ink-muted: #6c8177;
+  --lb-rule: #d2dacd;
   --lb-rule-strong: #b4c2b2;
 
   --lb-obsidian: #0e1a16;
-  --lb-obsidian-2: #14241e;
-  --lb-obsidian-card: #182b24;
+  --lb-obsidian-2: #13231d;
+  --lb-obsidian-card: #172a23;
   --lb-dark-ink: #eef2ea;
-  --lb-dark-soft: #a6bab0;
-  --lb-dark-muted: #728c80;
-  --lb-dark-rule: rgba(166, 186, 176, 0.18);
+  --lb-dark-soft: #a9bdb3;
+  --lb-dark-muted: #748e82;
+  --lb-dark-rule: rgba(169, 189, 179, 0.18);
 
   --lb-sage: #638d78;
   --lb-emerald: #2f7d62;
-  --lb-emerald-bright: #4fd1a0;
+  --lb-emerald-bright: #52d4a3;
   --lb-cobalt: #426f9c;
-  --lb-cobalt-bright: #75b4ef;
-  --lb-brass: #b88a48;
-  --lb-brass-bright: #dfb877;
+  --lb-cobalt-bright: #78b6ef;
+  --lb-brass: #b58643;
+  --lb-brass-bright: #e0ba7b;
 
   --lb-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', Georgia, serif;
   --lb-sans: 'PingFang SC', 'Hiragino Sans GB', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -72,25 +72,61 @@
   font-family: var(--lb-serif);
 }
 
-/* Architectural Drafting Paper Texture */
-.lb-paper-grid {
+/* ==================== VARIED ARCHITECTURAL BACKGROUNDS (6.1) ==================== */
+
+/* Hero: crisp low-contrast drafting grid that softly fades toward the bottom */
+.lb-bg-hero {
   background-color: var(--lb-paper);
   background-image:
-    linear-gradient(to right, rgba(38, 61, 52, 0.042) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(38, 61, 52, 0.042) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(180deg, transparent 58%, rgba(246, 244, 236, 0.88) 100%),
+    linear-gradient(to right, rgba(38, 61, 52, 0.044) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 61, 52, 0.044) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
 }
 
-.lb-dark-grid {
+/* API Theater: botanical obsidian with restrained localized fine grid */
+.lb-bg-lab-dark {
   background-color: var(--lb-obsidian);
   background-image:
-    linear-gradient(to right, rgba(166, 186, 176, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(166, 186, 176, 0.055) 1px, transparent 1px);
-  background-size: 48px 48px;
+    radial-gradient(ellipse 75% 65% at 50% 52%, rgba(47, 125, 98, 0.09), transparent 72%),
+    linear-gradient(to right, rgba(169, 189, 179, 0.036) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(169, 189, 179, 0.036) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
   color: var(--lb-dark-ink);
 }
 
-/* Single Global Fixed Architectural Rail */
+/* NewCrisp: calm warm paper with ultra-low grid presence so live chat takes center stage */
+.lb-bg-calm-paper {
+  background-color: #f7f5ee;
+  background-image:
+    linear-gradient(to right, rgba(38, 61, 52, 0.018) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 61, 52, 0.018) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* FlowOps: clean paper surface, no grid noise — state rail provides all geometry */
+.lb-bg-clean-paper {
+  background-color: #f4f2ea;
+}
+
+/* System Topology Climax: restored precision engineering blueprint grid */
+.lb-bg-topology {
+  background-color: #0c1713;
+  background-image:
+    radial-gradient(circle at 20% 50%, rgba(79, 209, 160, 0.07), transparent 52%),
+    radial-gradient(circle at 82% 72%, rgba(117, 180, 239, 0.07), transparent 52%),
+    linear-gradient(to right, rgba(169, 189, 179, 0.062) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(169, 189, 179, 0.062) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+  color: var(--lb-dark-ink);
+}
+
+/* Editorial Proof Finale: restrained gallery monograph paper, zero grid */
+.lb-bg-editorial {
+  background-color: #f5f3eb;
+}
+
+/* ==================== SINGLE GLOBAL FIXED ARCHITECTURAL RAIL ==================== */
 .lb-nav {
   position: fixed;
   top: 0;
@@ -100,7 +136,7 @@
   z-index: 100;
   display: flex;
   align-items: center;
-  background: rgba(246, 244, 236, 0.86);
+  background: rgba(246, 244, 236, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--lb-rule);
@@ -108,7 +144,7 @@
 }
 
 .lb-nav.is-dark {
-  background: rgba(14, 26, 22, 0.86);
+  background: rgba(14, 26, 22, 0.88);
   border-bottom-color: var(--lb-dark-rule);
   color: var(--lb-dark-ink);
 }
@@ -121,13 +157,13 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
 }
 
 .lb-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   white-space: nowrap;
 }
 
@@ -139,19 +175,19 @@
   display: grid;
   place-items: center;
   font-family: var(--lb-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
 }
 
 .lb-brand-name {
   font-weight: 700;
   font-size: 14px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 .lb-brand-sub {
   font-family: var(--lb-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0.12em;
   opacity: 0.62;
   padding-left: 8px;
@@ -166,7 +202,6 @@
 }
 
 .lb-nav-act {
-  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -187,7 +222,7 @@
 .lb-nav-act.is-active {
   opacity: 1;
   font-weight: 600;
-  background: rgba(99, 141, 120, 0.16);
+  background: rgba(99, 141, 120, 0.17);
 }
 
 .lb-nav-act .code {
@@ -215,6 +250,9 @@
   font-size: 12px;
   font-weight: 600;
   border: 1px solid var(--lb-rule-strong);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
   transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
   white-space: nowrap;
 }
@@ -225,7 +263,7 @@
 }
 
 .lb-nav.is-dark .lb-nav-btn {
-  border-color: rgba(166, 186, 176, 0.28);
+  border-color: rgba(169, 189, 179, 0.28);
 }
 
 .lb-nav.is-dark .lb-nav-btn:hover {
@@ -238,13 +276,16 @@
   border-color: var(--lb-ink);
 }
 
+.lb-nav-btn.primary:hover {
+  background: #243e34;
+}
+
 .lb-nav.is-dark .lb-nav-btn.primary {
   background: var(--lb-emerald-bright);
   color: #0b1814;
   border-color: var(--lb-emerald-bright);
 }
 
-/* Global Hairline Progress Thread on bottom edge of Nav */
 .lb-nav-progress {
   position: absolute;
   left: 0;
@@ -264,36 +305,36 @@
   padding-inline: clamp(16px, 3vw, 40px);
 }
 
-/* Product Window Chrome — Realistic Architectural Frame */
+/* Realistic Product Window Chrome */
 .lb-win {
   position: relative;
   border-radius: 12px;
   background: #ffffff;
-  border: 1px solid rgba(38, 61, 52, 0.16);
+  border: 1px solid rgba(38, 61, 52, 0.15);
   box-shadow:
-    0 18px 42px rgba(20, 38, 31, 0.10),
-    0 2px 8px rgba(20, 38, 31, 0.05);
+    0 20px 44px rgba(18, 36, 29, 0.09),
+    0 2px 8px rgba(18, 36, 29, 0.045);
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .lb-win.is-dark-stage {
-  border-color: rgba(166, 186, 176, 0.22);
+  border-color: rgba(169, 189, 179, 0.22);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.48),
+    0 26px 64px rgba(0, 0, 0, 0.48),
     0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 .lb-win-bar {
-  height: 30px;
-  padding: 0 12px;
+  height: 29px;
+  padding: 0 11px;
   background: #f3f5f0;
-  border-bottom: 1px solid rgba(38, 61, 52, 0.10);
+  border-bottom: 1px solid rgba(38, 61, 52, 0.1);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -304,8 +345,8 @@
 }
 
 .lb-win-dots span {
-  width: 7px;
-  height: 7px;
+  width: 6.5px;
+  height: 6.5px;
   border-radius: 50%;
   background: rgba(38, 61, 52, 0.22);
 }
@@ -315,7 +356,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--lb-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: #364d43;
   white-space: nowrap;
   overflow: hidden;
@@ -323,67 +364,69 @@
 }
 
 .lb-win-title img {
-  height: 14px;
+  height: 13px;
   width: auto;
-  max-width: 58px;
+  max-width: 54px;
   object-fit: contain;
   border-radius: 2px;
 }
 
 .lb-win-provenance {
   font-family: var(--lb-mono);
-  font-size: 10px;
-  color: #5e7369;
+  font-size: 9.5px;
+  color: #5b7066;
   padding: 1px 6px;
   border-radius: 4px;
   background: rgba(38, 61, 52, 0.06);
   white-space: nowrap;
 }
 
-/* Kicker / Blueprint Stamps */
+/* Kicker & Section Headings */
 .lb-kicker {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-family: var(--lb-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--lb-sage);
 }
 
-.lb-dark-grid .lb-kicker {
+.lb-bg-lab-dark .lb-kicker,
+.lb-bg-topology .lb-kicker {
   color: var(--lb-emerald-bright);
 }
 
 .lb-kicker::before {
   content: '';
-  width: 18px;
+  width: 16px;
   height: 1.5px;
   background: currentColor;
 }
 
 .lb-act-h2 {
-  margin: 8px 0 0;
+  margin: 7px 0 0;
   font-family: var(--lb-serif);
-  font-size: clamp(36px, 4.1vw, 60px);
+  font-size: clamp(34px, 3.8vw, 56px);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.015em;
 }
 
 .lb-lead {
-  margin: 12px 0 0;
-  font-size: clamp(15px, 1.15vw, 17px);
+  margin: 10px 0 0;
+  font-size: clamp(14.5px, 1.1vw, 16.5px);
   line-height: 1.65;
   color: var(--lb-ink-soft);
 }
 
-.lb-dark-grid .lb-lead {
+.lb-bg-lab-dark .lb-lead,
+.lb-bg-topology .lb-lead {
   color: var(--lb-dark-soft);
 }
 
-/* Badges & Chips */
+/* Chips */
 .lb-chip {
   display: inline-flex;
   align-items: center;
@@ -391,7 +434,7 @@
   padding: 4px 10px;
   border-radius: 5px;
   font-family: var(--lb-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   border: 1px solid var(--lb-rule-strong);
   background: var(--lb-paper-card);
@@ -399,51 +442,55 @@
 }
 
 .lb-chip.is-green {
-  border-color: rgba(47, 125, 98, 0.35);
-  background: rgba(47, 125, 98, 0.09);
+  border-color: rgba(47, 125, 98, 0.34);
+  background: rgba(47, 125, 98, 0.08);
   color: #1f644c;
 }
 
 .lb-chip.is-blue {
-  border-color: rgba(66, 111, 156, 0.35);
-  background: rgba(66, 111, 156, 0.09);
+  border-color: rgba(66, 111, 156, 0.34);
+  background: rgba(66, 111, 156, 0.08);
   color: #2c557e;
 }
 
 .lb-chip.is-brass {
-  border-color: rgba(184, 138, 72, 0.4);
-  background: rgba(184, 138, 72, 0.11);
-  color: #7d5924;
+  border-color: rgba(181, 134, 67, 0.4);
+  background: rgba(181, 134, 67, 0.1);
+  color: #7c5823;
 }
 
-.lb-dark-grid .lb-chip {
-  background: rgba(255, 255, 255, 0.05);
+.lb-bg-lab-dark .lb-chip,
+.lb-bg-topology .lb-chip {
+  background: rgba(255, 255, 255, 0.045);
   border-color: var(--lb-dark-rule);
   color: var(--lb-dark-ink);
 }
 
-.lb-dark-grid .lb-chip.is-green {
-  border-color: rgba(79, 209, 160, 0.4);
-  background: rgba(79, 209, 160, 0.12);
-  color: #79e5bc;
+.lb-bg-lab-dark .lb-chip.is-green,
+.lb-bg-topology .lb-chip.is-green {
+  border-color: rgba(82, 212, 163, 0.38);
+  background: rgba(82, 212, 163, 0.11);
+  color: #82e8c0;
 }
 
-.lb-dark-grid .lb-chip.is-blue {
-  border-color: rgba(117, 180, 239, 0.4);
-  background: rgba(117, 180, 239, 0.12);
-  color: #9bcaf5;
+.lb-bg-lab-dark .lb-chip.is-blue,
+.lb-bg-topology .lb-chip.is-blue {
+  border-color: rgba(120, 182, 239, 0.4);
+  background: rgba(120, 182, 239, 0.11);
+  color: #9ecbf5;
 }
 
-.lb-dark-grid .lb-chip.is-brass {
-  border-color: rgba(223, 184, 119, 0.42);
-  background: rgba(223, 184, 119, 0.14);
-  color: #ebd09e;
+.lb-bg-lab-dark .lb-chip.is-brass,
+.lb-bg-topology .lb-chip.is-brass {
+  border-color: rgba(224, 186, 123, 0.4);
+  background: rgba(224, 186, 123, 0.12);
+  color: #ecd19f;
 }
 
-/* Seam Connector — Continuous Architectural Reading Meridian between Acts */
+/* ==================== CONTINUOUS MERIDIAN SEAMS (6.2 & 6.3) ==================== */
 .lb-seam {
   position: relative;
-  height: 76px;
+  height: 112px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -452,40 +499,54 @@
 }
 
 .lb-seam.to-dark {
-  background: linear-gradient(180deg, var(--lb-paper) 0%, var(--lb-obsidian) 100%);
+  background: linear-gradient(180deg, var(--lb-paper) 0%, #c6ccc1 24%, #40544b 62%, var(--lb-obsidian) 100%);
+}
+
+.lb-seam.to-topology {
+  background: linear-gradient(180deg, #f4f2ea 0%, #b8c1b6 26%, #34473f 64%, #0c1713 100%);
 }
 
 .lb-seam.to-light {
-  background: linear-gradient(180deg, var(--lb-obsidian) 0%, var(--lb-paper) 100%);
+  background: linear-gradient(180deg, var(--lb-obsidian) 0%, #3a4f46 38%, #c7cec3 74%, #f7f5ee 100%);
+}
+
+.lb-seam.to-editorial {
+  background: linear-gradient(180deg, #0c1713 0%, #364941 38%, #c9cfc4 76%, #f5f3eb 100%);
 }
 
 .lb-seam.stay-light {
-  background: var(--lb-paper);
+  height: 76px;
+  background: linear-gradient(180deg, #f7f5ee 0%, #f4f2ea 100%);
 }
 
-.lb-seam-line {
-  width: 1.5px;
+.lb-seam-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  background: linear-gradient(180deg, rgba(99, 141, 120, 0.25), rgba(99, 141, 120, 0.85), rgba(99, 141, 120, 0.25));
 }
 
 .lb-seam-tag {
-  position: absolute;
-  padding: 3px 12px;
+  position: relative;
+  z-index: 2;
+  padding: 4px 14px;
   border-radius: 999px;
   font-family: var(--lb-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0.08em;
   background: var(--lb-paper-card);
   color: var(--lb-ink-soft);
   border: 1px solid var(--lb-rule-strong);
+  box-shadow: 0 4px 14px rgba(18, 36, 29, 0.08);
 }
 
 .lb-seam.to-dark .lb-seam-tag,
-.lb-seam.to-light .lb-seam-tag {
-  background: #172922;
-  color: #a7c4b6;
-  border-color: rgba(167, 196, 182, 0.28);
+.lb-seam.to-topology .lb-seam-tag,
+.lb-seam.to-light .lb-seam-tag,
+.lb-seam.to-editorial .lb-seam-tag {
+  background: rgba(16, 30, 25, 0.92);
+  color: #b4cfc2;
+  border-color: rgba(169, 189, 179, 0.3);
 }
 
 /* Responsive Breakpoints */
@@ -498,6 +559,19 @@
   }
 }
 
+@media (max-width: 960px) {
+  .lb-seam {
+    height: 44px;
+  }
+  .lb-seam.stay-light {
+    height: 36px;
+  }
+  .lb-seam-tag {
+    font-size: 9.5px;
+    padding: 3px 10px;
+  }
+}
+
 @media (max-width: 640px) {
   .lb-brand-sub {
     display: none;
@@ -506,11 +580,10 @@
     display: none;
   }
   .lb-act-h2 {
-    font-size: 32px;
+    font-size: 28px;
   }
 }
 
-/* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   .lb-root *,
   .lb-root *::before,

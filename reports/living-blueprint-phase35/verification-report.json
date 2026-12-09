@@ -1,0 +1,42 @@
+{
+  "phase": "Phase 3.5",
+  "url": "http://127.0.0.1:4189/living-blueprint/",
+  "phase3BaselineMobileHeightPx": 13941,
+  "checks": {
+    "desktopHero": {
+      "overflowX": 0,
+      "hasAuthor": true,
+      "hasRole": true,
+      "imagesLoaded": true,
+      "imageCount": 56
+    },
+    "flowOpsLifecycleAndReverse": {
+      "v0": "v0 / 6",
+      "v3": "v3 / 6",
+      "v6": "v6 / 6",
+      "reverseV2": "v2 / 6",
+      "reverseV0": "v0 / 6"
+    },
+    "topologyReverse": {
+      "completePhase": "04 / 04",
+      "reversedPhase": "01 / 04"
+    },
+    "fastJumpToTop": {
+      "heroOpacity": "1",
+      "scrollY": 0
+    },
+    "mobile390": {
+      "overflowX": 0,
+      "bodyHeightPx": 7860,
+      "imagesLoaded": true,
+      "heightReductionPx": 6081,
+      "heightReductionPct": 43.6
+    },
+    "reducedMotion": {
+      "staticTracks": 5,
+      "overflowX": 0,
+      "hasCoreFacts": true
+    }
+  },
+  "errors": []
+}

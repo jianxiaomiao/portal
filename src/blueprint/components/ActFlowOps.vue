@@ -1,107 +1,242 @@
 <script setup lang="ts">
-import { bpAsset, FLOWOPS_SPECIMENS, FLOWOPS_STATES } from '../data'
+import { computed, ref } from 'vue'
+import { bpAsset, FLOWOPS_LIFECYCLE } from '../data'
+import { clamp, easeInOutCubic, useStickyProgress } from '../useScrollProgress'
+
+const trackRef = ref<HTMLElement | null>(null)
+const { progress, reducedMotion, isCompact } = useStickyProgress(trackRef, { staticFallback: 0.96 })
+
+const isStatic = computed(() => reducedMotion.value || isCompact.value)
+const manualIndex = ref<number | null>(null)
+
+// Normalized 7-stage scroll thresholds (Section 9.5):
+// 0.00-0.12 OPEN | 0.12-0.26 ASSIGNED | 0.26-0.40 ACCEPTED | 0.40-0.56 PROCESSING
+// 0.56-0.70 PENDING_CONFIRMATION | 0.70-0.84 RESOLVED | 0.84-1.00 CLOSED
+const THRESHOLDS = [0.0, 0.12, 0.26, 0.40, 0.56, 0.70, 0.84, 1.01]
+
+const activeIndex = computed(() => {
+  if (manualIndex.value !== null && isStatic.value) return manualIndex.value
+  const p = clamp(progress.value, 0, 1)
+  for (let i = 0; i < FLOWOPS_LIFECYCLE.length; i++) {
+    if (p < THRESHOLDS[i + 1]) return i
+  }
+  return FLOWOPS_LIFECYCLE.length - 1
+})
+
+const current = computed(() => FLOWOPS_LIFECYCLE[activeIndex.value])
+
+// Continuous state-evolution rail fill percentage (0..100%)
+const railFillPct = computed(() => {
+  if (isStatic.value) return (activeIndex.value / (FLOWOPS_LIFECYCLE.length - 1)) * 100
+  return easeInOutCubic(clamp(progress.value / 0.92, 0, 1)) * 100
+})
+
+// Mobile 3 representative stages (OPEN v0, PROCESSING v3, CLOSED v6)
+const mobileKeyStages = FLOWOPS_LIFECYCLE.filter((s) => s.isKeyMobile)
+const mobileTab = ref(1) // Default to PROCESSING v3 on mobile, switchable to v0 / v6
+
+function selectStage(idx: number) {
+  if (isStatic.value) {
+    manualIndex.value = idx
+    return
+  }
+  const el = trackRef.value
+  if (!el || typeof window === 'undefined') return
+  const rect = el.getBoundingClientRect()
+  const top = rect.top + window.scrollY
+  const scrollable = Math.max(1, rect.height - window.innerHeight)
+  const targetP = (THRESHOLDS[idx] + THRESHOLDS[idx + 1]) * 0.5
+  window.scrollTo({ top: top + scrollable * Math.min(0.95, targetP), behavior: 'smooth' })
+}
 </script>
 
 <template>
-  <section id="act-flowops" class="fo-section lb-paper-grid">
-    <div class="lb-shell fo-inner">
-      <!-- Header -->
-      <header class="fo-head">
-        <div class="fo-head-left">
-          <span class="lb-kicker">ACT 04 / FLOWOPS · TICKET STATE MACHINE</span>
-          <h2 class="lb-act-h2">一张工单的七态闭环</h2>
-        </div>
-        <div class="fo-head-right">
-          <p class="lb-lead">
-            以本轮隔离实测的同一张内部工单 <strong>OPS-20261209-0002</strong> 为唯一视觉锚点，抽离详情抽屉呈现三个代表性切面，展现严格状态机、<code>version</code> 乐观锁并发控制与不可篡改审计历史。
-          </p>
-          <div class="fo-anchor-bar lb-mono">
-            <img :src="bpAsset('mark-flowops.png')" alt="FlowOps" />
-            <span>工单锚点：<strong>OPS-20261209-0002</strong></span>
-            <span class="sep">·</span>
-            <span>小淼测试用例 | 截图结果核查</span>
-            <span class="sep">·</span>
-            <span>优先级 P2</span>
-          </div>
-        </div>
+  <section id="act-flowops" ref="trackRef" class="fo-track lb-bg-clean-paper" :class="{ 'is-static': isStatic, 'is-mobile': isCompact }">
+    <!-- ==================== DEDICATED COMPACT MOBILE FLOWOPS (11.4) ==================== -->
+    <div v-if="isCompact" class="lb-shell fo-mob">
+      <header class="fo-mob-head">
+        <span class="lb-kicker">04 / FLOWOPS · ONE TICKET, SEVEN STATES</span>
+        <h2 class="lb-act-h2">一张工单，走完整个生命周期</h2>
+        <p class="lb-lead">
+          同一内部测试单 <code>OPS-20261209-0002</code> 经七态状态机与 <code>version 0 → 6</code> 乐观锁原子推进。
+        </p>
       </header>
 
-      <!-- Full 7-State Machine Rail -->
-      <div class="fo-rail-card" aria-label="FlowOps 完整七态状态机路径">
-        <div class="fo-rail-top lb-mono">
-          <span>STATE MACHINE &amp; OPTIMISTIC LOCKING</span>
-          <span>version 0 → 6 单调递增</span>
+      <!-- Compact 7-State Path Summary -->
+      <div class="fo-mob-path lb-mono">
+        <span
+          v-for="(st, i) in FLOWOPS_LIFECYCLE"
+          :key="st.id"
+          class="fo-mob-dot-item"
+          :class="{ 'is-key': st.isKeyMobile }"
+        >
+          v{{ st.version }} {{ st.zh }}<i v-if="i < FLOWOPS_LIFECYCLE.length - 1"> → </i>
+        </span>
+      </div>
+
+      <!-- 3 Representative State Selector (OPEN v0 / PROCESSING v3 / CLOSED v6) -->
+      <div class="fo-mob-tabs" role="tablist">
+        <button
+          v-for="(st, idx) in mobileKeyStages"
+          :key="st.id"
+          type="button"
+          class="fo-mob-tab lb-mono"
+          :class="{ 'is-active': mobileTab === idx }"
+          @click="mobileTab = idx"
+        >
+          v{{ st.version }} · {{ st.zh }}
+        </button>
+      </div>
+
+      <div class="lb-win">
+        <div class="lb-win-bar">
+          <div class="lb-win-dots"><span /><span /><span /></div>
+          <span class="lb-win-title">OPS-20261209-0002 · {{ mobileKeyStages[mobileTab].status }}</span>
+          <span class="lb-win-provenance">v{{ mobileKeyStages[mobileTab].version }}</span>
         </div>
-        <ol class="fo-state-rail">
-          <li
-            v-for="(st, idx) in FLOWOPS_STATES"
-            :key="st.status"
-            class="fo-state-node"
-            :class="{ 'is-featured': st.featured }"
-          >
-            <div class="fo-node-line">
-              <span class="fo-node-dot" />
-              <span v-if="idx < FLOWOPS_STATES.length - 1" class="fo-node-connector" />
-            </div>
-            <div class="fo-node-meta">
-              <span class="fo-node-ver lb-mono">v{{ st.version }}</span>
-              <strong class="fo-node-zh">{{ st.zh }}</strong>
-              <span class="fo-node-en lb-mono">{{ st.status }}</span>
-            </div>
-          </li>
-        </ol>
+        <img
+          :src="mobileKeyStages[mobileTab].drawerImg"
+          :alt="`FlowOps 工单 ${mobileKeyStages[mobileTab].zh} 状态`"
+        />
       </div>
+      <p class="fo-mob-note">
+        <strong>{{ mobileKeyStages[mobileTab].mechanismLabel }}：</strong>{{ mobileKeyStages[mobileTab].mechanismText }}
+      </p>
+    </div>
 
-      <!-- Three Representative Extracted Drawer Specimens -->
-      <div class="fo-specimens">
-        <article v-for="(item, idx) in FLOWOPS_SPECIMENS" :key="item.id" class="fo-specimen-card">
-          <div class="fo-spec-top">
-            <div class="fo-spec-badge-row">
-              <span class="lb-chip is-blue">{{ item.status }} · v{{ item.version }}</span>
-              <span class="fo-spec-zh">{{ item.zh }}</span>
-            </div>
-            <span class="fo-spec-assignee lb-mono">{{ item.assignee }}</span>
+    <!-- ==================== DESKTOP 7-STAGE CONTINUOUS LIFECYCLE STAGE ==================== -->
+    <div v-else class="fo-sticky">
+      <div class="lb-shell fo-stage">
+        <!-- Header -->
+        <header class="fo-head">
+          <div>
+            <span class="lb-kicker">ACT 04 / FLOWOPS · ONE TICKET, SEVEN STATES</span>
+            <h2 class="lb-act-h2">一张工单，走完整个生命周期。</h2>
           </div>
 
-          <div class="lb-win fo-drawer-win">
-            <div class="lb-win-bar">
-              <div class="lb-win-dots"><span /><span /><span /></div>
-              <span class="lb-win-title">
-                <img :src="bpAsset('mark-flowops.png')" alt="" />
-                抽屉切片 0{{ idx + 1 }} · {{ item.historyCount }}
+          <div class="fo-anchor-pill lb-mono">
+            <img :src="bpAsset('mark-flowops.png')" alt="FlowOps" />
+            <div>
+              <strong>OPS-20261209-0002</strong>
+              <span>小淼测试用例 | 截图结果核查 · P2</span>
+            </div>
+            <span class="fo-ver-pill">v{{ current.version }} / 6</span>
+          </div>
+        </header>
+
+        <!-- Two-Column Asymmetric Layout: Left 7-State Evolution Spine | Right Pinned Real Drawer -->
+        <div class="fo-workspace">
+          <!-- LEFT COLUMN: 7-Stage State Evolution Path -->
+          <div class="fo-spine-col">
+            <div class="fo-spine-label lb-mono">
+              <span>状态演进轨（非物理移动）</span>
+              <span>{{ activeIndex + 1 }} / 7</span>
+            </div>
+
+            <div class="fo-rail-wrap">
+              <!-- Continuous Vertical Progress Track -->
+              <div class="fo-rail-bg" aria-hidden="true">
+                <div class="fo-rail-fill" :style="{ height: railFillPct + '%' }" />
+                <div class="fo-rail-cursor" :style="{ top: railFillPct + '%' }" />
+              </div>
+
+              <ol class="fo-rail-list" role="tablist" aria-label="FlowOps 工单七阶段状态">
+                <li
+                  v-for="(st, idx) in FLOWOPS_LIFECYCLE"
+                  :key="st.id"
+                  class="fo-rail-item"
+                  :class="{
+                    'is-done': idx < activeIndex,
+                    'is-active': idx === activeIndex,
+                    'is-pending': idx > activeIndex,
+                  }"
+                >
+                  <button type="button" class="fo-rail-btn" @click="selectStage(idx)">
+                    <span class="fo-node-badge lb-mono">
+                      <template v-if="idx < activeIndex">✓</template>
+                      <template v-else>{{ idx + 1 }}</template>
+                    </span>
+
+                    <div class="fo-node-info">
+                      <div class="fo-node-top">
+                        <strong>{{ st.zh }}</strong>
+                        <span class="fo-node-code lb-mono">{{ st.status }}</span>
+                        <span class="fo-node-ver lb-mono">v{{ st.version }}</span>
+                      </div>
+
+                      <!-- Expand focused single engineering mechanism ONLY on the active stage! -->
+                      <div v-if="idx === activeIndex" class="fo-node-detail">
+                        <p class="fo-node-headline">{{ st.headline }}</p>
+                        <div class="fo-mech-callout">
+                          <span class="lb-mono tag">{{ st.mechanismLabel }}</span>
+                          <span>{{ st.mechanismText }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Pinned Real FlowOps Detail Drawer + Live Delta Strip -->
+          <div class="fo-drawer-col">
+            <!-- Live Changing Fields Strip (Anchor Ticket Never Changes!) -->
+            <div class="fo-delta-bar lb-mono">
+              <div class="fo-delta-cell">
+                <span class="k">当前状态</span>
+                <strong class="v is-blue">{{ current.zh }} ({{ current.status }})</strong>
+              </div>
+              <div class="fo-delta-cell">
+                <span class="k">乐观锁版本</span>
+                <strong class="v">version {{ current.version }}</strong>
+              </div>
+              <div class="fo-delta-cell">
+                <span class="k">处理人</span>
+                <strong class="v">{{ current.assignee }}</strong>
+              </div>
+              <div class="fo-delta-cell">
+                <span class="k">当前可用操作</span>
+                <strong class="v">{{ current.availableAction }}</strong>
+              </div>
+              <div class="fo-delta-cell">
+                <span class="k">状态历史</span>
+                <strong class="v">{{ current.historyCount }} / 7 条</strong>
+              </div>
+            </div>
+
+            <!-- Pixel-Registered 7-Stage Real FlowOps Drawer Viewport -->
+            <div class="lb-win fo-drawer-frame">
+              <div class="lb-win-bar">
+                <div class="lb-win-dots"><span /><span /><span /></div>
+                <span class="lb-win-title">
+                  <img :src="bpAsset('mark-flowops.png')" alt="" />
+                  工单详情抽屉 · {{ current.transition }}
+                </span>
+                <span class="lb-win-provenance">本轮实拍 · {{ current.timestamp.slice(11) }}</span>
+              </div>
+
+              <div class="fo-drawer-viewport">
+                <img
+                  v-for="(st, idx) in FLOWOPS_LIFECYCLE"
+                  :key="st.id"
+                  :src="st.drawerImg"
+                  :alt="`FlowOps 工单 OPS-20261209-0002 ${st.zh}（version ${st.version}）`"
+                  class="fo-drawer-img"
+                  :class="{ 'is-shown': idx === activeIndex }"
+                />
+              </div>
+            </div>
+
+            <!-- Closing Handoff Cue to Act 05 Topology -->
+            <div class="fo-handoff-foot lb-mono">
+              <span v-if="activeIndex === 6" class="is-closed-cue">
+                ● 七态闭环完成（v0 → v6）· FlowOps 窗口向下汇入三系统协作拓扑 ↓
               </span>
-              <span class="lb-win-provenance">本轮实拍</span>
+              <span v-else>
+                最新流转记录：{{ current.transition }} · 向上滚动可无损回退至任意历史 version
+              </span>
             </div>
-            <div class="fo-drawer-img-wrap">
-              <img :src="item.img" :alt="`FlowOps 工单 ${item.zh} 状态详情抽屉（version ${item.version}）`" />
-            </div>
-          </div>
-
-          <div class="fo-spec-foot">
-            <code class="fo-action-line lb-mono">{{ item.action }}</code>
-            <p class="fo-spec-note">{{ item.note }}</p>
-          </div>
-        </article>
-      </div>
-
-      <!-- Engineering Capabilities Strip & Handoff to Act 05 -->
-      <div class="fo-mech-strip">
-        <div class="fo-mech-items">
-          <div class="fo-mech-item">
-            <strong class="lb-mono">状态机边界</strong>
-            <span>仅允许合法状态跃迁，每次流转写入结构化状态历史与分派审计。</span>
-          </div>
-          <div class="fo-mech-item">
-            <strong class="lb-mono">version 并发控制</strong>
-            <span>更新携带当前 version（v0 → v6），阻断并发写覆盖与脏流转。</span>
-          </div>
-          <div class="fo-mech-item">
-            <strong class="lb-mono">RBAC 与数据范围</strong>
-            <span>多租户与部门数据范围隔离，配合 SLA 策略及超时扫描。</span>
-          </div>
-          <div class="fo-mech-item">
-            <strong class="lb-mono">Outbox + RabbitMQ</strong>
-            <span>工单内部事件与外部 Nexus 导入均具备稳定事件 ID 与幂等保障。</span>
           </div>
         </div>
       </div>
@@ -110,269 +245,424 @@ import { bpAsset, FLOWOPS_SPECIMENS, FLOWOPS_STATES } from '../data'
 </template>
 
 <style scoped>
-.fo-section {
+.fo-track {
   position: relative;
-  padding-block: clamp(56px, 7vh, 88px);
+  height: 315vh;
 }
 
-.fo-inner {
+.fo-track.is-static {
+  height: auto;
+  padding-block: 44px;
+}
+
+.fo-sticky {
+  position: sticky;
+  top: var(--lb-nav-h);
+  height: calc(100vh - var(--lb-nav-h));
+  min-height: 756px;
+  max-height: 980px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.fo-track.is-static .fo-sticky {
+  position: relative;
+  top: 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+}
+
+.fo-stage {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 16px;
+  padding-block: 14px;
 }
 
 .fo-head {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: clamp(20px, 3vw, 48px);
-  align-items: end;
-  padding-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding-bottom: 13px;
   border-bottom: 1px solid var(--lb-rule);
 }
 
-.fo-head .lb-lead {
-  margin: 0 0 12px;
+.fo-head .lb-act-h2 {
+  font-size: clamp(30px, 3.2vw, 46px);
 }
 
-.fo-anchor-bar {
+.fo-anchor-pill {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 7px 12px;
-  border-radius: 7px;
-  background: rgba(66, 111, 156, 0.08);
-  border: 1px solid rgba(66, 111, 156, 0.28);
-  font-size: 12px;
-  color: #25486c;
+  border-radius: 9px;
+  background: var(--lb-paper-card);
+  border: 1px solid rgba(66, 111, 156, 0.3);
+  font-size: 11.5px;
+  color: var(--lb-ink);
 }
 
-.fo-anchor-bar img {
-  width: 16px;
+.fo-anchor-pill img {
   height: 16px;
+  width: auto;
   object-fit: contain;
 }
 
-.fo-anchor-bar .sep {
-  opacity: 0.4;
+.fo-anchor-pill strong {
+  display: block;
+  font-size: 12.5px;
+  color: #244a70;
 }
 
-/* 7-State Machine Rail */
-.fo-rail-card {
-  padding: 18px 20px;
-  border-radius: 12px;
-  background: var(--lb-paper-card);
-  border: 1px solid var(--lb-rule-strong);
-}
-
-.fo-rail-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-  letter-spacing: 0.1em;
+.fo-anchor-pill span {
+  display: block;
+  font-size: 10.5px;
   color: var(--lb-ink-muted);
-  margin-bottom: 16px;
 }
 
-.fo-state-rail {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.fo-ver-pill {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: var(--lb-cobalt);
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 11.5px !important;
+}
+
+/* Two-Column Workspace */
+.fo-workspace {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: minmax(340px, 0.84fr) minmax(520px, 1.16fr);
+  gap: 24px;
+  align-items: stretch;
 }
 
-.fo-state-node {
+/* LEFT: 7-Stage Vertical Spine */
+.fo-spine-col {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.fo-node-line {
+.fo-spine-label {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--lb-ink-muted);
+}
+
+.fo-rail-wrap {
+  position: relative;
+  flex: 1;
+  padding-left: 22px;
+}
+
+.fo-rail-bg {
+  position: absolute;
+  left: 8px;
+  top: 16px;
+  bottom: 16px;
+  width: 2px;
+  background: rgba(66, 111, 156, 0.18);
+  border-radius: 2px;
+}
+
+.fo-rail-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: var(--lb-cobalt);
+  border-radius: 2px;
+  transition: height 0.2s ease-out;
+}
+
+.fo-rail-cursor {
+  position: absolute;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lb-cobalt);
+  border: 2px solid #f4f2ea;
+  box-shadow: 0 0 0 3px rgba(66, 111, 156, 0.25);
+  transform: translate(-50%, -50%);
+  transition: top 0.2s ease-out;
+}
+
+.fo-rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
   gap: 6px;
 }
 
-.fo-node-dot {
-  width: 11px;
-  height: 11px;
+.fo-rail-btn {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.fo-rail-btn:hover {
+  background: rgba(252, 251, 247, 0.7);
+}
+
+.fo-rail-item.is-active .fo-rail-btn {
+  background: var(--lb-paper-card);
+  border-color: rgba(66, 111, 156, 0.42);
+  box-shadow: 0 10px 26px rgba(20, 42, 62, 0.08);
+  padding: 12px 14px;
+}
+
+.fo-node-badge {
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  border: 2px solid var(--lb-rule-strong);
+  display: grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1.5px solid var(--lb-rule-strong);
+  color: var(--lb-ink-muted);
   background: var(--lb-paper);
   flex-shrink: 0;
+  margin-top: 1px;
 }
 
-.fo-state-node.is-featured .fo-node-dot {
-  width: 14px;
-  height: 14px;
+.fo-rail-item.is-done .fo-node-badge {
+  background: rgba(66, 111, 156, 0.14);
   border-color: var(--lb-cobalt);
-  background: var(--lb-cobalt);
-  box-shadow: 0 0 0 4px rgba(66, 111, 156, 0.16);
-}
-
-.fo-node-connector {
-  flex: 1;
-  height: 1.5px;
-  background: linear-gradient(90deg, rgba(66, 111, 156, 0.5), rgba(66, 111, 156, 0.2));
-}
-
-.fo-node-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.fo-node-ver {
-  font-size: 10.5px;
   color: var(--lb-cobalt);
-  font-weight: 700;
 }
 
-.fo-node-zh {
-  font-size: 13.5px;
+.fo-rail-item.is-active .fo-node-badge {
+  background: var(--lb-cobalt);
+  border-color: var(--lb-cobalt);
+  color: #ffffff;
+}
+
+.fo-node-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.fo-node-top strong {
+  font-size: 14px;
   color: var(--lb-ink);
 }
 
-.fo-node-en {
-  font-size: 9.5px;
+.fo-rail-item.is-pending .fo-node-top strong {
+  color: var(--lb-ink-muted);
+  font-weight: 500;
+}
+
+.fo-node-code {
+  font-size: 10px;
   color: var(--lb-ink-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* 3 Extracted Drawer Specimen Cards */
-.fo-specimens {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  align-items: start;
+.fo-node-ver {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--lb-cobalt);
 }
 
-.fo-specimen-card {
+.fo-node-detail {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.fo-node-headline {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--lb-ink);
+}
+
+.fo-mech-callout {
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: rgba(66, 111, 156, 0.08);
+  border-left: 2.5px solid var(--lb-cobalt);
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: var(--lb-ink-soft);
+}
+
+.fo-mech-callout .tag {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #244a70;
+}
+
+/* RIGHT: Pinned Real Drawer + Live Delta Bar */
+.fo-drawer-col {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.fo-spec-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.fo-delta-bar {
+  display: grid;
+  grid-template-columns: 1.35fr 0.78fr 0.65fr 1.15fr 0.75fr;
   gap: 8px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: var(--lb-paper-card);
+  border: 1px solid var(--lb-rule-strong);
 }
 
-.fo-spec-badge-row {
+.fo-delta-cell {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.fo-spec-zh {
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--lb-ink);
-}
-
-.fo-spec-assignee {
-  font-size: 11.5px;
+.fo-delta-cell .k {
+  font-size: 9.5px;
   color: var(--lb-ink-muted);
 }
 
-.fo-drawer-img-wrap {
+.fo-delta-cell .v {
+  font-size: 11.5px;
+  color: var(--lb-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fo-delta-cell .v.is-blue {
+  color: #244a70;
+}
+
+.fo-drawer-frame {
+  flex: 1;
+}
+
+.fo-drawer-viewport {
+  position: relative;
   width: 100%;
-  aspect-ratio: 720 / 610;
+  aspect-ratio: 720 / 670;
+  max-height: 545px;
   background: #ffffff;
   overflow: hidden;
 }
 
-.fo-drawer-img-wrap img {
+.fo-drawer-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: top center;
+  background: #ffffff;
+  opacity: 0;
+  transition: opacity 0.22s ease;
 }
 
-.fo-spec-foot {
-  padding: 10px 12px;
+.fo-drawer-img.is-shown {
+  opacity: 1;
+}
+
+.fo-handoff-foot {
+  font-size: 11px;
+  color: var(--lb-ink-muted);
+  padding-inline: 2px;
+}
+
+.is-closed-cue {
+  color: #244a70;
+  font-weight: 600;
+}
+
+/* ==================== COMPACT MOBILE FLOWOPS (11.4) ==================== */
+.fo-mob {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fo-mob-head .lb-lead {
+  font-size: 13.5px;
+  margin-top: 6px;
+}
+
+.fo-mob-path {
+  padding: 9px 11px;
   border-radius: 8px;
   background: var(--lb-paper-card);
   border: 1px solid var(--lb-rule);
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--lb-ink-muted);
 }
 
-.fo-action-line {
-  display: block;
-  font-size: 11px;
-  color: var(--lb-cobalt);
-  font-weight: 600;
-  margin-bottom: 4px;
+.fo-mob-dot-item.is-key {
+  color: #244a70;
+  font-weight: 700;
 }
 
-.fo-spec-note {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--lb-ink-soft);
+.fo-mob-dot-item i {
+  font-style: normal;
+  opacity: 0.45;
 }
 
-/* Engineering Strip */
-.fo-mech-strip {
-  padding-top: 16px;
-  border-top: 1px solid var(--lb-rule);
-}
-
-.fo-mech-items {
+.fo-mob-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
 }
 
-.fo-mech-item {
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: rgba(252, 251, 247, 0.8);
-  border: 1px solid var(--lb-rule);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.fo-mob-tab {
+  padding: 7px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--lb-rule-strong);
+  background: var(--lb-paper-card);
+  color: var(--lb-ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.fo-mech-item strong {
-  font-size: 12px;
-  color: var(--lb-ink);
+.fo-mob-tab.is-active {
+  background: var(--lb-cobalt);
+  border-color: var(--lb-cobalt);
+  color: #ffffff;
 }
 
-.fo-mech-item span {
+.fo-mob-note {
+  margin: 0;
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--lb-ink-soft);
-}
-
-@media (max-width: 1024px) {
-  .fo-head {
-    grid-template-columns: 1fr;
-  }
-  .fo-state-rail {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .fo-node-connector {
-    display: none;
-  }
-  .fo-specimens {
-    grid-template-columns: 1fr;
-  }
-  .fo-mech-items {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .fo-mech-items {
-    grid-template-columns: 1fr;
-  }
 }
 </style>

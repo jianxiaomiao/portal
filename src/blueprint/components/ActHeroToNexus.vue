@@ -7,42 +7,44 @@ const trackRef = ref<HTMLElement | null>(null)
 const { progress, reducedMotion, isCompact } = useStickyProgress(trackRef, { staticFallback: 0 })
 
 const isStatic = computed(() => reducedMotion.value || isCompact.value)
+const showResumePanel = ref(false)
 
 // Scroll choreography phases (0..1):
-// 0.00 - 0.14 : Hero fully visible at rest (scrollY = 0)
-// 0.10 - 0.42 : Hero masthead lifts out; NewCrisp & FlowOps exit; Nexus window moves & scales to center-stage
-// 0.36 - 0.78 : Act 02a header appears; Electron unfolds left, Android unfolds right with architectural braces
-// 0.78 - 1.00 : Multi-platform composition rests cleanly before transitioning to Act 02b API Stage
+// 0.00 - 0.12 : Hero fully legible at scrollY = 0
+// 0.08 - 0.44 : Hero masthead lifts; NewCrisp & FlowOps exit cleanly; Nexus window moves & scales to center
+// 0.40 - 0.84 : Act 02a header settles; Electron unfolds LEFT (zero overlap!), Android unfolds RIGHT
+// 0.84 - 1.00 : Multi-platform spread rests cleanly before entering Act 02b API Theater
 
 const heroFade = computed(() => {
   if (isStatic.value) return 0
-  return easeInOutCubic(segment(progress.value, 0.06, 0.32))
+  return easeInOutCubic(segment(progress.value, 0.06, 0.30))
 })
 
 const morphT = computed(() => {
   if (isStatic.value) return 0
-  return easeInOutCubic(segment(progress.value, 0.10, 0.56))
+  return easeInOutCubic(segment(progress.value, 0.09, 0.54))
 })
 
 const multiT = computed(() => {
   if (isStatic.value) return 1
-  return easeOutCubic(segment(progress.value, 0.44, 0.84))
+  return easeOutCubic(segment(progress.value, 0.42, 0.82))
 })
 
 const meridianDraw = computed(() => {
   if (isStatic.value) return 1
-  return easeOutCubic(segment(progress.value, 0.04, 0.90))
+  return easeOutCubic(segment(progress.value, 0.03, 0.90))
 })
 
 // Continuous shared-element transform for the live Nexus window
-// Starts on left-primary workbench slot (x: 0%, y: 0%, scale: 1)
-// Glides smoothly to center-focal stage of Act 02a with zero overlap against Electron (left) or Android (right)
-const nexusSharedStyle = computed(() => {
+// Desktop canvas width 100%: Nexus starts left:0, width:49%
+// At morphT=1: translates right so left edge sits cleanly at ~31%, scaled to 0.84 (width ~41.2%)
+// Leaving 0%..28% completely clear for Electron and 76%..100% completely clear for Android!
+const nexusSharedStyle = computed<CSSProperties>(() => {
   if (isStatic.value) return {}
   const t = morphT.value
-  const tx = lerp(0, 44.5, t)
-  const ty = lerp(0, -8.5, t)
-  const sc = lerp(1, 0.85, t)
+  const tx = lerp(0, 62.5, t)
+  const ty = lerp(0, -4.5, t)
+  const sc = lerp(1, 0.84, t)
   return {
     transform: `translate3d(${tx}%, ${ty}%, 0) scale(${sc})`,
     transformOrigin: 'left top',
@@ -52,21 +54,21 @@ const nexusSharedStyle = computed(() => {
 
 const crispExitStyle = computed<CSSProperties>(() => {
   if (isStatic.value) return {}
-  const t = easeInOutCubic(segment(progress.value, 0.08, 0.42))
+  const t = easeInOutCubic(segment(progress.value, 0.07, 0.40))
   return {
-    transform: `translate3d(${lerp(0, 140, t)}px, ${lerp(0, -48, t)}px, 0) scale(${lerp(1, 0.88, t)})`,
+    transform: `translate3d(${lerp(0, 150, t)}px, ${lerp(0, -42, t)}px, 0) scale(${lerp(1, 0.88, t)})`,
     opacity: 1 - t,
-    pointerEvents: t > 0.6 ? 'none' : 'auto',
+    pointerEvents: t > 0.55 ? 'none' : 'auto',
   }
 })
 
 const flowExitStyle = computed<CSSProperties>(() => {
   if (isStatic.value) return {}
-  const t = easeInOutCubic(segment(progress.value, 0.10, 0.44))
+  const t = easeInOutCubic(segment(progress.value, 0.09, 0.42))
   return {
-    transform: `translate3d(${lerp(0, 160, t)}px, ${lerp(0, 72, t)}px, 0) scale(${lerp(1, 0.88, t)})`,
+    transform: `translate3d(${lerp(0, 165, t)}px, ${lerp(0, 68, t)}px, 0) scale(${lerp(1, 0.88, t)})`,
     opacity: 1 - t,
-    pointerEvents: t > 0.6 ? 'none' : 'auto',
+    pointerEvents: t > 0.55 ? 'none' : 'auto',
   }
 })
 
@@ -74,7 +76,7 @@ const heroTextStyle = computed<CSSProperties>(() => {
   if (isStatic.value) return {}
   const t = heroFade.value
   return {
-    transform: `translate3d(0, ${lerp(0, -56, t)}px, 0)`,
+    transform: `translate3d(0, ${lerp(0, -52, t)}px, 0)`,
     opacity: 1 - t,
     pointerEvents: t > 0.5 ? 'none' : 'auto',
   }
@@ -82,35 +84,35 @@ const heroTextStyle = computed<CSSProperties>(() => {
 
 const multiHeaderStyle = computed<CSSProperties>(() => {
   if (isStatic.value) return {}
-  const t = easeOutCubic(segment(progress.value, 0.34, 0.60))
+  const t = easeOutCubic(segment(progress.value, 0.34, 0.58))
   return {
-    transform: `translate3d(0, ${lerp(36, 0, t)}px, 0)`,
+    transform: `translate3d(0, ${lerp(32, 0, t)}px, 0)`,
     opacity: t,
     pointerEvents: t < 0.3 ? 'none' : 'auto',
   }
 })
 
-const electronStyle = computed(() => {
+const electronStyle = computed<CSSProperties>(() => {
   if (isStatic.value) return {}
   const t = multiT.value
   return {
-    transform: `translate3d(${lerp(88, 0, t)}px, ${lerp(24, 0, t)}px, 0) scale(${lerp(0.86, 1, t)})`,
-    opacity: String(t),
+    transform: `translate3d(${lerp(64, 0, t)}px, ${lerp(20, 0, t)}px, 0) scale(${lerp(0.88, 1, t)})`,
+    opacity: t,
   }
 })
 
-const androidStyle = computed(() => {
+const androidStyle = computed<CSSProperties>(() => {
   if (isStatic.value) return {}
-  const t = easeOutCubic(segment(progress.value, 0.50, 0.88))
+  const t = easeOutCubic(segment(progress.value, 0.48, 0.86))
   return {
-    transform: `translate3d(${lerp(-78, 0, t)}px, ${lerp(30, 0, t)}px, 0) scale(${lerp(0.86, 1, t)})`,
-    opacity: String(t),
+    transform: `translate3d(${lerp(-60, 0, t)}px, ${lerp(24, 0, t)}px, 0) scale(${lerp(0.88, 1, t)})`,
+    opacity: t,
   }
 })
 
 const calloutsOpacity = computed(() => {
   if (isStatic.value) return 1
-  return easeOutCubic(segment(progress.value, 0.64, 0.92))
+  return easeOutCubic(segment(progress.value, 0.62, 0.90))
 })
 
 const nexusProduct = PRODUCTS_SUMMARY[0]
@@ -119,26 +121,96 @@ const flowProduct = PRODUCTS_SUMMARY[2]
 </script>
 
 <template>
-  <section id="act-overview" ref="trackRef" class="h2n-track lb-paper-grid" :class="{ 'is-static': isStatic }">
-    <div class="h2n-sticky">
-      <!-- Continuous Architectural Meridian SVG threading Hero -> Act 02a -->
+  <section id="act-overview" ref="trackRef" class="h2n-track lb-bg-hero" :class="{ 'is-static': isStatic, 'is-mobile': isCompact }">
+    <!-- ==================== DEDICATED COMPACT MOBILE EXPERIENCE (< 960px) ==================== -->
+    <div v-if="isCompact" class="lb-shell h2n-mob">
+      <header class="mob-hero">
+        <div class="mob-identity">
+          <span class="lb-kicker">简小淼 · 个人工程项目集</span>
+          <span class="mob-role-tag">Java 后端与全栈开发实习</span>
+        </div>
+        <h1 class="mob-title lb-serif">让软件运行，<br />让系统相连。</h1>
+        <p class="mob-bio">
+          独立完成并上线运行三套软件系统，包含完整前后端实现、真实业务闭环与跨系统集成验收记录。
+        </p>
+
+        <!-- Primary Resume CTA + Secondary Links -->
+        <div class="mob-cta-row">
+          <a href="#resume-dossier" class="lb-nav-btn primary">查看双方向简历 ↓</a>
+          <a href="#act-proof" class="lb-nav-btn">工程证据</a>
+          <a href="https://github.com/jianxiaomiao" target="_blank" rel="noreferrer" class="lb-nav-btn">GitHub ↗</a>
+        </div>
+      </header>
+
+      <!-- Compact Product List WITH Real UI Thumbnails (visible in first ~1.2 viewports!) -->
+      <div class="mob-products">
+        <a
+          v-for="(p, idx) in PRODUCTS_SUMMARY"
+          :key="p.id"
+          :href="idx === 0 ? '#act-nexus-api' : idx === 1 ? '#act-newcrisp' : '#act-flowops'"
+          class="mob-prod-row"
+        >
+          <div class="mob-prod-thumb">
+            <img :src="p.windowImg" :alt="`${p.name} 真实产品界面`" />
+          </div>
+          <div class="mob-prod-meta">
+            <div class="mob-prod-head">
+              <strong>{{ p.name }}</strong>
+              <span class="lb-mono">0{{ idx + 1 }}</span>
+            </div>
+            <span class="mob-prod-role">{{ p.mobileOneLiner }}</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Compact Mobile Nexus Multi-Platform Block -->
+      <div class="mob-multi">
+        <div class="mob-multi-head">
+          <span class="lb-kicker">02A / NEXUS · 三端边界</span>
+          <h2 class="mob-sub-h2 lb-serif">一处控制台核心，三端清晰边界</h2>
+        </div>
+        <div class="lb-win">
+          <div class="lb-win-bar">
+            <div class="lb-win-dots"><span /><span /><span /></div>
+            <span class="lb-win-title">Nexus Web Console</span>
+            <span class="lb-win-provenance">本轮实拍</span>
+          </div>
+          <img :src="nexusProduct.windowImg" alt="Nexus Web 控制台" />
+        </div>
+        <div class="mob-multi-pair">
+          <div class="mob-mini-card">
+            <img :src="bpAsset('nx-electron.png')" alt="Nexus Electron 桌面端" />
+            <span class="cap-badge is-green">Electron · 共享 Vue 源码</span>
+          </div>
+          <div class="mob-mini-card">
+            <img :src="bpAsset('nx-android.png')" alt="Nexus Android 竖屏端" class="is-portrait" />
+            <span class="cap-badge is-brass">Android · 独立 UI / 复用 API</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== DESKTOP & REDUCED-MOTION EXPERIENCE ==================== -->
+    <div v-else class="h2n-sticky">
+      <!-- Continuous Architectural Meridian SVG (turns horizontally around focal windows) -->
       <svg class="h2n-meridian" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
         <path
-          d="M 52 0 L 52 380 C 52 440 120 440 160 490 L 160 900"
+          d="M 46 0 L 46 310 L 18 310 L 18 650 L 720 650 L 720 900"
           fill="none"
-          stroke="rgba(99, 141, 120, 0.22)"
-          stroke-width="1.5"
+          stroke="rgba(99, 141, 120, 0.2)"
+          stroke-width="1.4"
         />
         <path
-          d="M 52 0 L 52 380 C 52 440 120 440 160 490 L 160 900"
+          d="M 46 0 L 46 310 L 18 310 L 18 650 L 720 650 L 720 900"
           fill="none"
           stroke="#638D78"
           stroke-width="1.75"
-          stroke-dasharray="1100"
-          :stroke-dashoffset="Math.round((1 - meridianDraw) * 1100)"
+          stroke-dasharray="2200"
+          :stroke-dashoffset="Math.round((1 - meridianDraw) * 2200)"
         />
-        <circle cx="52" cy="112" r="4.5" fill="#F6F4EC" stroke="#638D78" stroke-width="1.75" />
-        <circle cx="160" cy="610" r="4.5" fill="#F6F4EC" stroke="#638D78" stroke-width="1.75" :opacity="0.3 + multiT * 0.7" />
+        <circle cx="46" cy="96" r="4.5" fill="#F6F4EC" stroke="#638D78" stroke-width="1.75" />
+        <circle cx="18" cy="480" r="4" fill="#F6F4EC" stroke="#638D78" stroke-width="1.6" :opacity="0.3 + morphT * 0.7" />
+        <circle cx="720" cy="868" r="4.5" fill="#F6F4EC" stroke="#638D78" stroke-width="1.75" :opacity="0.2 + multiT * 0.8" />
       </svg>
 
       <div class="lb-shell h2n-stage">
@@ -146,19 +218,19 @@ const flowProduct = PRODUCTS_SUMMARY[2]
         <header class="h2n-hero-head" :style="heroTextStyle">
           <div class="h2n-hero-left">
             <div class="h2n-meta-row">
-              <span class="lb-kicker">ACT 01 / LIVING BLUEPRINT</span>
-              <span class="h2n-role-pill">简小淼 · Java 后端与全栈开发实习</span>
+              <span class="lb-kicker">简小淼 · 个人工程项目集</span>
+              <span class="h2n-role-pill">软件工程 · 求职 Java 后端与全栈开发实习</span>
             </div>
             <h1 class="h2n-title lb-serif">
               <span>让软件运行，</span>
               <span>让系统相连。</span>
             </h1>
+            <p class="h2n-author-line">
+              由简小淼独立设计开发并上线运行的三套软件系统，已留存隔离业务实拍与跨系统集成验收记录。
+            </p>
           </div>
 
           <div class="h2n-hero-right">
-            <p class="h2n-intro">
-              三套独立部署运行的软件系统——<strong>Nexus</strong> 开放 API 平台、<strong>NewCrisp</strong> 实时在线客服与 <strong>FlowOps</strong> 企业工单平台。向下自然滚动，无需点击，即可观察业务状态流转与两条真实跨系统协作链路。
-            </p>
             <div class="h2n-product-strip">
               <a href="#act-nexus-api" class="h2n-mini-item">
                 <img :src="nexusProduct.mark" alt="Nexus" />
@@ -182,10 +254,39 @@ const flowProduct = PRODUCTS_SUMMARY[2]
                 </div>
               </a>
             </div>
+
+            <!-- Clear Recruiter CTA Hierarchy (5.2): Resume primary, Evidence / GitHub / Live secondary -->
             <div class="h2n-cta-row">
-              <a href="#act-proof" class="lb-nav-btn primary">查看简历与工程证据 ↓</a>
-              <a href="https://github.com/jianxiaomiao" target="_blank" rel="noreferrer" class="lb-nav-btn">GitHub 源码 ↗</a>
-              <a href="https://nexus.myxiaomiao.com/" target="_blank" rel="noreferrer" class="lb-nav-btn">在线系统 ↗</a>
+              <button
+                type="button"
+                class="lb-nav-btn primary"
+                :aria-expanded="showResumePanel"
+                @click="showResumePanel = !showResumePanel"
+              >
+                <span>查看简历（后端 / 全栈）</span>
+                <span class="lb-mono">{{ showResumePanel ? '−' : '▾' }}</span>
+              </button>
+              <a href="#act-proof" class="lb-nav-btn">工程证据 ↓</a>
+              <a href="https://github.com/jianxiaomiao" target="_blank" rel="noreferrer" class="lb-nav-btn">GitHub ↗</a>
+              <a href="https://nexus.myxiaomiao.com/" target="_blank" rel="noreferrer" class="lb-nav-btn">在线演示 ↗</a>
+            </div>
+
+            <!-- Explicit Honest Resume Switcher (no fake download links!) -->
+            <div v-if="showResumePanel" class="h2n-resume-pop">
+              <div class="rp-item">
+                <div>
+                  <strong>Java 后端实习简历（V2.1）</strong>
+                  <span>聚焦索引优化、Redis 降级、并发合并、Outbox 与分布式状态机 · 公开 PDF 待接入</span>
+                </div>
+                <a href="#resume-dossier" class="lb-nav-btn" @click="showResumePanel = false">查看定位 ↓</a>
+              </div>
+              <div class="rp-item">
+                <div>
+                  <strong>Java 全栈开发简历（V1.0）</strong>
+                  <span>覆盖 Spring Boot、Vue 3、Electron、uni-app、WebSocket 与 Three.js · 公开 PDF 待接入</span>
+                </div>
+                <a href="https://myxiaomiao.com/" target="_blank" rel="noreferrer" class="lb-nav-btn">求职主页 ↗</a>
+              </div>
             </div>
           </div>
         </header>
@@ -193,12 +294,12 @@ const flowProduct = PRODUCTS_SUMMARY[2]
         <!-- ==================== ACT 02A HEADER (EMERGES AS NEXUS WINDOW EXPANDS) ==================== -->
         <header class="h2n-multi-head" :style="multiHeaderStyle" :aria-hidden="!isStatic && multiT < 0.1">
           <div class="h2n-multi-left">
-            <span class="lb-kicker">ACT 02 / NEXUS · MULTI-PLATFORM ARCHITECTURE</span>
+            <span class="lb-kicker">ACT 02A / NEXUS · MULTI-PLATFORM ARCHITECTURE</span>
             <h2 class="lb-act-h2">一处控制台核心，三端清晰边界</h2>
           </div>
           <div class="h2n-multi-right">
             <p class="lb-lead">
-              Web 控制台与 Electron 桌面端<strong>共享同一套 Vue 控制台源码</strong>；Android 移动端（uni-app）复用认证协议与管理 API，保留独立 UI 与触控适配。
+              Web 控制台与 Electron 桌面端<strong>共享同一套 Vue 控制台源码</strong>；Android 移动端（uni-app）复用认证协议与管理 API，独立实现移动端 UI 与触控适配。
             </p>
             <div class="h2n-boundary-pills">
               <span class="lb-chip is-green">Web + Electron · 共享 Vue 源码</span>
@@ -207,47 +308,37 @@ const flowProduct = PRODUCTS_SUMMARY[2]
           </div>
         </header>
 
-        <!-- ==================== SHARED WORKBENCH STAGE (3 WINDOWS -> NEXUS 3-PLATFORM SPREAD) ==================== -->
+        <!-- ==================== SHARED WORKBENCH STAGE ==================== -->
         <div class="h2n-canvas">
           <!-- Architectural connection SVG for Multi-Platform Spread (Act 02a) -->
           <svg
             v-if="!isStatic"
             class="h2n-multi-svg"
-            viewBox="0 0 1280 500"
+            viewBox="0 0 1280 480"
             preserveAspectRatio="none"
             :style="{ opacity: calloutsOpacity }"
             aria-hidden="true"
           >
-            <!-- Solid bracket: Electron <-> Web (Shared Vue Source) -->
-            <path
-              d="M 332 232 L 386 232"
-              fill="none"
-              stroke="#2F7D62"
-              stroke-width="2.2"
-            />
-            <circle cx="332" cy="232" r="4" fill="#2F7D62" />
-            <circle cx="386" cy="232" r="4" fill="#2F7D62" />
+            <!-- Solid bracket: Electron (right edge ~346) <-> Web (left edge ~392) -->
+            <line x1="344" y1="224" x2="394" y2="224" stroke="#2F7D62" stroke-width="2.2" />
+            <circle cx="344" cy="224" r="4" fill="#2F7D62" />
+            <circle cx="394" cy="224" r="4" fill="#2F7D62" />
 
-            <!-- Dashed protocol link: Web <-> Android (Shared API, Separate UI) -->
-            <path
-              d="M 944 232 L 1018 232"
-              fill="none"
-              stroke="#B88A48"
-              stroke-width="2.2"
-              stroke-dasharray="6 5"
-            />
-            <circle cx="944" cy="232" r="4" fill="#B88A48" />
-            <circle cx="1018" cy="232" r="4" fill="#B88A48" />
+            <!-- Dashed protocol link: Web (right edge ~922) <-> Android (left edge ~1018) -->
+            <line x1="922" y1="224" x2="1018" y2="224" stroke="#B58643" stroke-width="2.2" stroke-dasharray="6 5" />
+            <circle cx="922" cy="224" r="4" fill="#B58643" />
+            <circle cx="1018" cy="224" r="4" fill="#B58643" />
+            <text x="970" y="210" text-anchor="middle" fill="#8A6126" font-size="10" font-family="Menlo, monospace" font-weight="600">REST API</text>
           </svg>
 
-          <!-- Electron Desktop Wing (unfolds left of Nexus Web window in Act 02a) -->
+          <!-- Electron Desktop Wing (LEFT: 0%..26.5%, ZERO overlap with Web!) -->
           <figure class="h2n-wing-electron" :style="electronStyle">
             <div class="lb-win">
               <div class="lb-win-bar">
                 <div class="lb-win-dots"><span /><span /><span /></div>
                 <span class="lb-win-title">
                   <img :src="nexusProduct.mark" alt="" />
-                  Nexus Desktop · Electron
+                  Desktop · Electron
                 </span>
                 <span class="lb-win-provenance">历史实拍</span>
               </div>
@@ -257,7 +348,7 @@ const flowProduct = PRODUCTS_SUMMARY[2]
             </div>
             <figcaption class="h2n-wing-cap">
               <span class="cap-badge is-green">共享 Vue 控制台源码</span>
-              <span>桌面窗口封装与本地恢复体验</span>
+              <span>桌面窗口封装与本地会话恢复</span>
             </figcaption>
           </figure>
 
@@ -278,31 +369,34 @@ const flowProduct = PRODUCTS_SUMMARY[2]
             </div>
             <figcaption class="h2n-focal-bar">
               <div class="h2n-focal-id">
-                <img :src="nexusProduct.mark" alt="" />
                 <strong>Nexus</strong>
-                <span class="lb-mono">Web 控制台 · 共享配额 0 / 1000</span>
+                <span class="lb-mono">开发者 API 开放平台 · 共享配额 0 / 1000</span>
               </div>
               <span class="h2n-focal-hint lb-mono">
-                {{ !isStatic && morphT > 0.4 ? '核心 Web 控制台 · 承接多端与 API 调试' : '01 / 焦点窗口 · 随滚动展开多端架构 ↓' }}
+                {{ !isStatic && morphT > 0.4 ? 'Web 控制台核心 · 向下进入 API 调试舞台 ↓' : '01 / 焦点窗口 · 随滚动展开多端架构 ↓' }}
               </span>
             </figcaption>
           </figure>
 
-          <!-- Android Vertical Phone Wing (unfolds right of Nexus Web window in Act 02a) -->
+          <!-- Android Vertical Phone Wing (RIGHT: slimmer frame, unclipped top!) -->
           <figure class="h2n-wing-android" :style="androidStyle">
             <div class="h2n-phone-chassis">
-              <div class="h2n-phone-notch" aria-hidden="true" />
+              <div class="h2n-phone-status lb-mono" aria-hidden="true">
+                <span>9:41</span>
+                <span class="pill" />
+                <span>5G</span>
+              </div>
               <div class="h2n-phone-screen">
                 <img :src="bpAsset('nx-android.png')" alt="Nexus uni-app Android 真机配额管理竖屏界面" />
               </div>
             </div>
             <figcaption class="h2n-wing-cap is-right">
               <span class="cap-badge is-brass">独立 UI · 复用管理 API</span>
-              <span>uni-app Android 真机竖屏（配额 4/1000）</span>
+              <span>uni-app Android 真机（配额 4/1000）</span>
             </figcaption>
           </figure>
 
-          <!-- HERO SIBLING WINDOW 2: NEWCRISP (Visible at Y=0, recedes cleanly on scroll) -->
+          <!-- HERO SIBLING WINDOW 2: NEWCRISP (Clear vertical spacing, minimal overlap) -->
           <figure class="h2n-win-crisp" :style="crispExitStyle">
             <div class="lb-win">
               <div class="lb-win-bar">
@@ -323,7 +417,7 @@ const flowProduct = PRODUCTS_SUMMARY[2]
             </figcaption>
           </figure>
 
-          <!-- HERO SIBLING WINDOW 3: FLOWOPS (Visible at Y=0, recedes cleanly on scroll) -->
+          <!-- HERO SIBLING WINDOW 3: FLOWOPS (Clean unredacted real Ticket Center!) -->
           <figure class="h2n-win-flow" :style="flowExitStyle">
             <div class="lb-win">
               <div class="lb-win-bar">
@@ -332,7 +426,7 @@ const flowProduct = PRODUCTS_SUMMARY[2]
                   <img :src="flowProduct.mark" alt="" />
                   flowops.myxiaomiao.com · FlowOps
                 </span>
-                <span class="lb-win-provenance">矩阵历史实拍</span>
+                <span class="lb-win-provenance">ECS 历史实拍</span>
               </div>
               <div class="h2n-win-img-wrap">
                 <img :src="flowProduct.windowImg" alt="FlowOps 多租户工单中心" />
@@ -345,10 +439,9 @@ const flowProduct = PRODUCTS_SUMMARY[2]
           </figure>
         </div>
 
-        <!-- Subtle scroll cue at rest (Y=0) -->
-        <div v-if="!isStatic" class="h2n-scroll-cue lb-mono" :style="{ opacity: 1 - heroFade * 1.4 }">
+        <div v-if="!isStatic" class="h2n-scroll-cue lb-mono" :style="{ opacity: Math.max(0, 1 - heroFade * 1.5) }">
           <span>SCROLL TO EXPAND BLUEPRINT</span>
-          <span class="h2n-cue-arrow">↓</span>
+          <span>↓</span>
         </div>
       </div>
     </div>
@@ -358,20 +451,20 @@ const flowProduct = PRODUCTS_SUMMARY[2]
 <style scoped>
 .h2n-track {
   position: relative;
-  height: 245vh;
+  height: 240vh;
   padding-top: var(--lb-nav-h);
 }
 
 .h2n-track.is-static {
   height: auto;
-  padding-bottom: 56px;
+  padding-bottom: 40px;
 }
 
 .h2n-sticky {
   position: sticky;
   top: var(--lb-nav-h);
   height: calc(100vh - var(--lb-nav-h));
-  min-height: 760px;
+  min-height: 756px;
   max-height: 980px;
   overflow: hidden;
   display: flex;
@@ -401,33 +494,35 @@ const flowProduct = PRODUCTS_SUMMARY[2]
   z-index: 2;
   display: flex;
   flex-direction: column;
-  padding-top: clamp(20px, 2.6vh, 34px);
-  padding-bottom: 20px;
+  padding-top: clamp(18px, 2.2vh, 30px);
+  padding-bottom: 18px;
 }
 
-/* Act 01 Hero Masthead — Asymmetric Editorial Grid */
+/* ==================== ACT 01 DESKTOP HERO MASTHEAD ==================== */
 .h2n-hero-head {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
-  gap: clamp(20px, 3vw, 48px);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.98fr);
+  gap: clamp(20px, 3vw, 44px);
   align-items: end;
-  padding-bottom: clamp(16px, 2.2vh, 26px);
+  padding-bottom: clamp(14px, 1.8vh, 22px);
   border-bottom: 1px solid var(--lb-rule);
   will-change: transform, opacity;
+  position: relative;
+  z-index: 20;
 }
 
 .h2n-meta-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
-  margin-bottom: 10px;
+  gap: 8px 12px;
+  margin-bottom: 8px;
 }
 
 .h2n-role-pill {
-  padding: 3px 10px;
+  padding: 2.5px 10px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   background: rgba(38, 61, 52, 0.08);
   color: var(--lb-ink);
@@ -436,32 +531,32 @@ const flowProduct = PRODUCTS_SUMMARY[2]
 
 .h2n-title {
   margin: 0;
-  font-size: clamp(54px, 5.6vw, 88px);
+  font-size: clamp(52px, 5.2vw, 82px);
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.04;
   letter-spacing: -0.025em;
   color: var(--lb-ink);
   display: flex;
   flex-direction: column;
 }
 
-.h2n-intro {
-  margin: 0 0 14px;
-  font-size: 15px;
-  line-height: 1.62;
+.h2n-author-line {
+  margin: 10px 0 0;
+  font-size: 14px;
   color: var(--lb-ink-soft);
 }
 
-.h2n-intro strong {
-  color: var(--lb-ink);
-  font-weight: 700;
+.h2n-hero-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .h2n-product-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 9px;
 }
 
 .h2n-mini-item {
@@ -470,7 +565,7 @@ const flowProduct = PRODUCTS_SUMMARY[2]
   gap: 8px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: rgba(252, 251, 247, 0.85);
+  background: rgba(252, 251, 247, 0.9);
   border: 1px solid var(--lb-rule);
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
@@ -481,23 +576,23 @@ const flowProduct = PRODUCTS_SUMMARY[2]
 }
 
 .h2n-mini-item img {
-  width: 22px;
-  height: 22px;
+  height: 16px;
+  width: auto;
+  max-width: 48px;
   object-fit: contain;
   flex-shrink: 0;
-  border-radius: 4px;
 }
 
 .h2n-mini-item strong {
   display: block;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.2;
   color: var(--lb-ink);
 }
 
 .h2n-mini-item span {
   display: block;
-  font-size: 11px;
+  font-size: 10.5px;
   line-height: 1.3;
   color: var(--lb-ink-muted);
   white-space: nowrap;
@@ -511,28 +606,69 @@ const flowProduct = PRODUCTS_SUMMARY[2]
   gap: 8px;
 }
 
-/* Act 02a Multi-Platform Header (Overlaid in same top zone on scroll) */
+.h2n-resume-pop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fcfbf7;
+  border: 1px solid var(--lb-rule-strong);
+  box-shadow: 0 18px 40px rgba(18, 36, 29, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 30;
+}
+
+.rp-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 4px;
+}
+
+.rp-item + .rp-item {
+  border-top: 1px dashed var(--lb-rule);
+  padding-top: 10px;
+}
+
+.rp-item strong {
+  display: block;
+  font-size: 13px;
+  color: var(--lb-ink);
+}
+
+.rp-item span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--lb-ink-soft);
+}
+
+/* ==================== ACT 02A MULTI-PLATFORM HEADER ==================== */
 .h2n-multi-head {
   position: absolute;
-  top: clamp(20px, 2.6vh, 34px);
+  top: clamp(18px, 2.2vh, 30px);
   left: clamp(16px, 3vw, 40px);
   right: clamp(16px, 3vw, 40px);
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(20px, 3vw, 48px);
+  gap: clamp(20px, 3vw, 44px);
   align-items: end;
-  padding-bottom: 18px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--lb-rule);
   will-change: transform, opacity;
 }
 
 .h2n-multi-head .lb-act-h2 {
-  font-size: clamp(34px, 3.6vw, 52px);
+  font-size: clamp(32px, 3.4vw, 48px);
 }
 
 .h2n-multi-head .lb-lead {
-  margin: 0 0 12px;
-  font-size: 15px;
+  margin: 0 0 10px;
+  font-size: 14.5px;
 }
 
 .h2n-boundary-pills {
@@ -541,12 +677,12 @@ const flowProduct = PRODUCTS_SUMMARY[2]
   gap: 8px;
 }
 
-/* Shared Spatial Canvas */
+/* ==================== SHARED WORKBENCH CANVAS ==================== */
 .h2n-canvas {
   position: relative;
   flex: 1;
-  margin-top: clamp(18px, 2.2vh, 28px);
-  min-height: 440px;
+  margin-top: clamp(14px, 1.8vh, 24px);
+  min-height: 430px;
 }
 
 .h2n-multi-svg {
@@ -574,56 +710,50 @@ const flowProduct = PRODUCTS_SUMMARY[2]
 .h2n-win-nexus {
   position: absolute;
   left: 0;
-  top: 22px;
-  width: 51%;
+  top: 16px;
+  width: 49%;
   margin: 0;
   will-change: transform;
 }
 
 .h2n-nexus-frame {
   box-shadow:
-    0 26px 56px rgba(20, 38, 31, 0.14),
-    0 4px 12px rgba(20, 38, 31, 0.06);
+    0 24px 52px rgba(18, 36, 29, 0.13),
+    0 3px 10px rgba(18, 36, 29, 0.06);
 }
 
 .h2n-focal-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 10px;
+  gap: 10px;
+  margin-top: 8px;
   padding-inline: 2px;
 }
 
 .h2n-focal-id {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
   font-size: 13px;
 }
 
-.h2n-focal-id img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
-
 .h2n-focal-id span {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--lb-ink-muted);
 }
 
 .h2n-focal-hint {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--lb-sage);
 }
 
-/* Hero Sibling Windows (NewCrisp upper-right, FlowOps lower-right) */
+/* Hero Sibling Windows — Clean Staggered Separation (minimal overlap!) */
 .h2n-win-crisp {
   position: absolute;
-  right: 7%;
+  right: 11%;
   top: 0;
-  width: 39%;
+  width: 37.5%;
   margin: 0;
   z-index: 9;
   will-change: transform, opacity;
@@ -632,7 +762,7 @@ const flowProduct = PRODUCTS_SUMMARY[2]
 .h2n-win-flow {
   position: absolute;
   right: 0;
-  bottom: 8px;
+  bottom: 4px;
   width: 36%;
   margin: 0;
   z-index: 10;
@@ -640,26 +770,26 @@ const flowProduct = PRODUCTS_SUMMARY[2]
 }
 
 .h2n-sibling-cap {
-  margin-top: 6px;
+  margin-top: 5px;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--lb-ink-soft);
 }
 
 .h2n-sibling-cap strong {
   color: var(--lb-ink);
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
-/* Act 02a Multi-Platform Wings */
+/* Act 02a Multi-Platform Wings (ZERO overlap with centered Web window!) */
 .h2n-wing-electron {
   position: absolute;
   left: 0;
-  top: 72px;
-  width: 26%;
+  top: 66px;
+  width: 26.8%;
   margin: 0;
   z-index: 11;
   will-change: transform, opacity;
@@ -668,9 +798,9 @@ const flowProduct = PRODUCTS_SUMMARY[2]
 .h2n-wing-android {
   position: absolute;
   right: 0;
-  top: 2px;
-  width: 19%;
-  max-width: 236px;
+  top: 6px;
+  width: 18.8%;
+  max-width: 230px;
   margin: 0;
   z-index: 13;
   display: flex;
@@ -682,28 +812,36 @@ const flowProduct = PRODUCTS_SUMMARY[2]
 .h2n-phone-chassis {
   position: relative;
   width: 100%;
-  border-radius: 26px;
-  padding: 9px;
+  border-radius: 22px;
+  padding: 6px;
   background: #1b2823;
   box-shadow:
-    0 24px 48px rgba(16, 30, 24, 0.24),
-    inset 0 0 0 1.5px rgba(255, 255, 255, 0.14);
+    0 20px 44px rgba(16, 30, 24, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
-.h2n-phone-notch {
-  width: 54px;
+.h2n-phone-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 10px 4px;
+  font-size: 8.5px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.h2n-phone-status .pill {
+  width: 44px;
   height: 4px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.2);
-  margin: 2px auto 8px;
+  background: rgba(255, 255, 255, 0.22);
 }
 
 .h2n-phone-screen {
-  border-radius: 17px;
+  border-radius: 16px;
   overflow: hidden;
   background: #faf9f4;
-  padding-top: 8px;
-  aspect-ratio: 9 / 17;
+  padding: 6px 4px 0;
+  aspect-ratio: 9 / 16.2;
 }
 
 .h2n-phone-screen img {
@@ -714,11 +852,11 @@ const flowProduct = PRODUCTS_SUMMARY[2]
 }
 
 .h2n-wing-cap {
-  margin-top: 10px;
+  margin-top: 9px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--lb-ink-soft);
 }
 
@@ -742,71 +880,211 @@ const flowProduct = PRODUCTS_SUMMARY[2]
 }
 
 .cap-badge.is-green {
-  background: rgba(47, 125, 98, 0.12);
+  background: rgba(47, 125, 98, 0.11);
   color: #1f644c;
-  border: 1px solid rgba(47, 125, 98, 0.3);
+  border: 1px solid rgba(47, 125, 98, 0.28);
 }
 
 .cap-badge.is-brass {
-  background: rgba(184, 138, 72, 0.14);
-  color: #7a5620;
-  border: 1px solid rgba(184, 138, 72, 0.35);
+  background: rgba(181, 134, 67, 0.13);
+  color: #7c5823;
+  border: 1px solid rgba(181, 134, 67, 0.34);
 }
 
 .h2n-scroll-cue {
   position: absolute;
   left: 50%;
-  bottom: 10px;
+  bottom: 8px;
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: 0.16em;
   color: var(--lb-ink-muted);
   pointer-events: none;
 }
 
-/* ==================== COMPACT / REDUCED-MOTION STATIC LAYOUT ==================== */
-.h2n-track.is-static .h2n-meridian {
-  display: none;
-}
-
-.h2n-track.is-static .h2n-hero-head {
-  grid-template-columns: 1fr;
+/* ==================== DEDICATED MOBILE 390px LAYOUT (11.1 & 11.2) ==================== */
+.h2n-mob {
+  padding-top: 18px;
+  padding-bottom: 24px;
+  display: flex;
+  flex-direction: column;
   gap: 18px;
 }
 
-.h2n-track.is-static .h2n-title {
-  font-size: clamp(40px, 10vw, 60px);
+.mob-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.h2n-track.is-static .h2n-product-strip {
-  grid-template-columns: 1fr;
+.mob-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
 }
 
-.h2n-track.is-static .h2n-multi-head {
+.mob-role-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(38, 61, 52, 0.08);
+  color: var(--lb-ink);
+}
+
+.mob-title {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--lb-ink);
+}
+
+.mob-bio {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--lb-ink-soft);
+}
+
+.mob-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.mob-products {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mob-prod-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 7px;
+  border-radius: 9px;
+  background: var(--lb-paper-card);
+  border: 1px solid var(--lb-rule-strong);
+}
+
+.mob-prod-thumb {
+  width: 96px;
+  height: 60px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(38, 61, 52, 0.12);
+  background: #ffffff;
+}
+
+.mob-prod-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.mob-prod-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mob-prod-head strong {
+  font-size: 14px;
+  color: var(--lb-ink);
+}
+
+.mob-prod-head span {
+  font-size: 10.5px;
+  color: var(--lb-sage);
+}
+
+.mob-prod-role {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.38;
+  color: var(--lb-ink-soft);
+}
+
+.mob-multi {
+  padding-top: 14px;
+  border-top: 1px solid var(--lb-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mob-sub-h2 {
+  margin: 4px 0 0;
+  font-size: 24px;
+  line-height: 1.18;
+}
+
+.mob-multi-pair {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 10px;
+}
+
+.mob-mini-card {
+  padding: 7px;
+  border-radius: 9px;
+  background: var(--lb-paper-card);
+  border: 1px solid var(--lb-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mob-mini-card img {
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 5px;
+  border: 1px solid rgba(38, 61, 52, 0.1);
+}
+
+.mob-mini-card img.is-portrait {
+  object-fit: contain;
+  background: #faf9f4;
+}
+
+/* ==================== DESKTOP REDUCED-MOTION STATIC FALLBACK ==================== */
+.h2n-track.is-static:not(.is-mobile) .h2n-meridian {
+  display: none;
+}
+
+.h2n-track.is-static:not(.is-mobile) .h2n-multi-head {
   position: relative;
   top: 0;
   left: 0;
   right: 0;
-  margin-top: 36px;
-  grid-template-columns: 1fr;
-  gap: 12px;
+  margin-top: 32px;
 }
 
-.h2n-track.is-static .h2n-canvas {
+.h2n-track.is-static:not(.is-mobile) .h2n-canvas {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
   min-height: 0;
 }
 
-.h2n-track.is-static .h2n-win-nexus,
-.h2n-track.is-static .h2n-win-crisp,
-.h2n-track.is-static .h2n-win-flow,
-.h2n-track.is-static .h2n-wing-electron,
-.h2n-track.is-static .h2n-wing-android {
+.h2n-track.is-static:not(.is-mobile) .h2n-win-nexus,
+.h2n-track.is-static:not(.is-mobile) .h2n-win-crisp,
+.h2n-track.is-static:not(.is-mobile) .h2n-win-flow,
+.h2n-track.is-static:not(.is-mobile) .h2n-wing-electron,
+.h2n-track.is-static:not(.is-mobile) .h2n-wing-android {
   position: relative;
   left: auto;
   right: auto;
@@ -818,8 +1096,8 @@ const flowProduct = PRODUCTS_SUMMARY[2]
   opacity: 1 !important;
 }
 
-.h2n-track.is-static .h2n-wing-android {
-  max-width: 260px;
+.h2n-track.is-static:not(.is-mobile) .h2n-wing-android {
+  max-width: 210px;
   margin-inline: auto;
 }
 </style>

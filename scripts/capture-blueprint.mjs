@@ -1,13 +1,14 @@
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
-import { mkdirSync, writeFileSync, renameSync, readdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync, renameSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
 const ROOT = '/Users/xiaomiao/portal-engineering-portfolio-gemini'
-const OUT = join(ROOT, 'reports', 'living-blueprint')
+const OUT = join(ROOT, 'reports', 'living-blueprint-phase35')
+rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
 
-const PORT = 4188
+const PORT = 4189
 const URL = `http://127.0.0.1:${PORT}/living-blueprint/`
 
 function startPreview() {
@@ -18,8 +19,7 @@ function startPreview() {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('vite preview timeout')), 15000)
     const onData = (chunk) => {
-      const s = chunk.toString()
-      if (s.includes(String(PORT))) {
+      if (chunk.toString().includes(String(PORT))) {
         clearTimeout(timer)
         resolve(proc)
       }
@@ -42,88 +42,156 @@ async function scrollToTrackProgress(page, selector, p) {
     const scrollable = Math.max(1, rect.height - window.innerHeight)
     window.scrollTo({ top: Math.round(top + scrollable * p), behavior: 'instant' })
   }, { selector, p })
-  await page.waitForTimeout(350)
+  await page.waitForTimeout(320)
 }
 
 const server = await startPreview()
-const report = { url: URL, checks: {}, errors: [] }
+const report = {
+  phase: 'Phase 3.5',
+  url: URL,
+  phase3BaselineMobileHeightPx: 13941,
+  checks: {},
+  errors: [],
+}
 
 try {
   const browser = await chromium.launch({ headless: true })
 
-  // 1. Desktop 1440x900: Capture 6 Representative Keyframes + Functional Scroll Checks
+  // 1. DESKTOP 1440x900: Key Screenshots + Forward/Reverse/Fast-Jump Checks
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => report.errors.push(`pageerror: ${e.message}`))
   page.on('console', (m) => { if (m.type() === 'error') report.errors.push(`console.error: ${m.text()}`) })
 
   await page.goto(URL, { waitUntil: 'networkidle' })
-  await page.waitForTimeout(450)
+  await page.waitForTimeout(420)
 
-  // Check 1: Hero at Y=0 (immediately readable, zero horizontal overflow)
-  const heroCheck = await page.evaluate(() => ({
-    scrollX: window.scrollX,
+  report.checks.desktopHero = await page.evaluate(() => ({
     overflowX: document.documentElement.scrollWidth - window.innerWidth,
-    hasName: document.body.innerText.includes('简小淼'),
-    hasProducts: ['Nexus', 'NewCrisp', 'FlowOps'].every((k) => document.body.innerText.includes(k)),
+    hasAuthor: document.body.innerText.includes('简小淼'),
+    hasRole: document.body.innerText.includes('Java 后端与全栈开发实习'),
     imagesLoaded: Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0),
     imageCount: document.images.length,
   }))
-  report.checks.hero = heroCheck
-  await page.screenshot({ path: join(OUT, '01-hero.png') })
+  await page.screenshot({ path: join(OUT, '01-desktop-hero.png') })
 
-  // Shot 2: Nexus Multi-Platform Expansion (Act 01->02a p = 0.88)
+  // 02. Nexus Multi-Platform
   await scrollToTrackProgress(page, '#act-overview', 0.88)
   await page.screenshot({ path: join(OUT, '02-nexus-multiplatform.png') })
 
-  // Shot 3: Nexus API & Async Screenshot Stage (Act 02b p = 0.88 -> SUCCEEDED + quota 2 + evidence thumb)
+  // 03. Nexus API Theater (SUCCEEDED)
   await scrollToTrackProgress(page, '#act-nexus-api', 0.88)
-  const apiQuotaAtEnd = await page.locator('.napi-quota-num strong').textContent()
-  await page.screenshot({ path: join(OUT, '03-nexus-api-async.png') })
+  await page.screenshot({ path: join(OUT, '03-nexus-api-theater.png') })
 
-  // Reverse scroll check inside Act 02b back to p = 0.08 -> quota must recover cleanly to 0!
-  await scrollToTrackProgress(page, '#act-nexus-api', 0.08)
-  const apiQuotaReversed = await page.locator('.napi-quota-num strong').textContent()
-  report.checks.apiReverseScroll = { endQuota: apiQuotaAtEnd?.trim(), reversedQuota: apiQuotaReversed?.trim() }
-
-  // Shot 4: NewCrisp Dual-Window Mid-Flight + Event Bus (Act 03 p = 0.44 -> persist/ACK + seq: 1 in flight)
-  await scrollToTrackProgress(page, '#act-newcrisp', 0.44)
-  await page.screenshot({ path: join(OUT, '04-newcrisp-dual-window.png') })
-
-  // Also inspect Act 03 Read-Sync state (p = 0.94)
+  // 04. NewCrisp Dual-Window Final Resting State (Beat 8)
   await scrollToTrackProgress(page, '#act-newcrisp', 0.94)
-  const readBadgeVisible = await page.locator('.nc-read-loupe').count()
-  report.checks.newcrispReadState = { readLoupes: readBadgeVisible }
+  await page.screenshot({ path: join(OUT, '04-newcrisp-final.png') })
 
-  // Shot 5: Product Windows Converging Mid-State (Act 05 p = 0.21)
-  await scrollToTrackProgress(page, '#act-topology', 0.21)
-  await page.screenshot({ path: join(OUT, '05-windows-converging.png') })
+  // 05-07. FlowOps 7-Stage Lifecycle (v0 OPEN, v3 PROCESSING, v6 CLOSED) + Reverse Rollback Check!
+  await scrollToTrackProgress(page, '#act-flowops', 0.05)
+  const foV0 = await page.locator('.fo-ver-pill').textContent()
+  await page.screenshot({ path: join(OUT, '05-flowops-open-v0.png') })
 
-  // Shot 6: Complete System Topology (Act 05 p = 0.95)
-  await scrollToTrackProgress(page, '#act-topology', 0.95)
-  await page.screenshot({ path: join(OUT, '06-complete-topology.png') })
+  await scrollToTrackProgress(page, '#act-flowops', 0.48)
+  const foV3 = await page.locator('.fo-ver-pill').textContent()
+  await page.screenshot({ path: join(OUT, '06-flowops-processing-v3.png') })
 
-  // Fast jump check: jump straight back to top (Y=0) and verify Hero opacity restores to 1
+  await scrollToTrackProgress(page, '#act-flowops', 0.94)
+  const foV6 = await page.locator('.fo-ver-pill').textContent()
+  await page.screenshot({ path: join(OUT, '07-flowops-closed-v6.png') })
+
+  // Reverse scroll FlowOps v6 -> v2 -> v0
+  await scrollToTrackProgress(page, '#act-flowops', 0.33)
+  const foBackV2 = await page.locator('.fo-ver-pill').textContent()
+  await scrollToTrackProgress(page, '#act-flowops', 0.04)
+  const foBackV0 = await page.locator('.fo-ver-pill').textContent()
+  report.checks.flowOpsLifecycleAndReverse = {
+    v0: foV0?.trim(),
+    v3: foV3?.trim(),
+    v6: foV6?.trim(),
+    reverseV2: foBackV2?.trim(),
+    reverseV0: foBackV0?.trim(),
+  }
+
+  // 08. Complete System Topology (p = 0.85) + Reverse Check back to mid-convergence (p = 0.19)
+  await scrollToTrackProgress(page, '#act-topology', 0.85)
+  const topoEndPhase = await page.locator('.topo-phase-pill .code').textContent()
+  await page.screenshot({ path: join(OUT, '08-topology-complete.png') })
+
+  await scrollToTrackProgress(page, '#act-topology', 0.19)
+  const topoRevPhase = await page.locator('.topo-phase-pill .code').textContent()
+  report.checks.topologyReverse = { completePhase: topoEndPhase?.trim(), reversedPhase: topoRevPhase?.trim() }
+
+  // 09. Editorial Proof Finale
+  await page.evaluate(() => {
+    const el = document.querySelector('#act-proof')
+    el?.scrollIntoView({ behavior: 'instant', block: 'start' })
+  })
+  await page.waitForTimeout(350)
+  await page.screenshot({ path: join(OUT, '09-proof-finale.png') })
+
+  // Fast cross-chapter smoke jump: Proof -> Hero (Y=0)
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-  await page.waitForTimeout(300)
-  const heroRestoredOpacity = await page.evaluate(() => getComputedStyle(document.querySelector('.h2n-hero-head')).opacity)
-  report.checks.fastJumpToTop = { heroOpacity: heroRestoredOpacity }
+  await page.waitForTimeout(280)
+  report.checks.fastJumpToTop = {
+    heroOpacity: await page.evaluate(() => getComputedStyle(document.querySelector('.h2n-hero-head')).opacity),
+    scrollY: await page.evaluate(() => window.scrollY),
+  }
 
   await ctx.close()
 
-  // 2. Narrow Mobile Viewport (390x844) check
-  const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
-  const mobilePage = await mobileCtx.newPage()
-  await mobilePage.goto(URL, { waitUntil: 'networkidle' })
-  await mobilePage.waitForTimeout(350)
-  report.checks.mobile390 = await mobilePage.evaluate(() => ({
-    overflowX: document.documentElement.scrollWidth - window.innerWidth,
-    bodyHeight: document.body.scrollHeight,
-  }))
-  await mobilePage.screenshot({ path: join(OUT, 'check-mobile-390.png') })
-  await mobileCtx.close()
+  // 2. MOBILE 390x844: Screenshots + Height Improvement Measurement + Mobile Video
+  const mobVidDir = join(OUT, '_mobvid')
+  mkdirSync(mobVidDir, { recursive: true })
+  const mobCtx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    recordVideo: { dir: mobVidDir, size: { width: 390, height: 844 } },
+  })
+  const mobPage = await mobCtx.newPage()
+  mobPage.on('pageerror', (e) => report.errors.push(`mobile pageerror: ${e.message}`))
+  await mobPage.goto(URL, { waitUntil: 'networkidle' })
+  await mobPage.waitForTimeout(500)
 
-  // 3. Reduced Motion check
+  const mobMetrics = await mobPage.evaluate(() => ({
+    overflowX: document.documentElement.scrollWidth - window.innerWidth,
+    bodyHeightPx: document.body.scrollHeight,
+    imagesLoaded: Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0),
+  }))
+  report.checks.mobile390 = {
+    ...mobMetrics,
+    heightReductionPx: 13941 - mobMetrics.bodyHeightPx,
+    heightReductionPct: Number((((13941 - mobMetrics.bodyHeightPx) / 13941) * 100).toFixed(1)),
+  }
+  await mobPage.screenshot({ path: join(OUT, '10-mobile-hero.png') })
+
+  // Capture Mobile Topology screenshot + smooth scroll video down the entire mobile experience
+  const mobMaxScroll = Math.max(1, mobMetrics.bodyHeightPx - 844)
+  const mobSteps = 110
+  let capturedMobTopo = false
+  for (let i = 0; i <= mobSteps; i++) {
+    const y = Math.round((i / mobSteps) * mobMaxScroll)
+    await mobPage.evaluate((pos) => window.scrollTo({ top: pos, behavior: 'instant' }), y)
+    await mobPage.waitForTimeout(55)
+    if (!capturedMobTopo) {
+      const inTopo = await mobPage.evaluate(() => {
+        const el = document.querySelector('#act-topology')
+        return el ? el.getBoundingClientRect().top <= 80 : false
+      })
+      if (inTopo) {
+        await mobPage.waitForTimeout(220)
+        await mobPage.screenshot({ path: join(OUT, '11-mobile-topology.png') })
+        capturedMobTopo = true
+      }
+    }
+  }
+  await mobPage.waitForTimeout(500)
+  await mobCtx.close()
+  const mobWebm = readdirSync(mobVidDir).find((f) => f.endsWith('.webm'))
+  if (mobWebm) renameSync(join(mobVidDir, mobWebm), join(OUT, 'living-blueprint-mobile-scroll.webm'))
+  rmSync(mobVidDir, { recursive: true, force: true })
+
+  // 3. REDUCED MOTION CHECK
   const rmCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   const rmPage = await rmCtx.newPage()
   await rmPage.goto(URL, { waitUntil: 'networkidle' })
@@ -131,43 +199,50 @@ try {
   report.checks.reducedMotion = await rmPage.evaluate(() => ({
     staticTracks: document.querySelectorAll('.is-static').length,
     overflowX: document.documentElement.scrollWidth - window.innerWidth,
-    hasAllCoreCopy: ['80,001', '46.51%', 'OPS-20261209-0002', 'OPS-20261127-0002'].every((k) => document.body.innerText.includes(k)),
+    hasCoreFacts: ['80,001', '46.51%', 'OPS-20261209-0002', 'OPS-20261127-0002', '13.81 → 7.59 MB'].every((k) =>
+      document.body.innerText.includes(k),
+    ),
   }))
   await rmCtx.close()
 
-  // 4. Full Forward Scroll Video Recording (1440x900)
-  const videoDir = join(OUT, '_vidtmp')
-  mkdirSync(videoDir, { recursive: true })
-  const vidCtx = await browser.newContext({
+  // 4. DESKTOP 1440x900 CONTINUOUS FORWARD SCROLL VIDEO (all 6 acts including FlowOps 7-stage!)
+  const dskVidDir = join(OUT, '_dskvid')
+  mkdirSync(dskVidDir, { recursive: true })
+  const dskCtx = await browser.newContext({
     viewport: { width: 1440, height: 900 },
-    recordVideo: { dir: videoDir, size: { width: 1440, height: 900 } },
+    recordVideo: { dir: dskVidDir, size: { width: 1440, height: 900 } },
   })
-  const vidPage = await vidCtx.newPage()
-  await vidPage.goto(URL, { waitUntil: 'networkidle' })
-  await vidPage.waitForTimeout(800)
+  const dskPage = await dskCtx.newPage()
+  await dskPage.goto(URL, { waitUntil: 'networkidle' })
+  await dskPage.waitForTimeout(700)
 
-  const totalScroll = await vidPage.evaluate(() => Math.max(1, document.documentElement.scrollHeight - window.innerHeight))
-  // Smooth continuous forward scroll across all 6 acts with brief beats at key storytelling moments
-  const steps = 190
+  const totalScroll = await dskPage.evaluate(() => Math.max(1, document.documentElement.scrollHeight - window.innerHeight))
+  const steps = 220
   for (let i = 0; i <= steps; i++) {
     const y = Math.round((i / steps) * totalScroll)
-    await vidPage.evaluate((pos) => window.scrollTo({ top: pos, behavior: 'instant' }), y)
-    // Gentle linger on key narrative beats (Hero->Multi, API, NewCrisp, Convergence, Topology)
+    await dskPage.evaluate((pos) => window.scrollTo({ top: pos, behavior: 'instant' }), y)
     const frac = i / steps
-    const pause = (frac < 0.04 || (frac > 0.14 && frac < 0.16) || (frac > 0.36 && frac < 0.38) || (frac > 0.56 && frac < 0.58) || (frac > 0.84 && frac < 0.87) || frac > 0.98) ? 160 : 58
-    await vidPage.waitForTimeout(pause)
+    const pause =
+      frac < 0.03 ||
+      (frac > 0.13 && frac < 0.15) ||
+      (frac > 0.30 && frac < 0.32) ||
+      (frac > 0.50 && frac < 0.52) ||
+      (frac > 0.66 && frac < 0.69) ||
+      (frac > 0.85 && frac < 0.88) ||
+      frac > 0.97
+        ? 145
+        : 52
+    await dskPage.waitForTimeout(pause)
   }
-  await vidPage.waitForTimeout(700)
-  await vidCtx.close()
-
-  const webm = readdirSync(videoDir).find((f) => f.endsWith('.webm'))
-  if (webm) {
-    renameSync(join(videoDir, webm), join(OUT, 'living-blueprint-scroll.webm'))
-  }
+  await dskPage.waitForTimeout(600)
+  await dskCtx.close()
+  const dskWebm = readdirSync(dskVidDir).find((f) => f.endsWith('.webm'))
+  if (dskWebm) renameSync(join(dskVidDir, dskWebm), join(OUT, 'living-blueprint-desktop-scroll.webm'))
+  rmSync(dskVidDir, { recursive: true, force: true })
 
   await browser.close()
   writeFileSync(join(OUT, 'verification-report.json'), JSON.stringify(report, null, 2) + '\n', 'utf8')
-  console.log('VERIFICATION REPORT:\n' + JSON.stringify(report, null, 2))
+  console.log('PHASE 3.5 VERIFICATION REPORT:\n' + JSON.stringify(report, null, 2))
 } finally {
   server.kill('SIGTERM')
 }
