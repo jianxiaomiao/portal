@@ -1,0 +1,192 @@
+{
+  "pdfFile": "简小淼_工程项目集_LivingBlueprint_V1.0.pdf",
+  "pdfBytes": 4750819,
+  "pdfMB": 4.53,
+  "domAudit": [
+    {
+      "page": 1,
+      "scrollHeight": 1123,
+      "clientHeight": 1123,
+      "overflowY": 0,
+      "overflowX": 0,
+      "links": [
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao",
+        "https://nexus.myxiaomiao.com/",
+        "https://github.com/jianxiaomiao/Nexus",
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao"
+      ]
+    },
+    {
+      "page": 2,
+      "scrollHeight": 1123,
+      "clientHeight": 1123,
+      "overflowY": 0,
+      "overflowX": 0,
+      "links": [
+        "https://nexus.myxiaomiao.com/",
+        "https://github.com/jianxiaomiao/Nexus",
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao"
+      ]
+    },
+    {
+      "page": 3,
+      "scrollHeight": 1123,
+      "clientHeight": 1123,
+      "overflowY": 0,
+      "overflowX": 0,
+      "links": [
+        "https://chat.myxiaomiao.com/",
+        "https://github.com/jianxiaomiao/newCrisp",
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao"
+      ]
+    },
+    {
+      "page": 4,
+      "scrollHeight": 1123,
+      "clientHeight": 1123,
+      "overflowY": 0,
+      "overflowX": 0,
+      "links": [
+        "https://flowops.myxiaomiao.com/",
+        "https://github.com/jianxiaomiao/flowOps",
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao"
+      ]
+    },
+    {
+      "page": 5,
+      "scrollHeight": 1123,
+      "clientHeight": 1123,
+      "overflowY": 0,
+      "overflowX": 0,
+      "links": [
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao",
+        "https://nexus.myxiaomiao.com/",
+        "https://github.com/jianxiaomiao/Nexus",
+        "https://chat.myxiaomiao.com/",
+        "https://github.com/jianxiaomiao/newCrisp",
+        "https://flowops.myxiaomiao.com/",
+        "https://jianxiaomiao.github.io/portal/",
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao"
+      ]
+    }
+  ],
+  "pdfVerification": {
+    "attributes": {
+      "CreationDate": "2026-12-10 01:37:29 +0000",
+      "Creator": "Chromium",
+      "ModDate": "2026-12-10 01:37:29 +0000",
+      "Producer": "Skia/PDF m153",
+      "Title": "简小淼 · 工程项目集 · Living Blueprint — Engineering Portfolio"
+    },
+    "keyTermsVerified": [
+      "简小淼",
+      "河北工程大学",
+      "让软件运行",
+      "80,001",
+      "10,001",
+      "46.51%",
+      "3.85%",
+      "OPS-20261209-0002",
+      "OPS-20261127-0002",
+      "13.81",
+      "7.59 MB",
+      "Shadow DOM",
+      "Outbox"
+    ],
+    "pageCount": 5,
+    "pages": [
+      {
+        "charCount": 1192,
+        "heightPt": 841.9,
+        "linkCount": 6,
+        "links": [
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao",
+          "https://nexus.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/Nexus",
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao"
+        ],
+        "page": 1,
+        "widthPt": 595
+      },
+      {
+        "charCount": 1674,
+        "heightPt": 841.9,
+        "linkCount": 4,
+        "links": [
+          "https://nexus.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/Nexus",
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao"
+        ],
+        "page": 2,
+        "widthPt": 595
+      },
+      {
+        "charCount": 1571,
+        "heightPt": 841.9,
+        "linkCount": 4,
+        "links": [
+          "https://chat.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/newCrisp",
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao"
+        ],
+        "page": 3,
+        "widthPt": 595
+      },
+      {
+        "charCount": 1518,
+        "heightPt": 841.9,
+        "linkCount": 4,
+        "links": [
+          "https://flowops.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/flowOps",
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao"
+        ],
+        "page": 4,
+        "widthPt": 595
+      },
+      {
+        "charCount": 2026,
+        "heightPt": 841.9,
+        "linkCount": 10,
+        "links": [
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao",
+          "https://nexus.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/Nexus",
+          "https://chat.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/newCrisp",
+          "https://flowops.myxiaomiao.com/",
+          "https://jianxiaomiao.github.io/portal/",
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao"
+        ],
+        "page": 5,
+        "widthPt": 595
+      }
+    ],
+    "sensitiveHits": [],
+    "uniqueLinks": [
+      "https://chat.myxiaomiao.com/",
+      "https://flowops.myxiaomiao.com/",
+      "https://github.com/jianxiaomiao",
+      "https://github.com/jianxiaomiao/Nexus",
+      "https://github.com/jianxiaomiao/flowOps",
+      "https://github.com/jianxiaomiao/newCrisp",
+      "https://jianxiaomiao.github.io/portal/",
+      "https://myxiaomiao.com/",
+      "https://nexus.myxiaomiao.com/"
+    ]
+  }
+}
