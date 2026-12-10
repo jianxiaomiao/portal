@@ -1,0 +1,280 @@
+{
+  "pdfFile": "小淼_工程项目集_LivingBlueprint_V1.1.pdf",
+  "pdfBytes": 4447936,
+  "pdfMB": 4.24,
+  "authorizedPublicUrls": [
+    "https://myxiaomiao.com/",
+    "https://github.com/jianxiaomiao",
+    "https://my.feishu.cn/wiki/ZcO0wWSndiK68YkgGfJc4uznnth?from=from_copylink",
+    "https://my.feishu.cn/wiki/KtqKw3TtFi77uukNtqMc3svZnlo?from=from_copylink"
+  ],
+  "domAudit": [
+    {
+      "page": 1,
+      "scrollHeight": 1123,
+      "clientHeight": 1123,
+      "overflowY": 0,
+      "overflowX": 0,
+      "links": [
+        "tel:18230238115",
+        "mailto:fushikan19910211@163.com",
+        "https://my.feishu.cn/wiki/ZcO0wWSndiK68YkgGfJc4uznnth?from=from_copylink",
+        "https://my.feishu.cn/wiki/KtqKw3TtFi77uukNtqMc3svZnlo?from=from_copylink",
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao",
+        "https://nexus.myxiaomiao.com/",
+        "https://github.com/jianxiaomiao/Nexus",
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao"
+      ]
+    },
+    {
+      "page": 2,
+      "scrollHeight": 1123,
+      "clientHeight": 1123,
+      "overflowY": 0,
+      "overflowX": 0,
+      "links": [
+        "https://nexus.myxiaomiao.com/",
+        "https://github.com/jianxiaomiao/Nexus",
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao"
+      ]
+    },
+    {
+      "page": 3,
+      "scrollHeight": 1123,
+      "clientHeight": 1123,
+      "overflowY": 0,
+      "overflowX": 0,
+      "links": [
+        "https://chat.myxiaomiao.com/",
+        "https://github.com/jianxiaomiao/newCrisp",
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao"
+      ]
+    },
+    {
+      "page": 4,
+      "scrollHeight": 1123,
+      "clientHeight": 1123,
+      "overflowY": 0,
+      "overflowX": 0,
+      "links": [
+        "https://flowops.myxiaomiao.com/",
+        "https://github.com/jianxiaomiao/flowOps",
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao"
+      ]
+    },
+    {
+      "page": 5,
+      "scrollHeight": 1123,
+      "clientHeight": 1123,
+      "overflowY": 0,
+      "overflowX": 0,
+      "links": [
+        "https://my.feishu.cn/wiki/ZcO0wWSndiK68YkgGfJc4uznnth?from=from_copylink",
+        "https://my.feishu.cn/wiki/KtqKw3TtFi77uukNtqMc3svZnlo?from=from_copylink",
+        "tel:18230238115",
+        "mailto:fushikan19910211@163.com",
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao",
+        "https://nexus.myxiaomiao.com/",
+        "https://chat.myxiaomiao.com/",
+        "https://flowops.myxiaomiao.com/",
+        "https://jianxiaomiao.github.io/portal/",
+        "https://github.com/jianxiaomiao/Nexus",
+        "https://github.com/jianxiaomiao/newCrisp",
+        "https://github.com/jianxiaomiao/flowOps",
+        "https://myxiaomiao.com/",
+        "https://github.com/jianxiaomiao"
+      ]
+    }
+  ],
+  "pdfVerification": {
+    "attributes": {
+      "CreationDate": "2026-12-10 02:12:44 +0000",
+      "Creator": "Chromium",
+      "ModDate": "2026-12-10 02:12:44 +0000",
+      "Producer": "Skia/PDF m153",
+      "Title": "小淼 · 工程项目集 · Living Blueprint — Engineering Portfolio"
+    },
+    "authorizedPublicItemsVerified": [
+      "18230238115",
+      "fushikan19910211@163.com",
+      "tel:18230238115",
+      "mailto:fushikan19910211@163.com",
+      "https://my.feishu.cn/wiki/ZcO0wWSndiK68YkgGfJc4uznnth?from=from_copylink",
+      "https://my.feishu.cn/wiki/KtqKw3TtFi77uukNtqMc3svZnlo?from=from_copylink"
+    ],
+    "keyTermsVerified": [
+      "小淼",
+      "简小淼",
+      "河北工程大学",
+      "让软件运行",
+      "80,001",
+      "10,001",
+      "46.51%",
+      "3.85%",
+      "/v1/web/screenshot-jobs",
+      "OPS-20261209-0002",
+      "OPS-20261127-0002",
+      "13.81",
+      "7.59 MB",
+      "Shadow DOM",
+      "Outbox",
+      "Java 后端简历",
+      "Java 全栈简历"
+    ],
+    "overallFontAudit": {
+      "charsUnder7Pt": 0,
+      "medianPt": 8.4,
+      "minPt": 7.1,
+      "p10Pt": 7.8,
+      "p90Pt": 9.5,
+      "pctAtLeast8Pt": 85.5
+    },
+    "pageCount": 5,
+    "pages": [
+      {
+        "charCount": 1122,
+        "fontAudit": {
+          "charsUnder7Pt": 0,
+          "medianPt": 8.6,
+          "minPt": 7.5,
+          "p10Pt": 8,
+          "p90Pt": 9.8,
+          "pctAtLeast8Pt": 90.1
+        },
+        "heightPt": 841.9,
+        "linkCount": 10,
+        "links": [
+          "tel:18230238115",
+          "mailto:fushikan19910211@163.com",
+          "https://my.feishu.cn/wiki/ZcO0wWSndiK68YkgGfJc4uznnth?from=from_copylink",
+          "https://my.feishu.cn/wiki/KtqKw3TtFi77uukNtqMc3svZnlo?from=from_copylink",
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao",
+          "https://nexus.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/Nexus",
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao"
+        ],
+        "page": 1,
+        "widthPt": 595
+      },
+      {
+        "charCount": 1549,
+        "fontAudit": {
+          "charsUnder7Pt": 0,
+          "medianPt": 8.5,
+          "minPt": 7.5,
+          "p10Pt": 8,
+          "p90Pt": 9.2,
+          "pctAtLeast8Pt": 93
+        },
+        "heightPt": 841.9,
+        "linkCount": 4,
+        "links": [
+          "https://nexus.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/Nexus",
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao"
+        ],
+        "page": 2,
+        "widthPt": 595
+      },
+      {
+        "charCount": 1357,
+        "fontAudit": {
+          "charsUnder7Pt": 0,
+          "medianPt": 8.5,
+          "minPt": 7.1,
+          "p10Pt": 7.8,
+          "p90Pt": 9.4,
+          "pctAtLeast8Pt": 82.6
+        },
+        "heightPt": 841.9,
+        "linkCount": 4,
+        "links": [
+          "https://chat.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/newCrisp",
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao"
+        ],
+        "page": 3,
+        "widthPt": 595
+      },
+      {
+        "charCount": 1428,
+        "fontAudit": {
+          "charsUnder7Pt": 0,
+          "medianPt": 8.2,
+          "minPt": 7.4,
+          "p10Pt": 7.8,
+          "p90Pt": 8.6,
+          "pctAtLeast8Pt": 81.1
+        },
+        "heightPt": 841.9,
+        "linkCount": 4,
+        "links": [
+          "https://flowops.myxiaomiao.com/",
+          "https://github.com/jianxiaomiao/flowOps",
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao"
+        ],
+        "page": 4,
+        "widthPt": 595
+      },
+      {
+        "charCount": 1784,
+        "fontAudit": {
+          "charsUnder7Pt": 0,
+          "medianPt": 8.2,
+          "minPt": 7.5,
+          "p10Pt": 7.9,
+          "p90Pt": 9.3,
+          "pctAtLeast8Pt": 82.1
+        },
+        "heightPt": 841.9,
+        "linkCount": 15,
+        "links": [
+          "https://my.feishu.cn/wiki/ZcO0wWSndiK68YkgGfJc4uznnth?from=from_copylink",
+          "https://my.feishu.cn/wiki/KtqKw3TtFi77uukNtqMc3svZnlo?from=from_copylink",
+          "tel:18230238115",
+          "mailto:fushikan19910211@163.com",
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao",
+          "https://nexus.myxiaomiao.com/",
+          "https://chat.myxiaomiao.com/",
+          "https://flowops.myxiaomiao.com/",
+          "https://jianxiaomiao.github.io/portal/",
+          "https://github.com/jianxiaomiao/Nexus",
+          "https://github.com/jianxiaomiao/newCrisp",
+          "https://github.com/jianxiaomiao/flowOps",
+          "https://myxiaomiao.com/",
+          "https://github.com/jianxiaomiao"
+        ],
+        "page": 5,
+        "widthPt": 595
+      }
+    ],
+    "sensitiveHits": [],
+    "uniqueLinks": [
+      "https://chat.myxiaomiao.com/",
+      "https://flowops.myxiaomiao.com/",
+      "https://github.com/jianxiaomiao",
+      "https://github.com/jianxiaomiao/Nexus",
+      "https://github.com/jianxiaomiao/flowOps",
+      "https://github.com/jianxiaomiao/newCrisp",
+      "https://jianxiaomiao.github.io/portal/",
+      "https://my.feishu.cn/wiki/KtqKw3TtFi77uukNtqMc3svZnlo?from=from_copylink",
+      "https://my.feishu.cn/wiki/ZcO0wWSndiK68YkgGfJc4uznnth?from=from_copylink",
+      "https://myxiaomiao.com/",
+      "https://nexus.myxiaomiao.com/",
+      "mailto:fushikan19910211@163.com",
+      "tel:18230238115"
+    ]
+  }
+}

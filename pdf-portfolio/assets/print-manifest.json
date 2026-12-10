@@ -86,23 +86,23 @@
   {
     "file": "p-fo-v0.jpg",
     "source": "fo-live-open.png",
-    "width": 720,
-    "height": 576,
-    "bytes": 47404
+    "width": 692,
+    "height": 410,
+    "cropNote": "Tight drawer crop starting above status/version table"
   },
   {
     "file": "p-fo-v3.jpg",
     "source": "fo-live-processing.png",
-    "width": 720,
-    "height": 702,
-    "bytes": 69556
+    "width": 692,
+    "height": 605,
+    "cropNote": "Tight drawer crop highlighting PROCESSING, version 3, assignee 2 and action bar"
   },
   {
     "file": "p-fo-v6.jpg",
     "source": "fo-live-closed.png",
-    "width": 720,
-    "height": 860,
-    "bytes": 95345
+    "width": 692,
+    "height": 828,
+    "cropNote": "Tight drawer crop highlighting CLOSED, version 6, resolution and timeline history"
   },
   {
     "file": "p-ecs-nc.jpg",

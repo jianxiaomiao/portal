@@ -1,20 +1,23 @@
-// Living Blueprint · Phase 5 Editable PDF Content & Public Link Configuration
-// NOTE: Private contact fields remain null in the public candidate build.
-// Owner may populate `contactConfig` locally before exporting a private recruiter copy.
+// Living Blueprint · Phase 5.1 Editable PDF Content, Brand & Public Link Configuration
+// Unified public + recruiter edition (V1.1) with owner-authorized contact info and Feishu resumes.
 
 export const PORTFOLIO_META = {
-  titleZh: '简小淼 · 工程项目集',
+  brandZh: '小淼',
+  titleZh: '小淼 · 工程项目集',
   titleEn: 'Living Blueprint — Engineering Portfolio',
   theme: '让软件运行，让系统相连。',
+  version: 'V1.1',
+  // Real name kept strictly in formal personal identity line
   author: '简小淼',
   education: '河北工程大学 · 软件工程本科',
   roleTarget: 'Java 后端 / 全栈开发实习',
   baselineNote: '视觉基线 Phase 3.5 (28a69c7) · 工程边界基线 Phase 4 (f358ac7)',
-  // Private contact slots — kept null in public candidate PDF by policy
+  // Owner-authorized public contact configuration
   contactConfig: {
-    phone: null,
-    email: null,
-    publicNotice: '私人手机号、邮箱及完整求职简历随投递渠道另附，本公开版默认不收录私人联系方式。',
+    phone: '18230238115',
+    phoneHref: 'tel:18230238115',
+    email: 'fushikan19910211@163.com',
+    emailHref: 'mailto:fushikan19910211@163.com',
   },
 }
 
@@ -22,7 +25,18 @@ export const PUBLIC_LINKS = {
   home: { label: 'myxiaomiao.com', url: 'https://myxiaomiao.com/' },
   github: { label: 'github.com/jianxiaomiao', url: 'https://github.com/jianxiaomiao' },
   codeville: { label: 'jianxiaomiao.github.io/portal/', url: 'https://jianxiaomiao.github.io/portal/' },
-  livingBlueprintStatus: '公网入口待正式发布接入（暂不提供占位链接）',
+  resumes: {
+    backend: {
+      label: 'Java 后端简历',
+      fullTitle: 'Java 后端开发实习简历 V2.1（飞书在线阅读）',
+      url: 'https://my.feishu.cn/wiki/ZcO0wWSndiK68YkgGfJc4uznnth?from=from_copylink',
+    },
+    fullstack: {
+      label: 'Java 全栈简历',
+      fullTitle: 'Java 全栈开发实习简历 V1.0（飞书在线阅读）',
+      url: 'https://my.feishu.cn/wiki/KtqKw3TtFi77uukNtqMc3svZnlo?from=from_copylink',
+    },
+  },
   products: {
     nexus: {
       liveLabel: 'nexus.myxiaomiao.com',

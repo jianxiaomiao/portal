@@ -3,13 +3,14 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { buildPortfolioHtml } from './template.mjs'
+import { PORTFOLIO_META, PUBLIC_LINKS } from './data.mjs'
 
 const STUDIO_DIR = import.meta.dirname
 const ROOT = path.resolve(STUDIO_DIR, '..')
-const OUT_DIR = path.join(ROOT, 'reports', 'living-blueprint-phase5')
+const OUT_DIR = path.join(ROOT, 'reports', 'living-blueprint-phase51')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 
-const PDF_NAME = '简小淼_工程项目集_LivingBlueprint_V1.0.pdf'
+const PDF_NAME = `${PORTFOLIO_META.brandZh}_工程项目集_LivingBlueprint_${PORTFOLIO_META.version}.pdf`
 const PDF_PATH = path.join(OUT_DIR, PDF_NAME)
 const HTML_PATH = path.join(STUDIO_DIR, 'dist-portfolio.html')
 
@@ -57,6 +58,7 @@ try {
   await page.close()
 
   // 3. Verify & Rasterize ACTUAL GENERATED PDF pages using macOS PDFKit (Swift)
+  // Includes real rendered PDF font-size auditing + strict sensitive-info scanning with exact allowlist.
   const swiftInspector = `
 import Foundation
 import PDFKit
@@ -79,12 +81,40 @@ var result: [String: Any] = [
 var pagesInfo: [[String: Any]] = []
 var allLinks: [String] = []
 var allText = ""
+var allFontSizes: [Double] = []
 
 for i in 0..<doc.pageCount {
   guard let p = doc.page(at: i) else { continue }
   let box = p.bounds(for: .mediaBox)
   let text = p.string ?? ""
   allText += text + "\\n"
+
+  // Measure actual rendered font point sizes from PDFPage.attributedString
+  var pageSizes: [Double] = []
+  if let attr = p.attributedString {
+    let fullStr = attr.string as NSString
+    attr.enumerateAttribute(.font, in: NSRange(location: 0, length: attr.length), options: []) { val, range, _ in
+      guard let font = val as? NSFont else { return }
+      let pt = round(Double(font.pointSize) * 10.0) / 10.0
+      let sub = fullStr.substring(with: range)
+      let nonWsCount = sub.unicodeScalars.filter { !CharacterSet.whitespacesAndNewlines.contains($0) }.count
+      if nonWsCount > 0 && pt > 0 {
+        for _ in 0..<nonWsCount {
+          pageSizes.append(pt)
+          allFontSizes.append(pt)
+        }
+      }
+    }
+  }
+  pageSizes.sort()
+  let pCount = pageSizes.count
+  let minPt = pCount > 0 ? pageSizes.first! : 0
+  let p10Pt = pCount > 0 ? pageSizes[Int(Double(pCount - 1) * 0.10)] : 0
+  let medianPt = pCount > 0 ? pageSizes[Int(Double(pCount - 1) * 0.50)] : 0
+  let p90Pt = pCount > 0 ? pageSizes[Int(Double(pCount - 1) * 0.90)] : 0
+  let ge8Pt = pCount > 0 ? round(Double(pageSizes.filter { $0 >= 8.0 }.count) / Double(pCount) * 1000.0) / 10.0 : 0
+  let lt7PtCount = pageSizes.filter { $0 < 7.0 }.count
+
   var pageLinks: [String] = []
   for ann in p.annotations {
     if let url = ann.url?.absoluteString {
@@ -98,10 +128,18 @@ for i in 0..<doc.pageCount {
     "heightPt": round(box.height * 10) / 10,
     "charCount": text.count,
     "linkCount": pageLinks.count,
-    "links": pageLinks
+    "links": pageLinks,
+    "fontAudit": [
+      "minPt": minPt,
+      "p10Pt": p10Pt,
+      "medianPt": medianPt,
+      "p90Pt": p90Pt,
+      "pctAtLeast8Pt": ge8Pt,
+      "charsUnder7Pt": lt7PtCount
+    ]
   ])
 
-  // Render high-res preview PNG directly from actual PDF page (2.5x scale ≈ 180 DPI)
+  // Render high-res preview PNG directly from actual PDF page (~173 DPI)
   if i < names.count {
     let scale: CGFloat = 2.4
     let w = Int(round(box.width * scale))
@@ -133,14 +171,47 @@ extension Dictionary {
   }
 }
 
+allFontSizes.sort()
+let totalChars = allFontSizes.count
+result["overallFontAudit"] = [
+  "minPt": totalChars > 0 ? allFontSizes.first! : 0,
+  "p10Pt": totalChars > 0 ? allFontSizes[Int(Double(totalChars - 1) * 0.10)] : 0,
+  "medianPt": totalChars > 0 ? allFontSizes[Int(Double(totalChars - 1) * 0.50)] : 0,
+  "p90Pt": totalChars > 0 ? allFontSizes[Int(Double(totalChars - 1) * 0.90)] : 0,
+  "pctAtLeast8Pt": totalChars > 0 ? round(Double(allFontSizes.filter { $0 >= 8.0 }.count) / Double(totalChars) * 1000.0) / 10.0 : 0,
+  "charsUnder7Pt": allFontSizes.filter { $0 < 7.0 }.count
+]
+
 result["pages"] = pagesInfo
-result["uniqueLinks"] = Array(Set(allLinks)).sorted()
-let forbiddenPatterns = ["18230238115", "fushikan19910211", "localhost", "127.0.0.1", "/Users/", "file://", "eyJ", "whsec_"]
-result["sensitiveHits"] = forbiddenPatterns.filter { allText.contains($0) }
+let uniqueLinks = Array(Set(allLinks)).sorted()
+result["uniqueLinks"] = uniqueLinks
+
+// Strict sensitive-info scan (authorized owner phone/email/Feishu URLs are allowlisted separately)
+let forbiddenPatterns = [
+  "localhost", "127.0.0.1", "/Users/", "file://",
+  "eyJhbGci", "whsec_", "Bearer ", "jdbc:mysql",
+  "REDIS_PASSWORD", "JWT_SECRET", "Set-Cookie", "id_card", "身份证"
+]
+let combinedScanTarget = allText + "\\n" + uniqueLinks.joined(separator: "\\n")
+result["sensitiveHits"] = forbiddenPatterns.filter { combinedScanTarget.contains($0) }
+
+// Exact allowlist check for owner-authorized public contacts & Feishu links
+let authorizedChecks = [
+  "18230238115",
+  "fushikan19910211@163.com",
+  "tel:18230238115",
+  "mailto:fushikan19910211@163.com",
+  "https://my.feishu.cn/wiki/ZcO0wWSndiK68YkgGfJc4uznnth?from=from_copylink",
+  "https://my.feishu.cn/wiki/KtqKw3TtFi77uukNtqMc3svZnlo?from=from_copylink"
+]
+result["authorizedPublicItemsVerified"] = authorizedChecks.filter { combinedScanTarget.contains($0) }
+
 result["keyTermsVerified"] = [
-  "简小淼", "河北工程大学", "让软件运行", "80,001", "10,001",
-  "46.51%", "3.85%", "OPS-20261209-0002", "OPS-20261127-0002",
-  "13.81", "7.59 MB", "Shadow DOM", "Outbox"
+  "小淼", "简小淼", "河北工程大学", "让软件运行",
+  "80,001", "10,001", "46.51%", "3.85%",
+  "/v1/web/screenshot-jobs", "OPS-20261209-0002", "OPS-20261127-0002",
+  "13.81", "7.59 MB", "Shadow DOM", "Outbox",
+  "Java 后端简历", "Java 全栈简历"
 ].filter { allText.contains($0) }
 
 let jsonData = try JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys])
@@ -173,7 +244,7 @@ print(String(data: jsonData, encoding: .utf8)!)
     .lbl{font-family:Menlo,monospace;font-size:12px;font-weight:700;color:#2c7a5f;text-align:center}
   </style></head><body>
     <header>
-      <h1>简小淼 · 工程项目集（Living Blueprint V1.0 · 五页总览）</h1>
+      <h1>${PORTFOLIO_META.brandZh} · 工程项目集（Living Blueprint ${PORTFOLIO_META.version} · 五页总览）</h1>
       <span class="meta">A4 Portrait (210 × 297 mm) · 5 Pages · ${(pdfBytes / 1024 / 1024).toFixed(2)} MB · Rendered from Final PDF</span>
     </header>
     <div class="grid">
@@ -190,7 +261,7 @@ print(String(data: jsonData, encoding: .utf8)!)
     .bar{color:#d7e0dc;font-family:Menlo,monospace;font-size:10px;text-align:center}
     img{width:100%;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,0.4)}
   </style></head><body>
-    <div class="bar">MOBILE PDF VIEWER PREVIEW (390px WIDTH) · P1 &amp; P5</div>
+    <div class="bar">MOBILE PDF VIEWER PREVIEW (390px WIDTH) · ${PORTFOLIO_META.brandZh} V1.1 · P1 &amp; P5</div>
     <img src="${thumbs[0].uri}"/>
     <img src="${thumbs[4].uri}"/>
   </body></html>`, { waitUntil: 'load' })
@@ -201,6 +272,12 @@ print(String(data: jsonData, encoding: .utf8)!)
     pdfFile: PDF_NAME,
     pdfBytes,
     pdfMB: Number((pdfBytes / 1024 / 1024).toFixed(2)),
+    authorizedPublicUrls: [
+      PUBLIC_LINKS.home.url,
+      PUBLIC_LINKS.github.url,
+      PUBLIC_LINKS.resumes.backend.url,
+      PUBLIC_LINKS.resumes.fullstack.url,
+    ],
     domAudit,
     pdfVerification: pdfCheck,
   }
