@@ -1,5 +1,6 @@
 node_modules
 dist
+!public/demos/webtsglxt/dist/
 .DS_Store
 *.log
 .idea

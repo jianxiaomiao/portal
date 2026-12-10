@@ -58,8 +58,17 @@ export const districts = [
   ['market', '街市'],
   ['quay', '滨水公园'],
 ] as const
+export const livingBlueprintRoute = '/living-blueprint/'
+
+export const classicPortalRoute = '/classic/'
+
+export function classicHome() {
+  return href(__PORTAL_BLUEPRINT_HOME__ ? classicPortalRoute : '/')
+}
+
 export const pageTitles: Record<string, string> = {
   '/': '简小淼 · 软件作品与 Codeville 小镇',
+  [classicPortalRoute]: '创意作品 · Codeville 小镇',
   '/explore/': '探索 Codeville 小镇',
   '/systems/': 'Systems Lab · 系统实验室',
   '/studio/': 'Studio · 个人工作室',

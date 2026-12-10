@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import PagePreloader from './components/PagePreloader.vue'
-import { href } from './catalog'
+import { classicHome } from './catalog'
 import type { TownLoadProgress } from './codeville/scene/model'
 import TownStage from './components/TownStage.vue'
 import OneTakeStage from './components/OneTakeStage.vue'
@@ -64,7 +64,7 @@ function updateEntry(progress: TownLoadProgress | null) {
             <span class="pb-kicker">CODEVILLE 3D WORLD</span>
             <h1 class="pb-title">微缩开发者小镇全屏漫游</h1>
           </div>
-          <a class="pb-btn" :href="href('/')">← 返回首页</a>
+          <a class="pb-btn" :href="classicHome()">← 返回首页</a>
         </div>
         <TownStage :auto-start="true" :compact="false" @load-progress="updateEntry" />
       </div>

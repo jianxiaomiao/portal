@@ -16,16 +16,30 @@ try {
       rollupOptions: { output: { entryFileNames: 'render.mjs' } },
     },
   })
-  const { routes, render } = await import(
+  const { routes, isBlueprintRoute, render } = await import(
     pathToFileURL(join(temporary, 'render.mjs')).href
   )
+  const blueprintTemplate = isBlueprintRoute('/')
+    ? await readFile(join(output, 'living-blueprint', 'index.html'), 'utf8')
+    : null
   for (const route of routes) {
     const file = join(
       output,
       route.endsWith('/') ? route + 'index.html' : route,
     )
     await mkdir(dirname(file), { recursive: true })
-    await writeFile(file, await render(route, template))
+    const routeTemplate = isBlueprintRoute(route) ? blueprintTemplate : template
+    await writeFile(file, await render(route, routeTemplate))
+  }
+  if (blueprintTemplate) {
+    const sitemap = routes
+      .filter((route) => route !== '/living-blueprint/' && route !== '/404.html')
+      .map((route) => `  <url><loc>https://myxiaomiao.com${route}</loc></url>`)
+      .join('\n')
+    await writeFile(join(output, 'sitemap.xml'),
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap}\n</urlset>\n`)
+    await writeFile(join(output, 'robots.txt'),
+      'User-agent: *\nAllow: /\nSitemap: https://myxiaomiao.com/sitemap.xml\n')
   }
   console.log('Static HTML:', routes.join(' '))
 } finally {
